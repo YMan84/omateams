@@ -18,6 +18,7 @@ kollega_test(tst_sdpdialect)
 kollega_test(tst_caches)
 kollega_test(tst_teamsclient)
 kollega_test(tst_oauth)
+kollega_test(tst_websignin)
 kollega_test(tst_fileuploader)
 kollega_test(tst_composer)
 kollega_test(tst_translations)
@@ -58,7 +59,7 @@ if(KOLLEGA_COVERAGE)
                     --xml ${CMAKE_BINARY_DIR}/coverage/coverage.xml
                     ${CMAKE_BINARY_DIR}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-            DEPENDS tst_content tst_chatparser tst_trouterframes tst_calljson tst_sdpdialect tst_caches tst_teamsclient tst_oauth tst_fileuploader tst_composer tst_translations tst_presence tst_callengine tst_mediadevices tst_settingspage tst_imageviewer tst_backendlogic tst_models tst_statecache tst_demo
+            DEPENDS tst_content tst_chatparser tst_trouterframes tst_calljson tst_sdpdialect tst_caches tst_teamsclient tst_oauth tst_websignin tst_fileuploader tst_composer tst_translations tst_presence tst_callengine tst_mediadevices tst_settingspage tst_imageviewer tst_backendlogic tst_models tst_statecache tst_demo
             COMMENT "Running the tests and writing coverage/index.html")
     endif()
 endif()

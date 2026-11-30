@@ -2,12 +2,19 @@
 
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLoggingCategory>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QTimeZone>
 #include <QUrlQuery>
 #include <qt6keychain/keychain.h>
 
+Q_LOGGING_CATEGORY(lcOAuth, "kollega.oauth", QtInfoMsg)
+
 namespace {
+// A browser sign-in is stored as "web1|<sign-in time, epoch seconds>|<refresh token>"; a device code
+// session as the bare refresh token.
+constexpr auto kWebPrefix = "web1|";
 // purple-teams: TEAMS_WORK_OAUTH_CLIENT_ID, TEAMS_OAUTH_RESOURCE, teams_get_tenant_host() without a tenant.
 constexpr auto kClientId = "1fec8e78-bce4-4aaf-ab1b-5451cc387264";
 constexpr auto kLoginResource = "https://api.spaces.skype.com";
@@ -112,12 +119,17 @@ std::unique_ptr<TokenStore> keychainStore(QObject *owner)
 }
 
 OAuth::OAuth(QObject *parent)
-    : QObject(parent), m_store(keychainStore(this)), m_authority(QString::fromLatin1(kAuthority))
+    : QObject(parent), m_store(keychainStore(this)), m_authority(QString::fromLatin1(kAuthority)), m_helper(this)
 {
     connect(&m_pollTimer, &QTimer::timeout, this, &OAuth::pollDeviceCode);
+    // A browser sign-in lasts 24 hours: every half hour, see whether it is due for a silent renewal.
+    m_renewTimer.setInterval(30 * 60 * 1000);
+    connect(&m_renewTimer, &QTimer::timeout, this, &OAuth::renewWebSessionIfDue);
+    m_runHelper = [this](const QUrl &url, bool silent, SignInHelper::Done done) { m_helper.run(url, silent, std::move(done)); };
+    m_cancelHelper = [this] { m_helper.cancel(); };
 }
 
-QNetworkReply *OAuth::postForm(const QString &path, const QList<QPair<QString, QString>> &fields)
+QNetworkReply *OAuth::postForm(const QString &path, const QList<QPair<QString, QString>> &fields, bool spa)
 {
     QUrlQuery form;
     for (const auto &f : fields)
@@ -125,7 +137,128 @@ QNetworkReply *OAuth::postForm(const QString &path, const QList<QPair<QString, Q
     QNetworkRequest req(QUrl(m_authority + path));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/x-www-form-urlencoded"));
     req.setRawHeader("Accept", "application/json");
+    // Microsoft redeems a single-page app's codes and refresh tokens only from the app's own origin.
+    if (spa) req.setRawHeader("Origin", websignin::kOrigin);
     return m_nam.post(req, form.toString(QUrl::FullyEncoded).toLatin1());
+}
+
+QString OAuth::clientId() const
+{
+    return QString::fromLatin1(m_web ? websignin::kClientId : kClientId);
+}
+
+QString OAuth::encodeToken(const QString &refreshToken) const
+{
+    if (!m_web) return refreshToken;
+    return QString::fromLatin1(kWebPrefix) + QString::number(m_webSignedInAt.toSecsSinceEpoch()) + QLatin1Char('|') + refreshToken;
+}
+
+void OAuth::useStoredToken(const QString &stored)
+{
+    m_web = false;
+    m_webSignedInAt = QDateTime();
+    m_refreshToken.clear();
+    if (stored.startsWith(QLatin1String(kWebPrefix))) {
+        const QString rest = stored.mid(int(qstrlen(kWebPrefix)));
+        const int bar = rest.indexOf(QLatin1Char('|'));
+        bool ok = false;
+        const qint64 secs = bar > 0 ? rest.left(bar).toLongLong(&ok) : 0;
+        if (ok && bar + 1 < rest.size()) {
+            m_web = true;
+            m_webSignedInAt = QDateTime::fromSecsSinceEpoch(secs, QTimeZone::UTC);
+            m_refreshToken = rest.mid(bar + 1);
+        }
+    } else {
+        m_refreshToken = stored;
+    }
+}
+
+void OAuth::setHelperRunner(HelperRunner run, std::function<void()> cancel)
+{
+    m_runHelper = std::move(run);
+    m_cancelHelper = std::move(cancel);
+}
+
+void OAuth::startWebLogin()
+{
+    if (m_webBusy) return;
+    emit webLoginStarted();
+    runHelper(false);
+}
+
+void OAuth::cancelWebLogin()
+{
+    if (m_webBusy && m_cancelHelper) m_cancelHelper();
+}
+
+void OAuth::runHelper(bool silent)
+{
+    m_webBusy = true;
+    m_webSignIn = WebSignIn::create(m_authority, silent);
+    m_runHelper(m_webSignIn.url(), silent, [this, silent](const QString &returnUrl, const QString &error, bool cancelled) {
+        m_webBusy = false;
+        if (cancelled) {
+            if (!silent) emit webLoginCancelled();
+            return;
+        }
+        QString why = error;
+        QString code;
+        if (why.isEmpty()) {
+            const WebSignIn::Answer answer = m_webSignIn.answerFrom(returnUrl);
+            why = answer.error;
+            code = answer.code;
+        }
+        if (!why.isEmpty()) {
+            qCWarning(lcOAuth) << (silent ? "silent renewal of the browser sign-in failed:" : "browser sign-in failed:") << why;
+            if (!silent) emit failed(tr("Sign-in failed: %1").arg(why), false);
+            return;
+        }
+        redeemWebCode(code, silent);
+    });
+}
+
+void OAuth::redeemWebCode(const QString &code, bool silent)
+{
+    QNetworkReply *reply = postForm(QStringLiteral("/oauth2/v2.0/token"),
+                                    {{QStringLiteral("grant_type"), QStringLiteral("authorization_code")},
+                                     {QStringLiteral("client_id"), QString::fromLatin1(websignin::kClientId)},
+                                     {QStringLiteral("code"), code},
+                                     {QStringLiteral("code_verifier"), m_webSignIn.verifier()},
+                                     {QStringLiteral("redirect_uri"), QString::fromLatin1(websignin::kRedirectUri)},
+                                     {QStringLiteral("scope"), QString::fromLatin1(websignin::kScope)},
+                                     {QStringLiteral("client_info"), QStringLiteral("1")}},
+                                    true);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, silent] {
+        reply->deleteLater();
+        const QJsonObject o = readJson(reply);
+        const QString refresh = o.value(QLatin1String("refresh_token")).toString();
+        if (refresh.isEmpty()) {
+            const QString why = o.value(QLatin1String("error_description")).toString(reply->errorString()).section(QLatin1Char('\n'), 0, 0).trimmed();
+            qCWarning(lcOAuth) << "the sign-in code was not accepted:" << why;
+            if (!silent) emit failed(tr("Sign-in failed: %1").arg(why), false);
+            return;
+        }
+        m_web = true;
+        m_webSignedInAt = QDateTime::currentDateTimeUtc();
+        // This first token is for the Teams middle tier: keep it instead of asking again right away.
+        const QString access = o.value(QLatin1String("access_token")).toString();
+        if (!silent) m_cache.clear();
+        if (!access.isEmpty())
+            m_cache.insert(QString::fromLatin1(kLoginResource),
+                           {access, QDateTime::currentDateTimeUtc().addSecs(intField(o, "expires_in") - kExpirySlackSecs)});
+        storeRefreshToken(refresh, true);
+        m_renewTimer.start();
+        qCInfo(lcOAuth) << (silent ? "browser sign-in renewed" : "browser sign-in done");
+        if (!silent) emit signedIn();
+    });
+}
+
+void OAuth::renewWebSessionIfDue()
+{
+    if (!m_web || m_webBusy || m_refreshToken.isEmpty() || !m_webSignedInAt.isValid()) return;
+    if (m_webSignedInAt.secsTo(QDateTime::currentDateTimeUtc()) < kWebRenewAfterSecs) return;
+    qCInfo(lcOAuth) << "renewing the browser sign-in silently";
+    runHelper(true);
 }
 
 void OAuth::startDeviceLogin()
@@ -187,7 +320,10 @@ void OAuth::pollDeviceCode()
         if (!access.isEmpty())
             m_cache.insert(QString::fromLatin1(kLoginResource),
                            {access, QDateTime::currentDateTimeUtc().addSecs(intField(o, "expires_in") - kExpirySlackSecs)});
-        storeRefreshToken(refresh);
+        m_web = false; // a device code session, whatever was stored before
+        m_webSignedInAt = QDateTime();
+        m_renewTimer.stop();
+        storeRefreshToken(refresh, true);
         emit signedIn();
     });
 }
@@ -211,9 +347,10 @@ void OAuth::accessToken(const QString &resource, TokenCallback cb)
     // purple-teams: teams_oauth_refresh_token_for_resource()
     QNetworkReply *reply = postForm(QStringLiteral("/oauth2/v2.0/token"),
                                     {{QStringLiteral("scope"), resource + QStringLiteral("/.default openid profile offline_access")},
-                                     {QStringLiteral("client_id"), QString::fromLatin1(kClientId)},
+                                     {QStringLiteral("client_id"), clientId()},
                                      {QStringLiteral("grant_type"), QStringLiteral("refresh_token")},
-                                     {QStringLiteral("refresh_token"), m_refreshToken}});
+                                     {QStringLiteral("refresh_token"), m_refreshToken}},
+                                    m_web);
     connect(reply, &QNetworkReply::finished, this, [this, reply, resource] {
         reply->deleteLater();
         const QList<TokenCallback> callbacks = m_pending.take(resource);
@@ -241,16 +378,17 @@ void OAuth::setAuthority(const QString &authority) { m_authority = authority; }
 void OAuth::loadStoredSession()
 {
     m_store->read([this](const QString &token) {
-        m_refreshToken = token;
+        useStoredToken(token);
         emit ready(!m_refreshToken.isEmpty());
+        if (m_web) m_renewTimer.start(); // the caller may ask for a renewal at once: renewWebSessionIfDue()
     });
 }
 
-void OAuth::storeRefreshToken(const QString &token)
+void OAuth::storeRefreshToken(const QString &token, bool force)
 {
-    if (token.isEmpty() || token == m_refreshToken) return;
+    if (token.isEmpty() || (!force && token == m_refreshToken)) return;
     m_refreshToken = token;
-    m_store->write(token, [this](const QString &error) {
+    m_store->write(encodeToken(token), [this](const QString &error) {
         if (!error.isEmpty()) emit failed(tr("Cannot save the session in the keychain: %1").arg(error), false);
     });
 }
@@ -258,6 +396,10 @@ void OAuth::storeRefreshToken(const QString &token)
 void OAuth::signOut()
 {
     cancelDeviceLogin();
+    cancelWebLogin();
+    m_renewTimer.stop();
+    m_web = false;
+    m_webSignedInAt = QDateTime();
     m_refreshToken.clear();
     m_cache.clear();
     m_pending.clear();

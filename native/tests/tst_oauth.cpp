@@ -1,7 +1,9 @@
-// Microsoft sign-in (src/oauth.cpp): device code flow, token refresh and caching, session loss.
+// Microsoft sign-in (src/oauth.cpp): device code flow, browser sign-in (Teams on the web's), token refresh
+// and caching, session loss.
 // A fake login server on loopback and a token store in memory; the system keychain is never used.
 #include "fakeserver.h"
 #include "oauth.h"
+#include "websignin.h"
 
 #include <QSignalSpy>
 #include <QtTest>
@@ -395,6 +397,305 @@ private slots:
         QCOMPARE(m.current->writes, QStringList{"fresh"});
         QCOMPARE(m.current->removed, 1);
         QCOMPARE(m.newer->stored, QString("old"));
+    }
+
+    // --- browser sign-in (Teams on the web's identity) --------------------------------------
+
+private:
+    static QString webToken(qint64 secondsAgo, const QString &refresh)
+    {
+        return QStringLiteral("web1|%1|%2").arg(QDateTime::currentSecsSinceEpoch() - secondsAgo).arg(refresh);
+    }
+    // A sign-in helper that answers like Microsoft: the return address with a code and the state it was given.
+    // `opened` and `silent` record what the helper was asked; `answer` replaces the address when set.
+    struct Helper
+    {
+        QUrl opened;
+        bool silent = false;
+        int runs = 0;
+        QString answer;
+        QString error;
+        bool cancelled = false;
+    };
+    void useHelper(Helper &h)
+    {
+        oauth->setHelperRunner([&h](const QUrl &url, bool silent, SignInHelper::Done done) {
+            ++h.runs;
+            h.opened = url;
+            h.silent = silent;
+            if (h.cancelled) { done(QString(), QStringLiteral("cancelled"), true); return; }
+            if (!h.error.isEmpty()) { done(QString(), h.error, false); return; }
+            const QString state = QUrlQuery(url).queryItemValue(QStringLiteral("state"), QUrl::FullyDecoded);
+            done(h.answer.isEmpty() ? QString::fromLatin1(websignin::kRedirectUri) + QStringLiteral("#code=the-code&state=") + state : h.answer, QString(), false);
+        });
+    }
+
+private slots:
+    void webLoginRedeemsTheCodeLikeTeamsOnTheWeb()
+    {
+        Helper h;
+        useHelper(h);
+        server.answer = R"({"access_token":"at-spaces","refresh_token":"rt-web","expires_in":3600})";
+        QSignalSpy started(oauth.get(), &OAuth::webLoginStarted);
+        QSignalSpy signedIn(oauth.get(), &OAuth::signedIn);
+
+        oauth->startWebLogin();
+
+        QTRY_COMPARE(signedIn.count(), 1);
+        QCOMPARE(started.count(), 1);
+        QVERIFY(!h.silent);
+        // The page opened is the login server's authorize page, with this sign-in's challenge.
+        QVERIFY(h.opened.toString().startsWith(server.base() + "/oauth2/v2.0/authorize"));
+        QCOMPARE(QUrlQuery(h.opened).queryItemValue("client_id"), QString(websignin::kClientId));
+        // The code is redeemed from the Teams origin, with the verifier of that challenge.
+        QCOMPARE(server.requests.size(), 1);
+        const Request &r = server.requests.last();
+        QCOMPARE(r.path(), QString("/oauth2/v2.0/token"));
+        QCOMPARE(r.headers.value("origin"), QByteArray(websignin::kOrigin));
+        QCOMPARE(r.form("grant_type"), QString("authorization_code"));
+        QCOMPARE(r.form("client_id"), QString(websignin::kClientId));
+        QCOMPARE(r.form("code"), QString("the-code"));
+        QCOMPARE(r.form("redirect_uri"), QString(websignin::kRedirectUri));
+        QVERIFY(r.form("scope").contains("https://api.spaces.skype.com/.default"));
+        QCOMPARE(WebSignIn::challengeFor(r.form("code_verifier")), QUrlQuery(h.opened).queryItemValue("code_challenge"));
+        // Kept as a browser session, with the sign-in time.
+        QVERIFY(oauth->isWebSession());
+        QVERIFY(store->stored.startsWith("web1|"));
+        QVERIFY(store->stored.endsWith("|rt-web"));
+        QVERIFY(oauth->webSignedInAt().secsTo(QDateTime::currentDateTimeUtc()) < 5);
+        // The first access token is kept: no second request for the Teams middle tier.
+        QString got;
+        oauth->accessToken(kSpaces, [&got](const QString &token) { got = token; });
+        QCOMPARE(got, QString("at-spaces"));
+        QCOMPARE(server.requests.size(), 1);
+    }
+
+    void webSessionRefreshesAsTheWebClientFromTheTeamsOrigin()
+    {
+        signedInWith(webToken(3600, "rt-web"));
+        QVERIFY(oauth->isWebSession());
+        server.answer = R"({"access_token":"at-presence","refresh_token":"rt-web-2","expires_in":3600})";
+        QString got;
+
+        oauth->accessToken("https://presence.teams.microsoft.com", [&got](const QString &token) { got = token; });
+
+        QTRY_COMPARE(got, QString("at-presence"));
+        const Request &r = server.requests.last();
+        QCOMPARE(r.form("client_id"), QString(websignin::kClientId));
+        QCOMPARE(r.headers.value("origin"), QByteArray(websignin::kOrigin));
+        QCOMPARE(r.form("refresh_token"), QString("rt-web")); // without the storage prefix
+        QCOMPARE(r.form("grant_type"), QString("refresh_token"));
+        // The rotated token is kept, still as a browser session, with the original sign-in time.
+        QVERIFY(store->stored.startsWith("web1|"));
+        QVERIFY(store->stored.endsWith("|rt-web-2"));
+        QVERIFY(oauth->webSignedInAt().secsTo(QDateTime::currentDateTimeUtc()) >= 3600);
+    }
+
+    void deviceSessionRefreshesAsBefore()
+    {
+        signedInWith("rt-device");
+        QVERIFY(!oauth->isWebSession());
+        server.answer = R"({"access_token":"at","refresh_token":"rt-device","expires_in":3600})";
+        QString got;
+
+        oauth->accessToken(kSpaces, [&got](const QString &token) { got = token; });
+
+        QTRY_COMPARE(got, QString("at"));
+        const Request &r = server.requests.last();
+        QCOMPARE(r.form("client_id"), QString("1fec8e78-bce4-4aaf-ab1b-5451cc387264"));
+        QVERIFY(!r.headers.contains("origin"));
+    }
+
+    void malformedWebTokensAreNotASession()
+    {
+        // A prefix without a time or a token: not a usable session.
+        store->stored = "web1|nonsense";
+        QSignalSpy ready(oauth.get(), &OAuth::ready);
+        oauth->loadStoredSession();
+        QCOMPARE(ready.count(), 1);
+        QVERIFY(!ready[0].at(0).toBool());
+        QVERIFY(!oauth->isWebSession());
+    }
+
+    void webLoginReportsAWindowThatFailed()
+    {
+        Helper h;
+        h.error = "The sign-in window ended without an answer (exit 1).";
+        useHelper(h);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->startWebLogin();
+
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(0).toString().contains("exit 1"));
+        QVERIFY(!failed[0].at(1).toBool());
+        QVERIFY(server.requests.isEmpty());
+        QVERIFY(!oauth->isWebSession());
+    }
+
+    void webLoginReportsMicrosoftsError()
+    {
+        Helper h;
+        h.answer = QString(websignin::kRedirectUri) + "#error=access_denied&error_description=AADSTS65004%3A+The+user+declined.&state=whatever";
+        useHelper(h);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->startWebLogin();
+
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(0).toString().contains("access_denied"));
+        QVERIFY(server.requests.isEmpty());
+    }
+
+    void webLoginRefusesAnAnswerForAnotherSignIn()
+    {
+        Helper h;
+        h.answer = QString(websignin::kRedirectUri) + "#code=stolen&state=not-this-one";
+        useHelper(h);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->startWebLogin();
+
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(server.requests.isEmpty()); // the code is never redeemed
+    }
+
+    void webLoginReportsACodeMicrosoftRefuses()
+    {
+        Helper h;
+        useHelper(h);
+        server.status = 400;
+        server.answer = R"({"error":"invalid_grant","error_description":"AADSTS54005: The code was already redeemed.\r\nTrace ID: x"})";
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        QSignalSpy signedIn(oauth.get(), &OAuth::signedIn);
+
+        oauth->startWebLogin();
+
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(0).toString().contains("AADSTS54005"));
+        QVERIFY(!failed[0].at(0).toString().contains("Trace ID")); // only the first line
+        QCOMPARE(signedIn.count(), 0);
+        QVERIFY(store->writes.isEmpty());
+    }
+
+    void closingTheWebLoginWindowIsNotAnError()
+    {
+        Helper h;
+        h.cancelled = true;
+        useHelper(h);
+        QSignalSpy cancelled(oauth.get(), &OAuth::webLoginCancelled);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->startWebLogin();
+
+        QCOMPARE(cancelled.count(), 1);
+        QCOMPARE(failed.count(), 0);
+    }
+
+    void aSecondWebLoginWaitsForTheFirst()
+    {
+        // The helper never answers: the sign-in stays open and a second start does nothing.
+        int runs = 0;
+        oauth->setHelperRunner([&runs](const QUrl &, bool, SignInHelper::Done) { ++runs; });
+        QSignalSpy started(oauth.get(), &OAuth::webLoginStarted);
+
+        oauth->startWebLogin();
+        oauth->startWebLogin();
+
+        QCOMPARE(runs, 1);
+        QCOMPARE(started.count(), 1);
+    }
+
+    void cancellingAWebLoginStopsTheHelper()
+    {
+        int cancels = 0;
+        oauth->setHelperRunner([](const QUrl &, bool, SignInHelper::Done) {}, [&cancels] { ++cancels; });
+
+        oauth->cancelWebLogin(); // nothing open: nothing to stop
+        QCOMPARE(cancels, 0);
+        oauth->startWebLogin();
+        oauth->cancelWebLogin();
+
+        QCOMPARE(cancels, 1);
+    }
+
+    void aBrowserSessionOlderThanTwelveHoursIsRenewedSilently()
+    {
+        Helper h;
+        useHelper(h);
+        server.answer = R"({"access_token":"at-new","refresh_token":"rt-new","expires_in":3600})";
+        signedInWith(webToken(13 * 3600, "rt-old"));
+        QSignalSpy signedIn(oauth.get(), &OAuth::signedIn);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->renewWebSessionIfDue();
+
+        QTRY_COMPARE(store->writes.size(), 1);
+        QVERIFY(h.silent);
+        QVERIFY(QUrlQuery(h.opened).queryItemValue("prompt") == "none");
+        QCOMPARE(server.requests.last().form("grant_type"), QString("authorization_code"));
+        QCOMPARE(server.requests.last().headers.value("origin"), QByteArray(websignin::kOrigin));
+        // Renewed: a new token and a new sign-in time; the app is not told to reconnect.
+        QVERIFY(store->stored.endsWith("|rt-new"));
+        QVERIFY(oauth->webSignedInAt().secsTo(QDateTime::currentDateTimeUtc()) < 5);
+        QCOMPARE(signedIn.count(), 0);
+        QCOMPARE(failed.count(), 0);
+    }
+
+    void aRecentBrowserSessionIsLeftAlone()
+    {
+        Helper h;
+        useHelper(h);
+        signedInWith(webToken(3600, "rt-web"));
+
+        oauth->renewWebSessionIfDue();
+
+        QCOMPARE(h.runs, 0);
+    }
+
+    void aDeviceCodeSessionIsNeverRenewedThroughTheBrowser()
+    {
+        Helper h;
+        useHelper(h);
+        signedInWith("rt-device");
+
+        oauth->renewWebSessionIfDue();
+
+        QCOMPARE(h.runs, 0);
+    }
+
+    void aFailedSilentRenewalKeepsTheSession()
+    {
+        Helper h;
+        h.answer = QString(websignin::kRedirectUri) + "#error=login_required&error_description=AADSTS50058%3A+A+silent+sign-in+request+was+sent&state=x";
+        useHelper(h);
+        const QString old = webToken(13 * 3600, "rt-old");
+        signedInWith(old);
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->renewWebSessionIfDue();
+
+        QCOMPARE(h.runs, 1);
+        QCOMPARE(failed.count(), 0); // the old token still works until it dies
+        QVERIFY(store->writes.isEmpty());
+        QCOMPARE(store->stored, old);
+        QVERIFY(oauth->isWebSession());
+    }
+
+    void signingOutForgetsABrowserSession()
+    {
+        signedInWith(webToken(3600, "rt-web"));
+
+        oauth->signOut();
+
+        QVERIFY(!oauth->isWebSession());
+        QCOMPARE(store->removed, 1);
+        QString got = "<called>";
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        oauth->accessToken(kSpaces, [&got](const QString &token) { got = token; });
+        QCOMPARE(got, QString("<called>")); // no session: not called
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(1).toBool());
     }
 };
 

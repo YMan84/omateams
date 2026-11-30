@@ -59,8 +59,12 @@ constexpr int kSyncBackgroundPushedSecs = 120;
 Backend::Backend(QObject *parent) : QObject(parent)
 {
     connect(&m_oauth, &OAuth::ready, this, [this](bool hasSession) {
-        if (hasSession) connectChat();
-        else setState(State::SignedOut);
+        if (hasSession) {
+            connectChat();
+            m_oauth.renewWebSessionIfDue(); // a browser sign-in older than 12 hours is renewed silently, at once
+        } else {
+            setState(State::SignedOut);
+        }
     });
     connect(&m_oauth, &OAuth::deviceCodeReceived, this, [this](const QString &code, const QString &url, const QString &) {
         m_userCode = code;
@@ -68,6 +72,14 @@ Backend::Backend(QObject *parent) : QObject(parent)
         emit deviceCodeChanged();
         setState(State::WaitingForCode);
     });
+    // The browser sign-in: a window is open, with no code to show.
+    connect(&m_oauth, &OAuth::webLoginStarted, this, [this] {
+        m_userCode.clear();
+        m_verificationUrl.clear();
+        emit deviceCodeChanged();
+        setState(State::WaitingForCode);
+    });
+    connect(&m_oauth, &OAuth::webLoginCancelled, this, [this] { setState(State::SignedOut); });
     connect(&m_oauth, &OAuth::signedIn, this, &Backend::connectChat);
     connect(&m_oauth, &OAuth::failed, this, &Backend::onAuthFailed);
 
@@ -301,12 +313,16 @@ void Backend::setError(const QString &e)
 void Backend::startLogin()
 {
     setError({});
-    m_oauth.startDeviceLogin();
+    // The browser sign-in of Teams on the web by default: it works where the tenant blocks the device
+    // code flow. KOLLEGA_SIGNIN=device brings the device code flow back.
+    if (qEnvironmentVariable("KOLLEGA_SIGNIN") == QLatin1String("device")) m_oauth.startDeviceLogin();
+    else m_oauth.startWebLogin();
 }
 
 void Backend::cancelLogin()
 {
     m_oauth.cancelDeviceLogin();
+    m_oauth.cancelWebLogin();
     setState(State::SignedOut);
 }
 
@@ -448,6 +464,7 @@ void Backend::refresh()
 void Backend::logout()
 {
     m_oauth.signOut();
+    SignInHelper::forgetSession(); // the Microsoft session of the sign-in window goes too
     QDir(cacheDir()).removeRecursively(); // nothing of the account stays on disk
     resetChatState();
     setError({});

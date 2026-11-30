@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/signin">
+    <file>SignIn.qml</file>
+  </qresource>
+</RCC>

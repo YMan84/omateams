@@ -6,7 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-# No WebEngine: the client is fully native (sign-in with the OAuth device code flow).
+# The client itself has no browser engine. The sign-in is the OAuth device code flow, or, where the
+# tenant blocks that, Teams on the web's browser sign-in in the small kollega-signin helper below.
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network WebSockets DBus Multimedia LinguistTools)
 # Native calls: WebRTC through GStreamer (video frames go to Qt Multimedia's QVideoSink).
 find_package(PkgConfig REQUIRED)
@@ -57,6 +58,10 @@ add_library(kollega_core STATIC
     src/nativecall.h
     src/oauth.cpp
     src/oauth.h
+    src/websignin.cpp
+    src/websignin.h
+    src/signinhelper.cpp
+    src/signinhelper.h
     src/presenceinfo.cpp
     src/presenceinfo.h
     src/statecache.cpp
@@ -107,6 +112,19 @@ qt_add_translations(kollega
 
 target_link_libraries(kollega PRIVATE kollega_core)
 
+# The sign-in helper: Microsoft's sign-in page in a small QtWebEngine window, only to catch the answer
+# (see signin/main.cpp). It runs for a few seconds at sign-in, and silently every few hours to renew the
+# 24-hour browser sign-in; the app itself never loads a browser engine.
+option(BUILD_SIGNIN_HELPER "Build kollega-signin, the browser sign-in helper (needs QtWebEngine)" ON)
+if(BUILD_SIGNIN_HELPER)
+find_package(Qt6 6.5 REQUIRED COMPONENTS WebEngineCore WebEngineQuick)
+add_executable(kollega-signin
+    signin/main.cpp
+    signin/signin.qrc
+)
+target_link_libraries(kollega-signin PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::WebEngineCore Qt6::WebEngineQuick)
+endif()
+
 # Developer tool, off by default: Teams web in a QtWebEngine window with "--capture",
 # which records the calling protocol (see docs/calling-protocol.md). Not used by the app.
 option(BUILD_CALL_HELPER "Build kollega-capture, the Teams web protocol recorder (needs QtWebEngine)" OFF)
@@ -124,6 +142,9 @@ endif()
 # cmake --install build --prefix ~/.local  (menu entry, icon, both programs)
 include(GNUInstallDirs)
 install(TARGETS kollega RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(BUILD_SIGNIN_HELPER)
+install(TARGETS kollega-signin RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 if(BUILD_CALL_HELPER)
 install(TARGETS kollega-capture RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
