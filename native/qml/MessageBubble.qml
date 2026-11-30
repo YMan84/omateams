@@ -33,14 +33,16 @@ Item {
     readonly property real gutter: theme.largeSpacing
 
     width: ListView.view ? ListView.view.width : implicitWidth
-    height: bubble.height + (seenLine.visible ? seenLine.height + theme.smallSpacing : 0)
+    // The reactions hang half over the bubble's bottom edge, as in Teams.
+    height: bubble.height + (reactions.visible ? reactions.height / 2 + theme.smallSpacing : 0)
+            + (seenLine.visible ? seenLine.height + theme.smallSpacing : 0)
 
     // Read receipt under my newest message, as in Teams.
     QQC2.Label {
         id: seenLine
         visible: msg.mine && msg.seenCount >= 0
         anchors.right: bubble.right
-        anchors.top: bubble.bottom
+        anchors.top: reactions.visible ? reactions.bottom : bubble.bottom
         anchors.topMargin: theme.smallSpacing
         font.pixelSize: theme.smallTextSize
         color: theme.faint
@@ -64,36 +66,6 @@ Item {
             tip: qsTr("React")
             tint: theme.dim
             onClicked: picker.open()
-            QQC2.Popup {
-                id: picker
-                y: -height - theme.smallSpacing
-                padding: theme.smallSpacing
-                background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
-                contentItem: Row {
-                    spacing: theme.smallSpacing
-                    Repeater {
-                        model: backend.quickReactions()
-                        delegate: QQC2.AbstractButton {
-                            id: emoji
-                            required property var modelData
-                            implicitWidth: theme.controlHeight
-                            implicitHeight: theme.controlHeight
-                            hoverEnabled: true
-                            onClicked: {
-                                backend.toggleReaction(msg.id, modelData.key)
-                                picker.close()
-                            }
-                            contentItem: QQC2.Label {
-                                text: emoji.modelData.emoji
-                                font.pixelSize: theme.largeTextSize
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            background: Rectangle { radius: theme.radius; color: emoji.hovered ? theme.hover : "transparent" }
-                        }
-                    }
-                }
-            }
         }
         // Reply (quote), copy; own messages also edit and delete.
         IconButton {
@@ -108,6 +80,39 @@ Item {
                 MenuLine { visible: msg.mine }
                 MenuEntry { visible: msg.mine; glyph: "edit"; text: qsTr("Edit"); onTriggered: msg.app.editMessage(msg.id, msg.content) }
                 MenuEntry { visible: msg.mine; glyph: "delete"; text: qsTr("Delete"); onTriggered: msg.app.confirmDelete(msg.id) }
+            }
+        }
+    }
+
+    // The quick reactions, over the bubble's corner: from the React button and the add-reaction chip.
+    QQC2.Popup {
+        id: picker
+        x: msg.mine ? bubble.x + bubble.width - width : bubble.x
+        y: bubble.y - height - theme.smallSpacing
+        padding: theme.smallSpacing
+        background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
+        contentItem: Row {
+            spacing: theme.smallSpacing
+            Repeater {
+                model: backend.quickReactions()
+                delegate: QQC2.AbstractButton {
+                    id: emoji
+                    required property var modelData
+                    implicitWidth: theme.controlHeight
+                    implicitHeight: theme.controlHeight
+                    hoverEnabled: true
+                    onClicked: {
+                        backend.toggleReaction(msg.id, modelData.key)
+                        picker.close()
+                    }
+                    contentItem: QQC2.Label {
+                        text: emoji.modelData.emoji
+                        font.pixelSize: theme.largeTextSize
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle { radius: theme.radius; color: emoji.hovered ? theme.hover : "transparent" }
+                }
             }
         }
     }
@@ -133,9 +138,10 @@ Item {
                                            threadLink.visible ? threadLink.implicitWidth : 0,
                                            msg.images.length > 0 ? msg.imageMaxWidth : 0,
                                            fileList.visible ? fileList.Layout.preferredWidth : 0,
-                                           reactionFlow.visible ? reactionFlow.implicitWidth : 0)
+                                           reactions.visible ? reactions.implicitWidth : 0)
                         + padding * 2)
-        height: layout.implicitHeight + theme.spacing * 2
+        // Room at the bottom for the half of the reaction chips that hangs inside.
+        height: layout.implicitHeight + theme.spacing * 2 + (reactions.visible ? Math.round(reactions.height / 2) : 0)
         radius: theme.bubbleRadius
         color: msg.deleted ? "transparent" : (msg.mine ? theme.mineBubble : theme.otherBubble)
         // Mentions of me stand out, as in Teams; a deleted message is only an outline.
@@ -274,40 +280,6 @@ Item {
                 }
             }
 
-            // Reactions: mine in the accent; a click adds or removes mine.
-            Flow {
-                id: reactionFlow
-                Layout.fillWidth: true
-                visible: msg.reactions.length > 0
-                spacing: theme.smallSpacing
-                Repeater {
-                    model: msg.reactions
-                    delegate: QQC2.AbstractButton {
-                        id: chip
-                        required property var modelData
-                        topPadding: 1
-                        bottomPadding: 1
-                        leftPadding: theme.spacing
-                        rightPadding: theme.spacing
-                        hoverEnabled: true
-                        onClicked: backend.toggleReaction(msg.id, modelData.key)
-                        background: Rectangle {
-                            radius: height / 2
-                            color: chip.modelData.mine ? theme.accentSoft : theme.background
-                            border.width: 1
-                            border.color: chip.modelData.mine ? theme.accent : (chip.hovered ? theme.dim : theme.line)
-                        }
-                        contentItem: QQC2.Label {
-                            text: chip.modelData.emoji + " " + chip.modelData.count
-                            font.pixelSize: theme.smallTextSize
-                        }
-                        QQC2.ToolTip.text: chip.modelData.names
-                        QQC2.ToolTip.visible: hovered
-                        QQC2.ToolTip.delay: 400
-                    }
-                }
-            }
-
             QQC2.Label {
                 id: threadLink
                 visible: msg.showThreadLink
@@ -323,6 +295,73 @@ Item {
                     onClicked: msg.threadRequested(msg.id)
                 }
             }
+        }
+    }
+
+    // Reactions, as in Teams: chips over the bubble's bottom edge at its right, a big emoji and its
+    // count, mine framed in the accent; a click adds or removes mine, the last chip adds another.
+    Row {
+        id: reactions
+        objectName: "reactions"
+        visible: msg.reactions.length > 0 && !msg.deleted
+        z: 1
+        anchors.right: bubble.right
+        anchors.rightMargin: bubble.padding
+        y: bubble.y + bubble.height - Math.round(height / 2)
+        spacing: theme.smallSpacing
+        Repeater {
+            model: msg.reactions
+            delegate: QQC2.AbstractButton {
+                id: chip
+                required property var modelData
+                implicitHeight: theme.controlHeight
+                leftPadding: theme.spacing + 2
+                rightPadding: theme.spacing + 2
+                hoverEnabled: true
+                onClicked: backend.toggleReaction(msg.id, modelData.key)
+                background: Rectangle {
+                    radius: height / 2
+                    color: chip.modelData.mine ? theme.accentSoft : (chip.hovered ? theme.raised : theme.panel)
+                    border.width: 1
+                    border.color: chip.modelData.mine ? theme.accent : theme.line
+                }
+                contentItem: Row {
+                    spacing: theme.smallSpacing + 1
+                    QQC2.Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: chip.modelData.emoji
+                        // An emoji grows; an organization's own (":name:") stays text-sized.
+                        font.pixelSize: text.startsWith(":") ? theme.smallTextSize : Math.round(theme.textSize * 1.35)
+                        color: theme.dim
+                    }
+                    QQC2.Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: chip.modelData.count > 1
+                        text: chip.modelData.count
+                        font.pixelSize: theme.smallTextSize
+                        color: chip.modelData.mine ? theme.accent : theme.dim
+                    }
+                }
+                QQC2.ToolTip.text: chip.modelData.names
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: 400
+            }
+        }
+        QQC2.AbstractButton {
+            implicitHeight: theme.controlHeight
+            implicitWidth: implicitHeight + theme.spacing
+            hoverEnabled: true
+            onClicked: picker.open()
+            background: Rectangle {
+                radius: height / 2
+                color: parent.hovered ? theme.raised : theme.panel
+                border.width: 1
+                border.color: theme.line
+            }
+            contentItem: Glyph { name: "emoji"; size: theme.textSize; color: theme.dim }
+            QQC2.ToolTip.text: qsTr("React")
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: 600
         }
     }
 }

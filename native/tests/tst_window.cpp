@@ -171,7 +171,9 @@ class WindowTest : public QObject
         MessageItem link = message("m5", "Grace Hopper", "8:orgid:grace", "The build is green again: https://ci.example.com/runs/42", 3);
         link.richText = "The build is green again: <a href=\"https://ci.example.com/runs/42\">https://ci.example.com/runs/42</a>";
         link.reactions = {QVariantMap{{"key", "like"}, {"emoji", "👍"}, {"count", 2}, {"mine", true}, {"names", "You, Ada"}},
-                          QVariantMap{{"key", "heart"}, {"emoji", "❤️"}, {"count", 1}, {"mine", false}, {"names", "Alan"}}};
+                          QVariantMap{{"key", "heart"}, {"emoji", "❤️"}, {"count", 1}, {"mine", false}, {"names", "Alan"}},
+                          QVariantMap{{"key", "turkey"}, {"emoji", "🦃"}, {"count", 3}, {"mine", false}, {"names", "Ada, Alan, Grace"}},
+                          QVariantMap{{"key", "cool-dodge;0-eus"}, {"emoji", ":cool-dodge:"}, {"count", 1}, {"mine", false}, {"names", "Alan"}}};
         MessageItem picture = message("m4", "Ada Lovelace", "8:orgid:ada", "Here is the diagram", 8);
         picture.images = {"https://example.com/diagram.png"};
         MessageItem file = message("m3", "Alan Turing", "8:orgid:alan", "", 15);
