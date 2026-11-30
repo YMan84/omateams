@@ -258,6 +258,19 @@ private slots:
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     }
 
+    void everyQmlFileIsInTheAppsResources()
+    {
+        // These tests load the QML from the source folder; the app loads it from qml.qrc. A file
+        // missing there passes every test here and leaves the app unable to open its window.
+        QFile qrc(QStringLiteral(OMATEAMS_QML_DIR "/qml.qrc"));
+        QVERIFY(qrc.open(QIODevice::ReadOnly));
+        const QString listed = QString::fromUtf8(qrc.readAll());
+        const QStringList files = QDir(QStringLiteral(OMATEAMS_QML_DIR)).entryList({"*.qml", "*.js"}, QDir::Files);
+        QVERIFY(!files.isEmpty());
+        for (const QString &file : files)
+            QVERIFY2(listed.contains(QStringLiteral("<file>%1</file>").arg(file)), qPrintable(file + " is not in qml/qml.qrc"));
+    }
+
     void theChatListShowsTheChatsWithNothingOpen()
     {
         QQuickItem *list = item("chatList");

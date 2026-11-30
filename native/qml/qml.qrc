@@ -36,6 +36,7 @@
     <file>ThemedList.qml</file>
     <file>ThemedScrollBar.qml</file>
     <file>ThreadPage.qml</file>
+    <file>WheelScroll.qml</file>
   </qresource>
   <qresource prefix="/OmaTeams">
     <file alias="icon.svg">../data/omateams.svg</file>
