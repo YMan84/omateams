@@ -77,7 +77,8 @@ public:
     // report activity, force an availability everywhere, publish a status note.
     void registerPresenceEndpoint(const QString &endpointId, const QString &presenceBearer);
     void reportActivity(const QString &endpointId, bool active, const QString &presenceBearer);
-    void forceAvailability(const QString &availability, const QString &presenceBearer);
+    // `accepted` runs once the service took it (not on a failure, which is errorOccurred "status").
+    void forceAvailability(const QString &availability, const QString &presenceBearer, std::function<void()> accepted = {});
     void publishNote(const QString &message, const QString &presenceBearer);
     // People search for a new chat (purple-teams: teams_search_users_text()).
     void searchUsers(const QString &text, const QString &spacesBearer);

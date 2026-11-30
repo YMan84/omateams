@@ -511,7 +511,9 @@ private slots:
         QCOMPARE(activity.json().value("endpointId").toString(), QStringLiteral("endpoint-1"));
         QCOMPARE(activity.json().value("isActive").toBool(), false);
 
-        const Request &availability = send([&] { client.forceAvailability("DoNotDisturb", "pres"); });
+        bool accepted = false;
+        const Request &availability = send([&] { client.forceAvailability("DoNotDisturb", "pres", [&] { accepted = true; }); });
+        QTRY_VERIFY(accepted); // told as soon as the service takes it
         QCOMPARE(availability.method, QByteArray("PUT"));
         QCOMPARE(availability.path(), QStringLiteral("/v1/me/forceavailability/"));
         QCOMPARE(availability.json().value("availability").toString(), QStringLiteral("DoNotDisturb"));

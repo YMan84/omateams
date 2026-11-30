@@ -347,7 +347,7 @@ void TeamsClient::reportActivity(const QString &endpointId, bool active, const Q
                  {{QStringLiteral("endpointId"), endpointId}, {QStringLiteral("isActive"), active}}, presenceBearer);
 }
 
-void TeamsClient::forceAvailability(const QString &availability, const QString &presenceBearer)
+void TeamsClient::forceAvailability(const QString &availability, const QString &presenceBearer, std::function<void()> accepted)
 {
     // purple-teams: teams_set_global_statusid() — "sets our status everywhere". Appear offline also
     // carries the OffWork activity, as Teams sends it; the service refuses Offline without (OST
@@ -355,7 +355,10 @@ void TeamsClient::forceAvailability(const QString &availability, const QString &
     QJsonObject body{{QStringLiteral("availability"), availability}};
     if (availability == QLatin1String("Offline")) body.insert(QStringLiteral("activity"), QStringLiteral("OffWork"));
     presenceCall(QStringLiteral("status"), "PUT", QStringLiteral("/v1/me/forceavailability/"), body, presenceBearer,
-                 [availability] { qInfo().noquote() << "status: the service took" << availability; });
+                 [availability, accepted] {
+                     qInfo().noquote() << "status: the service took" << availability;
+                     if (accepted) accepted();
+                 });
 }
 
 void TeamsClient::publishNote(const QString &message, const QString &presenceBearer)

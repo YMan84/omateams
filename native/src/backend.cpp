@@ -493,6 +493,8 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         if (!action.id.isEmpty()) hideLocally(action.id);
         return;
     }
+    // A status the service did not take: read back the real one (setMyAvailability showed it at once).
+    if (context == QLatin1String("status")) pollPresence();
     // Without the profile the list still works, only one-to-one titles are less precise.
     if (context == QLatin1String("profile")) m_client.fetchConversations();
     // The device registration expired (purple-teams notes this too): register it again.
@@ -1396,9 +1398,15 @@ void Backend::setMyAvailability(const QString &availability)
                                      QStringLiteral("BeRightBack"), QStringLiteral("Away"), QStringLiteral("Offline")};
     if (!allowed.contains(availability)) return;
     qInfo().noquote() << "status: asking for" << availability;
+    // Shown at once, as Teams does; read back from the service as soon as it took it, which also
+    // puts the real one back if it did not (onClientError "status").
+    if (m_presence.value(selfMri()) != availability) {
+        m_presence.insert(selfMri(), availability);
+        ++m_presenceRevision;
+        emit presenceChanged();
+    }
     presenceToken([this, availability](const QString &token) {
-        m_client.forceAvailability(availability, token);
-        QTimer::singleShot(std::chrono::seconds(2), this, &Backend::pollPresence); // show the new state
+        m_client.forceAvailability(availability, token, [this] { pollPresence(); });
     });
 }
 
