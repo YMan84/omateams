@@ -13,15 +13,11 @@ uses ~1 GB.
 
 Everything is in English: chat with the developer, code, comments, commit messages, documentation
 and the interface's source strings. User-visible text goes through `qsTr()` (QML) or
-`tr()` (C++). Translations live in `native/translations/omateams_<lang>.ts` (Qt Linguist):
-Italian, German, French, Spanish, Brazilian Portuguese, Simplified Chinese, Japanese,
-Russian, Korean, Dutch, Polish. After changing strings: `cmake --build native/build --target
-update_translations` (lupdate; the QML files are passed explicitly, it does not read the
-.qrc), then fill the new `type="unfinished"` entries in every language (an unfinished entry
-shows English), keeping placeholders (`%1`) and using Microsoft Teams' official terms for
-Teams concepts; `lrelease` runs at build time. `tst_translations` fails on an unfinished or empty entry, a lost `%1`, or a string missing in one language,
-so a changed string cannot ship half translated. A new language: add its `.ts` to `TS_FILES`
-in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
+`tr()` (C++). The developer only uses English: the translations upstream made
+(`native/translations/omateams_<lang>.ts`, 11 languages, compiled in by `lrelease`) are kept
+as they are, but are not maintained. Do not translate new or changed strings, and do not run
+`update_translations` as part of a change: a string missing from a language shows in English
+there. No test checks the translations.
 
 ## Layout
 
@@ -69,7 +65,7 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
 ## Tests: the regression suite
 
 Qt Test executables in `native/tests/` (`tst_content`, `tst_chatparser`, `tst_models`,
-`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_translations`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
+`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
 
     cmake -S native -B native/build && cmake --build native/build
     ctest --test-dir native/build --output-on-failure

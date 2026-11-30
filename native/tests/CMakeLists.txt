@@ -27,14 +27,12 @@ omateams_test(tst_window)
 omateams_test(tst_chatexclusions)
 omateams_test(tst_fileuploader)
 omateams_test(tst_composer)
-omateams_test(tst_translations)
 omateams_test(tst_presence)
 omateams_test(tst_callengine)
 omateams_test(tst_mediadevices)
 omateams_test(tst_settingspage)
 omateams_test(tst_imageviewer)
 omateams_test(tst_desktopintegration)
-target_compile_definitions(tst_translations PRIVATE OMATEAMS_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
 
 # Every QML file must at least parse (qmllint fails on syntax errors; its many
 # unqualified-access warnings about the `backend` context object are tolerated).
@@ -65,7 +63,7 @@ if(OMATEAMS_COVERAGE)
                     --xml ${CMAKE_BINARY_DIR}/coverage/coverage.xml
                     ${CMAKE_BINARY_DIR}
             WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-            DEPENDS tst_content tst_chatparser tst_trouterframes tst_calljson tst_sdpdialect tst_caches tst_teamsclient tst_oauth tst_websignin tst_chatexclusions tst_fileuploader tst_composer tst_translations tst_presence tst_callengine tst_mediadevices tst_settingspage tst_imageviewer tst_backendlogic tst_models tst_statecache tst_demo
+            DEPENDS tst_content tst_chatparser tst_trouterframes tst_calljson tst_sdpdialect tst_caches tst_teamsclient tst_oauth tst_websignin tst_chatexclusions tst_fileuploader tst_composer tst_presence tst_callengine tst_mediadevices tst_settingspage tst_imageviewer tst_backendlogic tst_models tst_statecache tst_demo
             COMMENT "Running the tests and writing coverage/index.html")
     endif()
 endif()
