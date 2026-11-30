@@ -60,7 +60,7 @@ QVariantList parseReactions(const SelfContext &ctx, const QJsonObject &propertie
         QStringList names;
         for (const auto &u : users) {
             const QString mri = u.toObject().value(QLatin1String("mri")).toString();
-            if (mri == self) { mine = true; names << QStringLiteral("Tu"); continue; }
+            if (mri == self) { mine = true; names << QCoreApplication::translate("Backend", "You"); continue; }
             const QString name = ctx.people.value(mri).displayName;
             names << (name.isEmpty() ? QCoreApplication::translate("Backend", "Someone") : name);
         }

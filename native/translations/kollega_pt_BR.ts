@@ -4,39 +4,39 @@
 <context>
     <name>Backend</name>
     <message>
-        <location filename="../src/backend.cpp" line="213"/>
+        <location filename="../src/backend.cpp" line="228"/>
         <source>Incoming call</source>
         <translation>Chamada recebida</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="214"/>
+        <location filename="../src/backend.cpp" line="229"/>
         <source>%1 is calling you</source>
         <translation>%1 está ligando para você</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="214"/>
-        <location filename="../src/backend.cpp" line="1024"/>
+        <location filename="../src/backend.cpp" line="229"/>
+        <location filename="../src/backend.cpp" line="1044"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
         <translation>Alguém</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="347"/>
+        <location filename="../src/backend.cpp" line="366"/>
         <source>Loading profile...</source>
         <translation>Carregando perfil...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="390"/>
+        <location filename="../src/backend.cpp" line="409"/>
         <source>Chat session expired, renewing...</source>
         <translation>Sessão do chat expirada, renovando...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="487"/>
+        <location filename="../src/backend.cpp" line="507"/>
         <source>Loading messages...</source>
         <translation>Carregando mensagens...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="512"/>
+        <location filename="../src/backend.cpp" line="532"/>
         <source>Loading conversations...</source>
         <translation>Carregando conversas...</translation>
     </message>
@@ -46,13 +46,13 @@
         <translation>Anotações pessoais</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="576"/>
+        <location filename="../src/backend.cpp" line="596"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
         <translation>Chat</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="576"/>
+        <location filename="../src/backend.cpp" line="596"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
         <translation>Chat em grupo</translation>
@@ -68,101 +68,132 @@
         <translation>Esta mensagem foi excluída.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="747"/>
-        <location filename="../src/backend.cpp" line="1262"/>
-        <location filename="../src/backend.cpp" line="1446"/>
+        <location filename="../src/backend.cpp" line="47"/>
+        <location filename="../src/chatparser.cpp" line="63"/>
+        <source>You</source>
+        <translation>Você</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="233"/>
+        <source>Answer</source>
+        <translation>Atender</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="235"/>
+        <source>Decline</source>
+        <translation>Recusar</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="341"/>
+        <source>Connecting...</source>
+        <translation>Conectando...</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="462"/>
+        <source>Refreshing...</source>
+        <translation>Atualizando...</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="550"/>
+        <source>Conversations: %1</source>
+        <translation>Conversas: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="767"/>
+        <location filename="../src/backend.cpp" line="1282"/>
+        <location filename="../src/backend.cpp" line="1466"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1024"/>
+        <location filename="../src/backend.cpp" line="1044"/>
         <location filename="../src/backend.h" line="119"/>
         <source>%1 is typing...</source>
         <translation>%1 está digitando...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1056"/>
-        <location filename="../src/backend.cpp" line="1070"/>
+        <location filename="../src/backend.cpp" line="1076"/>
+        <location filename="../src/backend.cpp" line="1090"/>
         <source>Picture too large (20 MB at most).</source>
         <translation>Imagem muito grande (no máximo 20 MB).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1066"/>
+        <location filename="../src/backend.cpp" line="1086"/>
         <source>Cannot read %1</source>
         <translation>Não é possível ler %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1112"/>
+        <location filename="../src/backend.cpp" line="1132"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
         <translation>Equipe deste canal desconhecida: não é possível carregar o arquivo.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1130"/>
+        <location filename="../src/backend.cpp" line="1150"/>
         <source>System default</source>
         <translation>Padrão do sistema</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1191"/>
+        <location filename="../src/backend.cpp" line="1211"/>
         <source>Meeting link not recognized.</source>
         <translation>Link da reunião não reconhecido.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1194"/>
+        <location filename="../src/backend.cpp" line="1214"/>
         <source>Push channel not connected: try again in a few seconds.</source>
         <translation>Canal push não conectado: tente novamente em alguns segundos.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1195"/>
+        <location filename="../src/backend.cpp" line="1215"/>
         <source>A call is already in progress.</source>
         <translation>Já há uma chamada em andamento.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1259"/>
+        <location filename="../src/backend.cpp" line="1279"/>
         <source>Download finished</source>
         <translation>Download concluído</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1264"/>
+        <location filename="../src/backend.cpp" line="1284"/>
         <source>Show in folder</source>
         <translation>Mostrar na pasta</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1273"/>
+        <location filename="../src/backend.cpp" line="1293"/>
         <source>This file has no downloadable link.</source>
         <translation>Este arquivo não tem um link para download.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1293"/>
+        <location filename="../src/backend.cpp" line="1313"/>
         <source>Download failed: %1</source>
         <translation>Falha no download: %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1298"/>
+        <location filename="../src/backend.cpp" line="1318"/>
         <source>Cannot write %1</source>
         <translation>Não é possível gravar %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1316"/>
+        <location filename="../src/backend.cpp" line="1336"/>
         <source>Picture not downloaded yet.</source>
         <translation>Imagem ainda não baixada.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1321"/>
+        <location filename="../src/backend.cpp" line="1341"/>
         <source>Cannot save the picture.</source>
         <translation>Não é possível salvar a imagem.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1344"/>
+        <location filename="../src/backend.cpp" line="1364"/>
         <source>The camera turns on once the call is connected.</source>
         <translation>A câmera é ligada assim que a chamada for conectada.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1351"/>
+        <location filename="../src/backend.cpp" line="1371"/>
         <source>Sharing starts once the call is connected.</source>
         <translation>O compartilhamento começa assim que a chamada for conectada.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1377"/>
+        <location filename="../src/backend.cpp" line="1397"/>
         <source>Open a chat with people to call them.</source>
         <translation>Abra um chat com pessoas para ligar para elas.</translation>
     </message>
@@ -192,47 +223,52 @@
         <translation>mensagem de voz</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1550"/>
+        <location filename="../src/backend.cpp" line="1570"/>
         <source>Meeting: invalid title or times.</source>
         <translation>Reunião: título ou horários inválidos.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1575"/>
+        <location filename="../src/backend.cpp" line="1595"/>
         <source>Meeting not created (HTTP %1)</source>
         <translation>Reunião não criada (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1606"/>
+        <location filename="../src/backend.cpp" line="1626"/>
         <source>In %1 minutes: %2</source>
         <translation>Em %1 minutos: %2</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1606"/>
+        <location filename="../src/backend.cpp" line="1626"/>
         <source>meeting</source>
         <translation>reunião</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1607"/>
+        <location filename="../src/backend.cpp" line="1627"/>
         <source>Starts at %1</source>
         <translation>Começa às %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1614"/>
+        <location filename="../src/backend.cpp" line="1630"/>
+        <source>Join</source>
+        <translation>Ingressar</translation>
+    </message>
+    <message>
+        <location filename="../src/backend.cpp" line="1634"/>
         <source>Open chat</source>
         <translation>Abrir chat</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1645"/>
+        <location filename="../src/backend.cpp" line="1665"/>
         <source>Event not found in the calendar (Graph).</source>
         <translation>Evento não encontrado no calendário (Graph).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1653"/>
+        <location filename="../src/backend.cpp" line="1673"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
         <translation>Falha ao responder ao convite (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1735"/>
+        <location filename="../src/backend.cpp" line="1755"/>
         <source>Saved data: %1 conversations (refreshing)</source>
         <translation>Dados salvos: %1 conversas (atualizando)</translation>
     </message>
@@ -379,6 +415,11 @@
         <location filename="../qml/Composer.qml" line="112"/>
         <source>Choose a picture</source>
         <translation>Escolher uma imagem</translation>
+    </message>
+    <message>
+        <location filename="../qml/Composer.qml" line="114"/>
+        <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</source>
+        <translation>Imagens (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="120"/>
@@ -698,42 +739,42 @@
 <context>
     <name>DesktopIntegration</name>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="49"/>
+        <location filename="../src/desktopintegration.cpp" line="55"/>
         <source>Status</source>
         <translation>Status</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="52"/>
+        <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Available</source>
         <translation>Disponível</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="52"/>
+        <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Busy</source>
         <translation>Ocupado</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="53"/>
+        <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Do not disturb</source>
         <translation>Não incomodar</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="53"/>
+        <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Be right back</source>
         <translation>Volto logo</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="54"/>
+        <location filename="../src/desktopintegration.cpp" line="60"/>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Away</source>
         <translation>Ausente</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="54"/>
+        <location filename="../src/desktopintegration.cpp" line="60"/>
         <source>Appear offline</source>
         <translation>Aparecer offline</translation>
     </message>
@@ -758,12 +799,12 @@
         <translation>Apresentando</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="83"/>
+        <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>1 unread chat</source>
         <translation>1 chat não lido</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="83"/>
+        <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>%1 unread chats</source>
         <translation>%1 chats não lidos</translation>
     </message>
@@ -814,27 +855,27 @@
 <context>
     <name>ImageViewer</name>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="88"/>
+        <location filename="../qml/ImageViewer.qml" line="96"/>
         <source>Zoom out</source>
         <translation>Diminuir zoom</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="94"/>
+        <location filename="../qml/ImageViewer.qml" line="102"/>
         <source>Zoom in</source>
         <translation>Aumentar zoom</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="99"/>
+        <location filename="../qml/ImageViewer.qml" line="107"/>
         <source>Fit to window</source>
         <translation>Ajustar à janela</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="105"/>
+        <location filename="../qml/ImageViewer.qml" line="113"/>
         <source>Save image</source>
         <translation>Salvar imagem</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="110"/>
+        <location filename="../qml/ImageViewer.qml" line="118"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
@@ -842,42 +883,59 @@
 <context>
     <name>LoginPage</name>
     <message>
-        <location filename="../qml/LoginPage.qml" line="48"/>
+        <location filename="../qml/LoginPage.qml" line="50"/>
         <source>Sign in to Microsoft Teams</source>
         <translation>Entrar no Microsoft Teams</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="49"/>
+        <location filename="../qml/LoginPage.qml" line="51"/>
         <source>Use your work account. The sign-in happens on the Microsoft page, in your browser.</source>
         <translation>Use sua conta corporativa. O login acontece na página da Microsoft, no seu navegador.</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="52"/>
+        <location filename="../qml/LoginPage.qml" line="54"/>
         <source>Sign in</source>
         <translation>Entrar</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="67"/>
+        <location filename="../qml/LoginPage.qml" line="70"/>
+        <source>Sign in in the window that opened</source>
+        <translation>Entre na janela que foi aberta</translation>
+    </message>
+    <message>
+        <location filename="../qml/LoginPage.qml" line="77"/>
+        <source>It closes by itself when you are signed in.</source>
+        <translation>Ela se fecha sozinha quando você entrar.</translation>
+    </message>
+    <message>
+        <location filename="../qml/LoginPage.qml" line="102"/>
         <source>Enter this code</source>
         <translation>Digite este código</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="81"/>
+        <location filename="../qml/LoginPage.qml" line="116"/>
         <source>on %1 and sign in as usual.</source>
         <translation>em %1 e entre como de costume.</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="88"/>
+        <location filename="../qml/LoginPage.qml" line="123"/>
         <source>Copy the code and open the page</source>
         <translation>Copiar o código e abrir a página</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="97"/>
+        <location filename="../qml/LoginPage.qml" line="87"/>
+        <location filename="../qml/LoginPage.qml" line="132"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="104"/>
+        <location filename="../qml/LoginPage.qml" line="40"/>
+        <source>Starting...</source>
+        <translation>Iniciando...</translation>
+    </message>
+    <message>
+        <location filename="../qml/LoginPage.qml" line="82"/>
+        <location filename="../qml/LoginPage.qml" line="139"/>
         <source>Waiting for the sign-in...</source>
         <translation>Aguardando o login...</translation>
     </message>
@@ -1008,9 +1066,15 @@
         <translation>👁 Visto por %1 de %2</translation>
     </message>
     <message>
+        <location filename="../qml/MessageBubble.qml" line="51"/>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>✓ Sent</source>
         <translation>✓ Enviada</translation>
+    </message>
+    <message>
+        <location filename="../qml/MessageBubble.qml" line="51"/>
+        <source>👁 Seen</source>
+        <translation>👁 Visto</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="65"/>
@@ -1037,6 +1101,11 @@
         <location filename="../qml/MessageBubble.qml" line="81"/>
         <source>Delete</source>
         <translation>Excluir</translation>
+    </message>
+    <message>
+        <location filename="../qml/MessageBubble.qml" line="166"/>
+        <source>edited</source>
+        <translation>editada</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="219"/>
@@ -1262,6 +1331,16 @@
         <translation>Assunto da reunião</translation>
     </message>
     <message>
+        <location filename="../qml/NewMeetingDialog.qml" line="61"/>
+        <source>Title:</source>
+        <translation>Título:</translation>
+    </message>
+    <message>
+        <location filename="../qml/NewMeetingDialog.qml" line="63"/>
+        <source>When:</source>
+        <translation>Quando:</translation>
+    </message>
+    <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>30 minutes</source>
         <translation>30 minutos</translation>
@@ -1300,32 +1379,34 @@
 <context>
     <name>OAuth</name>
     <message>
-        <location filename="../src/oauth.cpp" line="227"/>
+        <location filename="../src/oauth.cpp" line="392"/>
         <source>Cannot save the session in the keychain: %1</source>
         <translation>Não é possível salvar a sessão no chaveiro: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="115"/>
+        <location filename="../src/oauth.cpp" line="275"/>
         <source>Sign-in not started: %1</source>
         <translation>Login não iniciado: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="138"/>
+        <location filename="../src/oauth.cpp" line="298"/>
         <source>The code has expired: try again.</source>
         <translation>O código expirou: tente novamente.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="155"/>
+        <location filename="../src/oauth.cpp" line="213"/>
+        <location filename="../src/oauth.cpp" line="238"/>
+        <location filename="../src/oauth.cpp" line="315"/>
         <source>Sign-in failed: %1</source>
         <translation>Falha no login: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="176"/>
+        <location filename="../src/oauth.cpp" line="339"/>
         <source>No session: sign in again.</source>
         <translation>Nenhuma sessão: entre novamente.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="199"/>
+        <location filename="../src/oauth.cpp" line="363"/>
         <source>Token for %1 not obtained: %2</source>
         <translation>Token para %1 não obtido: %2</translation>
     </message>
@@ -1408,6 +1489,39 @@
         <location filename="../qml/SettingsPage.qml" line="47"/>
         <source>The choice applies from the next call (the camera, the next time it is turned on).</source>
         <translation>A escolha vale a partir da próxima chamada (a câmera, na próxima vez que você a ligar).</translation>
+    </message>
+</context>
+<context>
+    <name>SignInHelper</name>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="48"/>
+        <source>A sign-in is already open.</source>
+        <translation>Já existe um login aberto.</translation>
+    </message>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="53"/>
+        <source>The sign-in helper (kollega-signin) was not found.</source>
+        <translation>O auxiliar de login (kollega-signin) não foi encontrado.</translation>
+    </message>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="67"/>
+        <source>The sign-in helper could not be started.</source>
+        <translation>Não foi possível iniciar o auxiliar de login.</translation>
+    </message>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="77"/>
+        <source>The sign-in was cancelled.</source>
+        <translation>O login foi cancelado.</translation>
+    </message>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="79"/>
+        <source>No answer from the sign-in page.</source>
+        <translation>A página de login não respondeu.</translation>
+    </message>
+    <message>
+        <location filename="../src/signinhelper.cpp" line="83"/>
+        <source>The sign-in window ended without an answer (exit %1).</source>
+        <translation>A janela de login terminou sem resposta (código de saída %1).</translation>
     </message>
 </context>
 <context>

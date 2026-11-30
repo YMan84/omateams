@@ -58,9 +58,9 @@ Kirigami.Dialog {
 
         Kirigami.FormLayout {
             Layout.fillWidth: true
-            QQC2.TextField { id: subject; Kirigami.FormData.label: "Titolo:"; placeholderText: qsTr("Meeting subject") }
+            QQC2.TextField { id: subject; Kirigami.FormData.label: qsTr("Title:"); placeholderText: qsTr("Meeting subject") }
             RowLayout {
-                Kirigami.FormData.label: "Quando:"
+                Kirigami.FormData.label: qsTr("When:")
                 QQC2.ComboBox { id: day; model: dialog.days; textRole: "text"; Layout.preferredWidth: Kirigami.Units.gridUnit * 9 }
                 QQC2.ComboBox { id: startTime; model: dialog.times; Layout.preferredWidth: Kirigami.Units.gridUnit * 6 }
                 QQC2.ComboBox {

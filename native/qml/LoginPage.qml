@@ -37,7 +37,7 @@ Kirigami.Page {
             QQC2.BusyIndicator { Layout.alignment: Qt.AlignHCenter; running: page.busy }
             QQC2.Label {
                 Layout.alignment: Qt.AlignHCenter
-                text: backend.statusMessage || "Avvio..."
+                text: backend.statusMessage || qsTr("Starting...")
                 opacity: 0.7
             }
         }

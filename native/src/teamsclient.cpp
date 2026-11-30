@@ -121,7 +121,7 @@ void TeamsClient::fetchConversations(qint64 sinceMs)
     q.addQueryItem(QStringLiteral("view"), QStringLiteral("msnp24Equivalent"));
     q.addQueryItem(QStringLiteral("targetType"), QString::fromLatin1(kTargetTypes));
     url.setQuery(q);
-    chatGet(QStringLiteral("conversazioni"), url, [this, sinceMs](const QJsonDocument &doc, QNetworkReply *) {
+    chatGet(QStringLiteral("conversations"), url, [this, sinceMs](const QJsonDocument &doc, QNetworkReply *) {
         emit conversationsFetched(doc.object().value(QLatin1String("conversations")).toArray(), sinceMs > 0);
     });
 }
@@ -157,7 +157,7 @@ void TeamsClient::sendMessage(const QString &conversationId, const QString &html
     body.insert(QStringLiteral("contenttype"), QStringLiteral("text"));
     body.insert(QStringLiteral("imdisplayname"), displayName);
     if (!properties.isEmpty()) body.insert(QStringLiteral("properties"), properties);
-    chatSend(QStringLiteral("invio"), "POST", chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/messages").arg(enc)), body,
+    chatSend(QStringLiteral("send"), "POST", chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/messages").arg(enc)), body,
              [this, conversationId](const QJsonDocument &, QNetworkReply *) { emit messageSent(conversationId); });
 }
 
@@ -231,7 +231,7 @@ void TeamsClient::fetchCalendar(const QDateTime &from, const QDateTime &to, cons
     url.setQuery(q);
     QNetworkReply *reply = m_nam.get(makeTeamsApiRequest(url, spacesBearer));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
-        finish(QStringLiteral("calendario"), reply, [this](const QJsonDocument &doc, QNetworkReply *) {
+        finish(QStringLiteral("calendar"), reply, [this](const QJsonDocument &doc, QNetworkReply *) {
             emit calendarFetched(doc.object().value(QLatin1String("value")).toArray());
         });
     });
@@ -257,7 +257,7 @@ void TeamsClient::setReaction(const QString &conversationId, const QString &mess
         reply->deleteLater();
         if (reply->error() == QNetworkReply::NoError) return;
         const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        emit errorOccurred(QStringLiteral("reazione"), http, reply->errorString() + QStringLiteral(" — ") + QString::fromUtf8(reply->readAll().left(200)));
+        emit errorOccurred(QStringLiteral("reaction"), http, reply->errorString() + QStringLiteral(" — ") + QString::fromUtf8(reply->readAll().left(200)));
         emit reactionFailed(conversationId);
     });
 }
@@ -275,7 +275,7 @@ void TeamsClient::editMessage(const QString &conversationId, const QString &mess
 void TeamsClient::deleteMessage(const QString &conversationId, const QString &messageId)
 {
     const QString enc = QString::fromLatin1(QUrl::toPercentEncoding(conversationId));
-    chatSend(QStringLiteral("eliminazione"), "DELETE", chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/messages/%2").arg(enc, messageId)), {},
+    chatSend(QStringLiteral("delete"), "DELETE", chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/messages/%2").arg(enc, messageId)), {},
              [this, conversationId](const QJsonDocument &, QNetworkReply *) { emit messageChanged(conversationId); });
 }
 
@@ -344,14 +344,14 @@ void TeamsClient::reportActivity(const QString &endpointId, bool active, const Q
 void TeamsClient::forceAvailability(const QString &availability, const QString &presenceBearer)
 {
     // purple-teams: teams_set_global_statusid() — "sets our status everywhere"
-    presenceCall(QStringLiteral("stato"), "PUT", QStringLiteral("/v1/me/forceavailability/"),
+    presenceCall(QStringLiteral("status"), "PUT", QStringLiteral("/v1/me/forceavailability/"),
                  {{QStringLiteral("availability"), availability}}, presenceBearer);
 }
 
 void TeamsClient::publishNote(const QString &message, const QString &presenceBearer)
 {
     // purple-teams: teams_set_mood_message() — the note is HTML.
-    presenceCall(QStringLiteral("messaggio di stato"), "PUT", QStringLiteral("/v1/me/publishnote"),
+    presenceCall(QStringLiteral("status message"), "PUT", QStringLiteral("/v1/me/publishnote"),
                  {{QStringLiteral("message"), message.toHtmlEscaped()}, {QStringLiteral("expiry"), QStringLiteral("9999-12-31T00:00:00.000Z")}},
                  presenceBearer);
 }
@@ -406,7 +406,7 @@ void TeamsClient::createChat(const QStringList &memberMris, const QString &selfM
 void TeamsClient::sendImage(const QString &conversationId, const QByteArray &data, const QString &fileName,
                             const QString &displayName, const QString &replyToId)
 {
-    if (!canFetch() || m_tokens.skypeToken.isEmpty()) { emit errorOccurred(QStringLiteral("immagine"), 0, QStringLiteral("missing skypetoken")); return; }
+    if (!canFetch() || m_tokens.skypeToken.isEmpty()) { emit errorOccurred(QStringLiteral("image"), 0, QStringLiteral("missing skypetoken")); return; }
     const QByteArray auth = "skype_token " + m_tokens.skypeToken.toUtf8();
     const QString base = m_hosts.media + QStringLiteral("/v1/objects/");
 
@@ -426,7 +426,7 @@ void TeamsClient::sendImage(const QString &conversationId, const QByteArray &dat
         const QString id = QJsonDocument::fromJson(reply->readAll()).object().value(QLatin1String("id")).toString();
         if (reply->error() != QNetworkReply::NoError || id.isEmpty()) {
             emit imageUploading(false);
-            emit errorOccurred(QStringLiteral("immagine"), reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), reply->errorString());
+            emit errorOccurred(QStringLiteral("image"), reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), reply->errorString());
             return;
         }
         QNetworkRequest put{QUrl(base + QString::fromLatin1(QUrl::toPercentEncoding(id)) + QStringLiteral("/content/imgpsh"))};
@@ -439,7 +439,7 @@ void TeamsClient::sendImage(const QString &conversationId, const QByteArray &dat
             upload->deleteLater();
             emit imageUploading(false);
             if (upload->error() != QNetworkReply::NoError) {
-                emit errorOccurred(QStringLiteral("immagine"), upload->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), upload->errorString());
+                emit errorOccurred(QStringLiteral("image"), upload->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), upload->errorString());
                 return;
             }
             // purple-teams: teams_conversation_send_image_part2_cb()
@@ -455,7 +455,7 @@ void TeamsClient::sendImage(const QString &conversationId, const QByteArray &dat
 void TeamsClient::fetchReadHorizons(const QString &conversationId)
 {
     const QString enc = QString::fromLatin1(QUrl::toPercentEncoding(conversationId));
-    chatGet(QStringLiteral("letture"), chatUrl(QStringLiteral("/v1/threads/%1/consumptionhorizons").arg(enc)),
+    chatGet(QStringLiteral("reads"), chatUrl(QStringLiteral("/v1/threads/%1/consumptionhorizons").arg(enc)),
             [this, conversationId](const QJsonDocument &doc, QNetworkReply *) { emit readHorizonsFetched(conversationId, doc.object()); });
 }
 

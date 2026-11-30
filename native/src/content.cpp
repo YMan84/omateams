@@ -325,7 +325,7 @@ QString uniqueFilePath(const QString &dir, const QString &fileName)
 {
     // Never trust a name from the network as a path.
     QString safe = QFileInfo(fileName).fileName();
-    if (safe.isEmpty() || safe.startsWith(QLatin1Char('.'))) safe = QStringLiteral("allegato") + safe;
+    if (safe.isEmpty() || safe.startsWith(QLatin1Char('.'))) safe = QStringLiteral("attachment") + safe;
     const QFileInfo base(safe);
     QString candidate = dir + QLatin1Char('/') + safe;
     for (int i = 1; QFile::exists(candidate); ++i)

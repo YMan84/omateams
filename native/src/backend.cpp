@@ -43,6 +43,9 @@ using namespace Content;
 using namespace StateCache;
 
 namespace {
+// Who the reaction lists call us (translated; also what the code looks for to find ourselves in a list).
+QString youLabel() { return QCoreApplication::translate("Backend", "You"); }
+
 // Teams' activity feed (mentions, replies, reactions) is this conversation.
 constexpr auto kActivityFeed = "48:notifications";
 // When opening a conversation, load more pages until this many messages are visible
@@ -227,9 +230,9 @@ Backend::Backend(QObject *parent) : QObject(parent)
         n->setIconName(QStringLiteral("phone"));
         setNotificationPicture(n, mri);
         n->setUrgency(KNotification::CriticalUrgency);
-        KNotificationAction *answer = n->addDefaultAction(QStringLiteral("Rispondi"));
+        KNotificationAction *answer = n->addDefaultAction(tr("Answer"));
         connect(answer, &KNotificationAction::activated, this, [this] { m_nativeCall.accept(); });
-        KNotificationAction *decline = n->addAction(QStringLiteral("Rifiuta"));
+        KNotificationAction *decline = n->addAction(tr("Decline"));
         connect(decline, &KNotificationAction::activated, this, [this] { m_nativeCall.reject(); });
         n->sendEvent();
     });
@@ -335,7 +338,7 @@ void Backend::connectChat()
 {
     // Also used to renew the skypetoken: only the first time it changes what the UI shows.
     if (m_state != State::Connected) setState(State::Connecting);
-    setStatus(QStringLiteral("Connessione..."));
+    setStatus(tr("Connecting..."));
     m_oauth.accessToken(QStringLiteral("https://api.spaces.skype.com"), [this](const QString &token) {
         m_client.fetchSkypeToken(token);
     });
@@ -456,7 +459,7 @@ void Backend::setConversationFilter(const QString &text)
 void Backend::refresh()
 {
     if (m_state != State::Connected) return;
-    setStatus(QStringLiteral("Aggiornamento..."));
+    setStatus(tr("Refreshing..."));
     m_client.fetchConversations();
     if (!m_currentConversationId.isEmpty()) m_client.fetchMessages(m_currentConversationId);
 }
@@ -544,7 +547,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
             else items.push_back(it);
         }
         m_conversations.setItems(items);
-        setStatus(QStringLiteral("%1 conversazioni").arg(items.size()));
+        setStatus(tr("Conversations: %1").arg(items.size()));
         scheduleSync();
         m_cacheSaveTimer.start();
         // Names, members and teams once per session (the cache has them too, but the
@@ -910,14 +913,14 @@ void Backend::toggleReaction(const QString &messageId, const QString &key)
                 r[QStringLiteral("count")] = count;
                 r[QStringLiteral("mine")] = false;
                 QStringList names = r.value(QStringLiteral("names")).toString().split(QStringLiteral(", "));
-                names.removeAll(QStringLiteral("Tu"));
+                names.removeAll(youLabel());
                 r[QStringLiteral("names")] = names.join(QStringLiteral(", "));
                 reactions[i] = r;
             }
         } else {
             r[QStringLiteral("count")] = r.value(QStringLiteral("count")).toInt() + 1;
             r[QStringLiteral("mine")] = true;
-            r[QStringLiteral("names")] = QStringLiteral("Tu, ") + r.value(QStringLiteral("names")).toString();
+            r[QStringLiteral("names")] = youLabel() + QStringLiteral(", ") + r.value(QStringLiteral("names")).toString();
             reactions[i] = r;
         }
         break;
@@ -925,7 +928,7 @@ void Backend::toggleReaction(const QString &messageId, const QString &key)
     if (add && std::none_of(reactions.cbegin(), reactions.cend(),
                             [&](const QVariant &r) { return r.toMap().value(QStringLiteral("key")).toString() == key; }))
         reactions << QVariantMap{{QStringLiteral("key"), key}, {QStringLiteral("emoji"), emojiForKey(key)},
-                                 {QStringLiteral("count"), 1}, {QStringLiteral("mine"), true}, {QStringLiteral("names"), QStringLiteral("Tu")}};
+                                 {QStringLiteral("count"), 1}, {QStringLiteral("mine"), true}, {QStringLiteral("names"), youLabel()}};
 
     m_messages.setReactions(messageId, reactions);
     m_thread.setReactions(messageId, reactions);
@@ -1104,7 +1107,7 @@ void Backend::sendClipboardImage(bool inThread)
     QBuffer buffer(&png);
     buffer.open(QIODevice::WriteOnly);
     image.save(&buffer, "PNG");
-    sendImageData(png, QStringLiteral("immagine.png"), inThread);
+    sendImageData(png, QStringLiteral("image.png"), inThread);
 }
 
 void Backend::sendFile(const QUrl &file, bool inThread)
@@ -1334,7 +1337,7 @@ void Backend::saveImage(const QString &remoteUrl)
     const QString source = QUrl(local).toLocalFile();
     // Cached files have no extension: take it from the image itself.
     const QString format = QString::fromLatin1(QImageReader::imageFormat(source));
-    const QString path = freeDownloadPath(QStringLiteral("immagine.") + (format.isEmpty() ? QStringLiteral("png") : format));
+    const QString path = freeDownloadPath(QStringLiteral("image.") + (format.isEmpty() ? QStringLiteral("png") : format));
     if (!QFile::copy(source, path)) { setError(tr("Cannot save the picture.")); return; }
     notifyDownloaded(path);
 }
@@ -1624,7 +1627,7 @@ void Backend::scheduleReminders(const QVector<CalendarEvent> &events)
             n->setText(tr("Starts at %1").arg(when));
             n->setIconName(QStringLiteral("view-calendar"));
             if (!joinUrl.isEmpty()) {
-                KNotificationAction *join = n->addDefaultAction(QStringLiteral("Partecipa"));
+                KNotificationAction *join = n->addDefaultAction(tr("Join"));
                 connect(join, &KNotificationAction::activated, this, [this, joinUrl] { joinMeeting(joinUrl); });
             }
             if (!chatId.isEmpty()) {

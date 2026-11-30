@@ -111,7 +111,7 @@ ColumnLayout {
             id: imagePicker
             title: qsTr("Choose a picture")
             fileMode: FileDialog.OpenFiles
-            nameFilters: ["Immagini (*.png *.jpg *.jpeg *.gif *.webp *.bmp)"]
+            nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)")]
             onAccepted: composer.addFiles(selectedFiles)
         }
 

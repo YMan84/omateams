@@ -266,7 +266,7 @@ private slots:
         QSignalSpy fetched(&client, &TeamsClient::conversationsFetched);
         send([&] { client.fetchConversations(); }, &errors);
         QCOMPARE(errors.count(), 1);
-        QCOMPARE(errors[0].at(0).toString(), QStringLiteral("conversazioni"));
+        QCOMPARE(errors[0].at(0).toString(), QStringLiteral("conversations"));
         QCOMPARE(errors[0].at(1).toInt(), 401);
         const QString message = errors[0].at(2).toString();
         QVERIFY(message.contains(QStringLiteral("token expired")));
@@ -554,7 +554,7 @@ private slots:
         QSignalSpy errors(&client, &TeamsClient::errorOccurred);
         client.sendImage("19:a", "x", "pic.png", "Me");
         QVERIFY(errors.wait(5000));
-        QCOMPARE(errors[0].at(0).toString(), QStringLiteral("immagine"));
+        QCOMPARE(errors[0].at(0).toString(), QStringLiteral("image"));
         QCOMPARE(errors[0].at(1).toInt(), 500);
         QCOMPARE(busy.count(), 2);
         QCOMPARE(busy[1].at(0).toBool(), false);

@@ -48,7 +48,7 @@ Item {
         font: Kirigami.Theme.smallFont
         color: Kirigami.Theme.disabledTextColor
         text: msg.seenTotal <= 1
-              ? (msg.seenCount > 0 ? "👁 Visualizzato" : "✓ Inviato")
+              ? (msg.seenCount > 0 ? qsTr("👁 Seen") : qsTr("✓ Sent"))
               : (msg.seenCount > 0 ? qsTr("👁 Seen by %1 of %2").arg(msg.seenCount).arg(msg.seenTotal) : qsTr("✓ Sent"))
     }
 
@@ -163,7 +163,7 @@ Item {
 
             QQC2.Label {
                 id: header
-                text: (msg.mine ? "" : msg.from + "  ·  ") + msg.formatTime(msg.timestamp) + (msg.edited ? "  ·  modificato" : "")
+                text: (msg.mine ? "" : msg.from + "  ·  ") + msg.formatTime(msg.timestamp) + (msg.edited ? "  ·  " + qsTr("edited") : "")
                 font: Kirigami.Theme.smallFont
                 color: Kirigami.Theme.disabledTextColor
             }
