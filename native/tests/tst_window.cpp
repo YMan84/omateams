@@ -237,6 +237,7 @@ private slots:
         backend->setProperty("filteredMessages", QVariant::fromValue<QObject *>(&messages));
         backend->setProperty("thread", QVariant::fromValue<QObject *>(&thread));
         backend->setProperty("pictureFile", QUrl::fromLocalFile(picture).toString());
+        backend->setProperty("animatedFile", QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/emoji.gif")).toString());
 
         QQmlComponent desktopComponent(engine);
         desktopComponent.setData("import QtQuick\nQtObject { property bool startAtLogin: false; property bool trayAvailable: false }", QUrl());
@@ -271,7 +272,7 @@ private slots:
         QFile qrc(QStringLiteral(OMATEAMS_QML_DIR "/qml.qrc"));
         QVERIFY(qrc.open(QIODevice::ReadOnly));
         const QString listed = QString::fromUtf8(qrc.readAll());
-        const QStringList files = QDir(QStringLiteral(OMATEAMS_QML_DIR)).entryList({"*.qml", "*.js"}, QDir::Files);
+        const QStringList files = QDir(QStringLiteral(OMATEAMS_QML_DIR)).entryList({"*.qml", "*.js", "*.png"}, QDir::Files);
         QVERIFY(!files.isEmpty());
         for (const QString &file : files)
             QVERIFY2(listed.contains(QStringLiteral("<file>%1</file>").arg(file)), qPrintable(file + " is not in qml/qml.qrc"));
@@ -320,6 +321,39 @@ private slots:
         wheel(1000);
         QCOMPARE(list->property("contentY").toDouble(), 0.0);
         delete list;
+    }
+
+    void anOrganizationsEmojiPlaysInTheTextWhileTheWindowIsInFront()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_VERIFY(shown("messageList"));
+        // Ada's message ends with :kazu:, an organization's emoji (row 2: newest first).
+        QQuickItem *row = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 2)));
+        QVERIFY(row);
+        // The picture laid over the text (a Repeater's item: a child of the text, not of its object tree).
+        QQuickItem *body = nullptr;
+        for (QQuickItem *b : row->findChildren<QQuickItem *>("messageBody")) if (b->isVisible()) body = b;
+        QVERIFY(body);
+        QQuickItem *emoji = nullptr;
+        const auto find = [&] {
+            for (QQuickItem *c : body->childItems()) if (c->objectName() == QLatin1String("inlineEmoji") && c->isVisible()) emoji = c;
+            return emoji != nullptr;
+        };
+        QTRY_VERIFY(find());
+        // Over its placeholder: inside the text, after "Here is the diagram ".
+        QVERIFY(emoji->x() > body->width() / 4 && emoji->x() + emoji->width() <= body->width() + 1);
+        QVERIFY(emoji->y() >= -1 && emoji->y() + emoji->height() <= body->height() + 1);
+        // It plays while the window is in front, and stops in the background.
+        window->setProperty("animate", true);
+        QTRY_VERIFY(emoji->property("playing").toBool());
+        QTRY_VERIFY(emoji->property("frameCount").toInt() == 2);
+        const int frame = emoji->property("currentFrame").toInt();
+        QTRY_VERIFY(emoji->property("currentFrame").toInt() != frame);
+        window->setProperty("animate", false);
+        QVERIFY(!emoji->property("playing").toBool());
+        window->setProperty("animate", true);
+        screenshot("dark-inline-emoji");
     }
 
     void aDoubleClickOnAMessageLikesIt()
@@ -457,12 +491,14 @@ private slots:
         backend->setProperty("pictureFile", "");
         QTest::qWait(1500);                        // what opening the chat moves settles
         item("chatList")->forceActiveFocus();     // no text cursor blinking (opening a chat focuses the box)
+        window->setProperty("animate", false);    // in the background: animated emoji stand still too
         QTest::qWait(300);
         int frames = 0;
         auto counting = connect(window, &QQuickWindow::frameSwapped, this, [&] { ++frames; });
         QTest::qWait(1500);
         disconnect(counting);
         backend->setProperty("pictureFile", picture);
+        window->setProperty("animate", true);
         QCOMPARE(frames, 0);
     }
 

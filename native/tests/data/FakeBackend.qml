@@ -90,7 +90,9 @@ QtObject {
     function presenceOf(mri) { return presences[mri] || "" }
     function avatarUrl(mri) { return "" }
     function mediaUrl(remote) { return pictureFile }
-    function reactionPicture(key) { return key.indexOf(";") > 0 ? pictureFile : "" }
+    // The animated version, a GIF, when the test sets one.
+    property string animatedFile: ""
+    function reactionPicture(key, animated) { return key.indexOf(";") < 0 ? "" : (animated && animatedFile !== "" ? animatedFile : pictureFile) }
     function quickReactions() {
         return [{ key: "like", emoji: "👍" }, { key: "heart", emoji: "❤️" }, { key: "laugh", emoji: "😆" },
                 { key: "surprised", emoji: "😮" }, { key: "sad", emoji: "😢" }, { key: "angry", emoji: "😡" }]

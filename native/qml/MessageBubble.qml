@@ -32,6 +32,7 @@ Item {
     signal threadRequested(string postId)
 
     readonly property var app: QQC2.ApplicationWindow.window
+    readonly property bool animate: app ? app.animate === true : false
 
     function like() {
         if (msg.deleted || msg.reactions.some(r => r.key === "like" && r.mine)) return
@@ -243,14 +244,45 @@ Item {
                 // (its name between markers) becomes its picture, a little taller than the text, as
                 // in Teams, once downloaded; its name until then.
                 readonly property int emojiSize: Math.round(theme.textSize * 1.45)
-                text: {
+                // The text holds a transparent placeholder for each downloaded emoji; its animated
+                // picture (a GIF with a transparent background, as Teams shows) is laid over it,
+                // since pictures inside rich text do not animate.
+                readonly property var rendered: {
                     backend.mediaRevision
-                    const withEmoji = msg.richText.replace(/<!--emoji:([^>]*?)-->(.*?)<!--\/emoji-->/g, (all, key, name) => {
-                        const picture = backend.reactionPicture(key)
-                        return picture === "" ? name
-                            : "<img src=\"" + picture + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
+                    const pictures = []
+                    const html = msg.richText.replace(/<!--emoji:([^>]*?)-->(.*?)<!--\/emoji-->/g, (all, key, name) => {
+                        const picture = backend.reactionPicture(key, true)
+                        if (picture === "") return name
+                        pictures.push(picture)
+                        return "<img src=\"" + Qt.resolvedUrl("blank.png") + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
                     })
-                    return "<style>a { color: " + theme.link + "; }</style>" + withEmoji
+                    return { html: html, pictures: pictures }
+                }
+                // Where the placeholders are: each is one object character in the text.
+                readonly property var placeholders: {
+                    body.text
+                    const plain = body.getText(0, body.length)
+                    const found = []
+                    for (let i = 0; i < plain.length; ++i) if (plain.charCodeAt(i) === 0xFFFC) found.push(i)
+                    return found
+                }
+                text: "<style>a { color: " + theme.link + "; }</style>" + rendered.html
+                Repeater {
+                    model: body.rendered.pictures
+                    delegate: AnimatedImage {
+                        required property string modelData
+                        required property int index
+                        objectName: "inlineEmoji"
+                        readonly property rect place: { body.contentWidth; body.contentHeight; return body.positionToRectangle(body.placeholders[index] ?? 0) }
+                        visible: index < body.placeholders.length
+                        x: place.x
+                        y: place.y + Math.round((place.height - height) / 2)
+                        width: body.emojiSize
+                        height: body.emojiSize
+                        source: modelData
+                        playing: msg.animate
+                        fillMode: Image.PreserveAspectFit
+                    }
                 }
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
@@ -387,7 +419,7 @@ Item {
                 id: chip
                 required property var modelData
                 // An organization's own emoji (":name:") is a picture, once downloaded.
-                readonly property string picture: { backend.mediaRevision; return modelData.emoji.startsWith(":") ? backend.reactionPicture(modelData.key) : "" }
+                readonly property string picture: { backend.mediaRevision; return modelData.emoji.startsWith(":") ? backend.reactionPicture(modelData.key, true) : "" }
                 implicitHeight: theme.controlHeight
                 leftPadding: theme.spacing + 2
                 rightPadding: theme.spacing + 2
@@ -401,29 +433,16 @@ Item {
                 }
                 contentItem: Row {
                     spacing: theme.smallSpacing + 1
-                    // The still picture; while the mouse is over the chip, its animated version plays
-                    // over it (as Teams can: always playing would keep the window drawing).
-                    Image {
-                        id: still
+                    // Its animated picture (a GIF with a transparent background, as Teams shows),
+                    // playing while the window is in front.
+                    AnimatedImage {
                         anchors.verticalCenter: parent.verticalCenter
-                        visible: chip.picture !== "" && status === Image.Ready
+                        visible: chip.picture !== "" && status === AnimatedImage.Ready
                         source: chip.picture
                         width: Math.round(theme.textSize * 1.35)
                         height: width
-                        sourceSize.width: width * 2
-                        sourceSize.height: height * 2
+                        playing: msg.animate
                         fillMode: Image.PreserveAspectFit
-                        asynchronous: true
-                        AnimatedImage {
-                            // Asked for (and downloaded) only once the mouse is over the chip.
-                            readonly property string moving: { backend.mediaRevision; return chip.hovered ? backend.reactionPicture(chip.modelData.key, true) : "" }
-                            anchors.fill: parent
-                            source: moving
-                            visible: moving !== "" && status === AnimatedImage.Ready
-                            playing: visible
-                            fillMode: Image.PreserveAspectFit
-                            asynchronous: true
-                        }
                     }
                     QQC2.Label {
                         anchors.verticalCenter: parent.verticalCenter

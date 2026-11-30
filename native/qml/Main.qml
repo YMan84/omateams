@@ -56,6 +56,8 @@ QQC2.ApplicationWindow {
     // The cached chat list shows from the start, while the app connects; the login page only
     // without a session (Backend.loginPageShown, connection.h).
     readonly property bool signedIn: !backend.loginPageShown
+    // Animated emoji play only while the window is in front: in the background nothing keeps it drawing.
+    property bool animate: Qt.application.state === Qt.ApplicationActive && visible
 
     // Which column a narrow window shows: 0 the list, 1 the chat, 2 the thread.
     property int depth: 0

@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="/OmaTeams/qml">
     <file>Banner.qml</file>
+    <file>blank.png</file>
     <file>CallPage.qml</file>
     <file>ChatPage.qml</file>
     <file>Composer.qml</file>
