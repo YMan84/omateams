@@ -11,12 +11,14 @@
 #include <QMutex>
 #include <QLocale>
 #include <QStandardPaths>
+#include <QProcess>
 #include <QTimer>
 #include <QTranslator>
 #include <QQuickWindow>
 
 #include "backend.h"
 #include "desktopintegration.h"
+#include "instance.h"
 #include "signinhelper.h"
 #include "preferences.h"
 #include "theme.h"
@@ -46,6 +48,25 @@ static void installFileLog()
     });
 }
 
+// Wayland does not let an app take the focus on its own; on Hyprland the compositor can be asked to
+// (as Omabraid does). Hyprland 0.56 reads `hyprctl dispatch` as Lua; older ones take the plain form,
+// which is tried when the Lua one fails.
+static void raise(QQuickWindow *window)
+{
+    if (!window) return;
+    window->show();
+    window->raise();
+    window->requestActivate();
+    const QString hyprctl = QStandardPaths::findExecutable(QStringLiteral("hyprctl"));
+    if (hyprctl.isEmpty()) return;
+    auto *lua = new QProcess(window);
+    QObject::connect(lua, &QProcess::finished, lua, [lua, hyprctl](int code) {
+        lua->deleteLater();
+        if (code != 0) QProcess::startDetached(hyprctl, {QStringLiteral("dispatch"), QStringLiteral("focuswindow"), QStringLiteral("class:^(omateams)$")});
+    });
+    lua->start(hyprctl, {QStringLiteral("dispatch"), QStringLiteral(R"(hl.dsp.focus({ window = "class:^(omateams)$" }))")});
+}
+
 int main(int argc, char *argv[])
 {
     // QApplication (not QGuiApplication): the tray's menu is a QMenu.
@@ -53,6 +74,16 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName(QStringLiteral("omateams"));
     QCoreApplication::setApplicationName(QStringLiteral("omateams"));
     QGuiApplication::setDesktopFileName(QStringLiteral("omateams"));
+
+    // `omateams --open-chat <id>` (the atom launcher's `ot`) opens that chat; a plain start (Super+T,
+    // the menu) shows the window. One window per user: when one runs, it is handed the request and
+    // this start ends. Screenshots and demo mode stay a separate window on purpose.
+    const QStringList args = QCoreApplication::arguments();
+    const qsizetype openChatAt = args.indexOf(QStringLiteral("--open-chat"));
+    const QString openChat = openChatAt >= 0 ? args.value(openChatAt + 1) : QString();
+    const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1");
+    if (!alone && Instance::handOver(openChat.isEmpty() ? QStringLiteral("show") : QStringLiteral("open-chat ") + openChat)) return 0;
+
     installFileLog();
     // Before anything can start the sign-in helper: its session from the app's earlier name.
     if (SignInHelper::takeOverLegacySession(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)))
@@ -90,6 +121,23 @@ int main(int argc, char *argv[])
     if (!engine.rootObjects().isEmpty())
         desktop.setWindow(qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()));
     QObject::connect(&backend, &Backend::unreadCountChanged, &desktop, [&] { desktop.setUnreadCount(backend.unreadCount()); });
+    // Later starts hand their request to this window (Instance): shown and raised, or the chat opened.
+    auto *mainWindow = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
+    Instance instance;
+    if (!alone) {
+        instance.listen();
+        QObject::connect(&instance, &Instance::showRequested, &app, [mainWindow] {
+            qInfo() << "another start: show the window";
+            raise(mainWindow);
+        });
+        QObject::connect(&instance, &Instance::chatRequested, &app, [&backend, mainWindow](const QString &id) {
+            qInfo().noquote() << "another start: open chat" << id;
+            emit backend.openConversationRequested(id);
+            raise(mainWindow);
+        });
+    }
+    // Started with --open-chat and no window running: that chat, once the window is up.
+    if (!openChat.isEmpty()) QTimer::singleShot(0, &backend, [&backend, openChat] { emit backend.openConversationRequested(openChat); });
     // Screenshot helper (demo mode): OMATEAMS_SCREENSHOT=<file.png> saves the window after
     // OMATEAMS_SCREENSHOT_DELAY seconds (default 20) and quits.
     if (qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") && !engine.rootObjects().isEmpty()) {

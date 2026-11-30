@@ -46,6 +46,8 @@ public:
     void setPeer(const QString &id, const QString &peerMri);
     int unreadCount() const;
     void remove(const QString &id);
+    // The rows in the list's order.
+    const QVector<ConversationItem> &items() const { return m_items; }
 private:
     QVector<ConversationItem> m_items;
 };
@@ -156,6 +158,7 @@ public:
     void setItems(const QVector<ChannelItem> &items);
     const ChannelItem *find(const QString &id) const;
     void updateActivity(const QString &id, qint64 lastActivity, bool unread);
+    const QVector<ChannelItem> &items() const { return m_items; }
 private:
     QVector<ChannelItem> m_items;
 };

@@ -1,5 +1,6 @@
 #include "backend.h"
 #include "chatparser.h"
+#include "chatrows.h"
 #include "connection.h"
 #include "content.h"
 #include "demo.h"
@@ -14,6 +15,7 @@
 #include <QDir>
 #include <QImageReader>
 #include <QNetworkReply>
+#include <QSaveFile>
 #include <QSettings>
 #include <QCoreApplication>
 #include <QUrlQuery>
@@ -291,6 +293,18 @@ Backend::Backend(QObject *parent) : QObject(parent)
     connect(&m_channels, &QAbstractItemModel::modelReset, this, &Backend::syncChannelsInChats);
     connect(&m_channels, &QAbstractItemModel::dataChanged, this, &Backend::syncChannelsInChats);
     connect(&m_channels, &QAbstractItemModel::rowsInserted, this, &Backend::syncChannelsInChats);
+    // The chats file of the atom launcher's `ot` follows the chat list and the channels.
+    m_chatRowsTimer.setSingleShot(true);
+    m_chatRowsTimer.setInterval(std::chrono::seconds(1));
+    connect(&m_chatRowsTimer, &QTimer::timeout, this, &Backend::writeChatRows);
+    for (QAbstractItemModel *model : {static_cast<QAbstractItemModel *>(&m_conversations), static_cast<QAbstractItemModel *>(&m_channels)}) {
+        const auto later = [this] { m_chatRowsTimer.start(); };
+        connect(model, &QAbstractItemModel::modelReset, this, later);
+        connect(model, &QAbstractItemModel::dataChanged, this, later);
+        connect(model, &QAbstractItemModel::rowsInserted, this, later);
+        connect(model, &QAbstractItemModel::rowsRemoved, this, later);
+        connect(model, &QAbstractItemModel::rowsMoved, this, later);
+    }
     connect(this, &Backend::deviceCodeChanged, this, &Backend::updateConnection);
 
     m_cacheSaveTimer.setSingleShot(true);
@@ -322,6 +336,19 @@ void Backend::updateConnection()
     m_connectionStatus = line;
     m_loginPageShown = login;
     emit connectionChanged();
+}
+
+void Backend::writeChatRows()
+{
+    if (Demo::enabled()) return; // made-up names have no business in the launcher
+    const QString rows = chatRows(m_conversations.items(), m_channels.items(), m_channelPreviews);
+    if (rows == m_chatRowsWritten) return;
+    QDir().mkpath(cacheDir());
+    // Written whole and then put in place: the launcher never reads half a file.
+    QSaveFile file(cacheDir() + QStringLiteral("/chats.tsv"));
+    if (!file.open(QIODevice::WriteOnly)) return;
+    file.write(rows.toUtf8());
+    if (file.commit()) m_chatRowsWritten = rows;
 }
 
 QString Backend::reactionPicture(const QString &key, bool animated)

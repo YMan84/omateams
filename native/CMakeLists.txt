@@ -31,6 +31,10 @@ add_library(omateams_core STATIC
     src/avatarcache.h
     src/chatparser.cpp
     src/chatparser.h
+    src/chatrows.cpp
+    src/chatrows.h
+    src/instance.cpp
+    src/instance.h
     src/connection.cpp
     src/connection.h
     src/content.cpp

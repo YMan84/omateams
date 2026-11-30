@@ -325,6 +325,8 @@ private:
     void updateConnection();
     // Puts the chosen channels' rows in the chat list, up to date with the channels (channelAsChat).
     void syncChannelsInChats();
+    // Writes the chats for the atom launcher's `ot` (chatrows.h) to <cache>/chats.tsv, when changed.
+    void writeChatRows();
     // Chats the service will not let us use (see chatexclusions.h): hidden here, or read for good because we are not in them.
     // false = the chat is not to be listed.
     bool applyExclusions(ConversationItem &it);
@@ -382,6 +384,8 @@ private:
     TeamsClient m_client;
     QTimer m_skypeRenewTimer;
     QTimer m_reconnectTimer;
+    QTimer m_chatRowsTimer; // the chats file follows the list, a second after it changed
+    QString m_chatRowsWritten;
     QStringList m_channelsInChats;
     QHash<QString, QString> m_channelPreviews; // a channel's last message, from the conversation list
     int m_reconnectAttempts = 0;
