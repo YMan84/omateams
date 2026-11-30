@@ -323,35 +323,44 @@ private slots:
         delete list;
     }
 
-    void anOrganizationsEmojiPlaysInTheTextWhileTheWindowIsInFront()
+    void anOrganizationsEmojiStandsStillInTheTextAndPlaysInItsReaction()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
         QTRY_VERIFY(shown("messageList"));
-        // Ada's message ends with :kazu:, an organization's emoji (row 2: newest first).
-        QQuickItem *row = nullptr;
-        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 2)));
+        const auto rowAt = [&](int index) {
+            QQuickItem *row = nullptr;
+            QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, index));
+            return row;
+        };
+        const auto animatedIn = [](QQuickItem *root) {
+            QList<QQuickItem *> found;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+                if (QString::fromLatin1(i->metaObject()->className()).startsWith(QLatin1String("QQuickAnimatedImage"))) found << i;
+                for (QQuickItem *c : i->childItems()) walk(c);
+            };
+            walk(root);
+            return found;
+        };
+        // Ada's message ends with :kazu: (row 2: newest first): its GIF is a picture in the text
+        // itself, standing still on its first frame, and nothing animates in that message.
+        QQuickItem *row = rowAt(2);
         QVERIFY(row);
-        // The picture laid over the text (a Repeater's item: a child of the text, not of its object tree).
         QQuickItem *body = nullptr;
         for (QQuickItem *b : row->findChildren<QQuickItem *>("messageBody")) if (b->isVisible()) body = b;
         QVERIFY(body);
-        QQuickItem *emoji = nullptr;
-        const auto find = [&] {
-            for (QQuickItem *c : body->childItems()) if (c->objectName() == QLatin1String("inlineEmoji") && c->isVisible()) emoji = c;
-            return emoji != nullptr;
-        };
-        QTRY_VERIFY(find());
-        // Over its placeholder: inside the text, after "Here is the diagram ".
-        QVERIFY(emoji->x() > body->width() / 4 && emoji->x() + emoji->width() <= body->width() + 1);
-        QVERIFY(emoji->y() >= -1 && emoji->y() + emoji->height() <= body->height() + 1);
-        // It plays while the window is in front, and stops in the background.
+        QTRY_VERIFY(body->property("text").toString().contains(QStringLiteral("emoji.gif\" width=")));
+        QVERIFY(animatedIn(row).isEmpty());
+        // Grace's message has the organization's :cool-dodge: among its reactions (row 1): it plays
+        // while the window is in front, and stops in the background.
+        row = rowAt(1);
+        QVERIFY(row);
+        QList<QQuickItem *> playing;
+        QTRY_VERIFY(!(playing = animatedIn(row)).isEmpty());
+        QQuickItem *chipEmoji = playing.first();
         window->setProperty("animate", true);
-        QTRY_VERIFY(emoji->property("playing").toBool());
-        QTRY_VERIFY(emoji->property("frameCount").toInt() == 2);
-        const int frame = emoji->property("currentFrame").toInt();
-        QTRY_VERIFY(emoji->property("currentFrame").toInt() != frame);
+        QTRY_VERIFY(chipEmoji->property("playing").toBool());
         window->setProperty("animate", false);
-        QVERIFY(!emoji->property("playing").toBool());
+        QVERIFY(!chipEmoji->property("playing").toBool());
         window->setProperty("animate", true);
         screenshot("dark-inline-emoji");
     }

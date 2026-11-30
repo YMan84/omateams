@@ -242,47 +242,18 @@ Item {
                 // richText is built by the backend: escaped text, links, bold. The style gives links
                 // the theme's color (a TextEdit has no property for it). An organization's emoji
                 // (its name between markers) becomes its picture, a little taller than the text, as
-                // in Teams, once downloaded; its name until then.
+                // in Teams, once downloaded; its name until then. The picture is the animated one (a
+                // GIF with a transparent background, as Teams shows); inside the text it stands
+                // still on its first frame, which costs nothing. Reactions animate.
                 readonly property int emojiSize: Math.round(theme.textSize * 1.45)
-                // The text holds a transparent placeholder for each downloaded emoji; its animated
-                // picture (a GIF with a transparent background, as Teams shows) is laid over it,
-                // since pictures inside rich text do not animate.
-                readonly property var rendered: {
+                text: {
                     backend.mediaRevision
-                    const pictures = []
-                    const html = msg.richText.replace(/<!--emoji:([^>]*?)-->(.*?)<!--\/emoji-->/g, (all, key, name) => {
+                    const withEmoji = msg.richText.replace(/<!--emoji:([^>]*?)-->(.*?)<!--\/emoji-->/g, (all, key, name) => {
                         const picture = backend.reactionPicture(key, true)
-                        if (picture === "") return name
-                        pictures.push(picture)
-                        return "<img src=\"" + Qt.resolvedUrl("blank.png") + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
+                        return picture === "" ? name
+                            : "<img src=\"" + picture + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
                     })
-                    return { html: html, pictures: pictures }
-                }
-                // Where the placeholders are: each is one object character in the text.
-                readonly property var placeholders: {
-                    body.text
-                    const plain = body.getText(0, body.length)
-                    const found = []
-                    for (let i = 0; i < plain.length; ++i) if (plain.charCodeAt(i) === 0xFFFC) found.push(i)
-                    return found
-                }
-                text: "<style>a { color: " + theme.link + "; }</style>" + rendered.html
-                Repeater {
-                    model: body.rendered.pictures
-                    delegate: AnimatedImage {
-                        required property string modelData
-                        required property int index
-                        objectName: "inlineEmoji"
-                        readonly property rect place: { body.contentWidth; body.contentHeight; return body.positionToRectangle(body.placeholders[index] ?? 0) }
-                        visible: index < body.placeholders.length
-                        x: place.x
-                        y: place.y + Math.round((place.height - height) / 2)
-                        width: body.emojiSize
-                        height: body.emojiSize
-                        source: modelData
-                        playing: msg.animate
-                        fillMode: Image.PreserveAspectFit
-                    }
+                    return "<style>a { color: " + theme.link + "; }</style>" + withEmoji
                 }
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
