@@ -1,79 +1,42 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
+import "Icons.js" as Icons
 
-Kirigami.ScrollablePage {
+// The left column: me and my status, the four tabs (chats, teams and channels, calendar,
+// activity), and the list of the chosen tab. Each tab has a list of its own, so a list's model and
+// delegate never change under it.
+Item {
     id: page
     objectName: "conversations"
+    readonly property var app: QQC2.ApplicationWindow.window
+
     function focusSearch() { tabs.currentIndex = 0; searchField.forceActiveFocus(); searchField.selectAll() }
     function selectTab(i) { tabs.currentIndex = i }
-    title: activityView ? qsTr("Activity") : (calendarView ? qsTr("Calendar") : (teamsView ? qsTr("Teams") : qsTr("Chat")))
 
+    readonly property bool chatsView: tabs.currentIndex === 0
     readonly property bool teamsView: tabs.currentIndex === 1
     readonly property bool calendarView: tabs.currentIndex === 2
     readonly property bool activityView: tabs.currentIndex === 3
     // Message results instead of chats while searching (the Messages toggle).
     property bool messageSearch: false
-    readonly property bool messagesView: !teamsView && !calendarView && !activityView && messageSearch && searchField.text.length >= 1
+    readonly property bool messagesView: chatsView && messageSearch && searchField.text.length >= 1
 
-    function formatTime(ms) {
-        if (!ms) return ""
-        const d = new Date(ms)
-        const now = new Date()
-        if (d.toDateString() === now.toDateString())
-            return d.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
-        return d.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+    function open(id, title) {
+        backend.selectConversation(id, title || "")
+        app.openChat()
     }
 
-    actions: [
-        Kirigami.Action {
-            icon.name: "document-new"
-            text: qsTr("New chat")
-            displayHint: Kirigami.DisplayHint.IconOnly
-            onTriggered: applicationWindow().newChat()
-        },
-        Kirigami.Action {
-            icon.name: "view-refresh"
-            text: qsTr("Refresh")
-            displayHint: Kirigami.DisplayHint.IconOnly
-            onTriggered: backend.refresh()
-        },
-        Kirigami.Action {
-            icon.name: "call-start"
-            text: qsTr("Test call")
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            enabled: !backend.nativeCallActive
-            onTriggered: backend.startNativeTestCall()
-        },
-        Kirigami.Action {
-            icon.name: "system-run"
-            text: qsTr("Start at login")
-            checkable: true
-            checked: desktop.startAtLogin
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: desktop.startAtLogin = checked
-        },
-        Kirigami.Action {
-            icon.name: "configure"
-            text: qsTr("Settings…")
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: applicationWindow().showSettings()
-        },
-        Kirigami.Action {
-            icon.name: "system-log-out"
-            text: qsTr("Sign out") + (backend.selfDisplayName ? " (" + backend.selfDisplayName + ")" : "")
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: backend.logout()
-        }
-    ]
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
 
-    header: QQC2.ToolBar {
-        contentItem: ColumnLayout {
-            spacing: Kirigami.Units.smallSpacing
-
-            // Me: picture, name and status; click to change the status.
-            QQC2.ItemDelegate {
+        // Me: picture, name and status; click to change the status. New chat, refresh and the menu.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.margins: theme.smallSpacing
+            spacing: 0
+            ListRow {
                 id: me
                 Layout.fillWidth: true
                 readonly property string presence: { backend.presenceRevision; return backend.presenceOf(backend.selfMriValue) }
@@ -84,10 +47,10 @@ Kirigami.ScrollablePage {
                 })
                 onClicked: statusMenu.popup()
                 contentItem: RowLayout {
-                    spacing: Kirigami.Units.largeSpacing
+                    spacing: theme.spacing
                     PresenceAvatar {
-                        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                        Layout.preferredWidth: theme.avatarSize
+                        Layout.preferredHeight: theme.avatarSize
                         name: backend.selfDisplayName
                         mri: backend.selfMriValue
                     }
@@ -95,21 +58,25 @@ Kirigami.ScrollablePage {
                         Layout.fillWidth: true
                         spacing: 0
                         QQC2.Label { Layout.fillWidth: true; text: backend.selfDisplayName; font.bold: true; elide: Text.ElideRight }
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: me.labels[me.presence] || qsTr("Set status")
-                            font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.disabledTextColor
+                        RowLayout {
+                            spacing: theme.smallSpacing
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: me.labels[me.presence] || qsTr("Set status")
+                                font.pixelSize: theme.smallTextSize
+                                color: theme.dim
+                                elide: Text.ElideRight
+                            }
+                            Glyph { name: "chevron-down"; size: theme.smallTextSize - 2; color: theme.faint }
                         }
                     }
-                    Kirigami.Icon { source: "go-down"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth }
                 }
-                QQC2.Menu {
+                PopupMenu {
                     id: statusMenu
                     Repeater {
                         model: [["Available", qsTr("Available")], ["Busy", qsTr("Busy")], ["DoNotDisturb", qsTr("Do not disturb")],
                                 ["BeRightBack", qsTr("Be right back")], ["Away", qsTr("Away")], ["Offline", qsTr("Appear offline")]]
-                        delegate: QQC2.MenuItem {
+                        delegate: MenuEntry {
                             required property var modelData
                             text: modelData[1]
                             checkable: true
@@ -117,419 +84,432 @@ Kirigami.ScrollablePage {
                             onTriggered: backend.setMyAvailability(modelData[0])
                         }
                     }
-                    QQC2.MenuSeparator {}
-                    QQC2.MenuItem {
-                        icon.name: "document-edit"
+                    MenuLine {}
+                    MenuEntry {
+                        glyph: "edit"
                         text: qsTr("Status message…")
-                        onTriggered: applicationWindow().editStatusMessage()
+                        onTriggered: page.app.editStatusMessage()
                     }
                 }
             }
-            QQC2.TabBar {
-                id: tabs
-                Layout.fillWidth: true
-                QQC2.TabButton { text: backend.unreadCount > 0 ? qsTr("Chat (%1)").arg(backend.unreadCount) : qsTr("Chat"); icon.name: "dialog-messages" }
-                QQC2.TabButton { text: qsTr("Teams"); icon.name: "group" }
-                QQC2.TabButton { text: qsTr("Calendar"); icon.name: "view-calendar" }
-                QQC2.TabButton { text: backend.activityUnread > 0 ? qsTr("Activity (%1)").arg(backend.activityUnread) : qsTr("Activity"); icon.name: "notifications" }
-                onCurrentIndexChanged: if (currentIndex === 2) backend.loadCalendarWeek(backend.calendarWeekOffset)
-                Component.onCompleted: if (backend.startTab >= 0) currentIndex = backend.startTab
+            IconButton { glyph: "new-chat"; tip: qsTr("New chat"); onClicked: page.app.newChat() }
+            IconButton { glyph: "refresh"; tip: qsTr("Refresh"); onClicked: backend.refresh() }
+            IconButton {
+                glyph: "menu"
+                tip: qsTr("More")
+                onClicked: moreMenu.popup()
+                PopupMenu {
+                    id: moreMenu
+                    MenuEntry { glyph: "call"; text: qsTr("Test call"); enabled: !backend.nativeCallActive; onTriggered: backend.startNativeTestCall() }
+                    MenuEntry {
+                        text: qsTr("Start at login")
+                        checkable: true
+                        checked: desktop.startAtLogin
+                        onTriggered: desktop.startAtLogin = checked
+                    }
+                    MenuEntry { glyph: "settings"; text: qsTr("Settings…"); onTriggered: page.app.showSettings() }
+                    MenuLine {}
+                    MenuEntry {
+                        glyph: "sign-out"
+                        text: qsTr("Sign out") + (backend.selfDisplayName ? " (" + backend.selfDisplayName + ")" : "")
+                        onTriggered: backend.logout()
+                    }
+                }
             }
+        }
+
+        QQC2.TabBar {
+            id: tabs
+            Layout.fillWidth: true
+            Layout.leftMargin: theme.smallSpacing
+            Layout.rightMargin: theme.smallSpacing
+            background: Item {}
+            Tab { text: qsTr("Chat"); glyph: "chats"; count: backend.unreadCount }
+            Tab { text: qsTr("Teams"); glyph: "teams" }
+            Tab { text: qsTr("Calendar"); glyph: "calendar" }
+            Tab { text: qsTr("Activity"); glyph: "bell"; count: backend.activityUnread }
+            onCurrentIndexChanged: if (currentIndex === 2) backend.loadCalendarWeek(backend.calendarWeekOffset)
+            Component.onCompleted: if (backend.startTab >= 0) currentIndex = backend.startTab
+        }
+        Divider { Layout.fillWidth: true }
+
+        // Chats: search, unread only, and chats or messages while searching.
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.margins: theme.spacing
+            visible: page.chatsView
+            spacing: theme.smallSpacing
             RowLayout {
                 Layout.fillWidth: true
-                visible: !page.teamsView && !page.calendarView && !page.activityView
-                Kirigami.SearchField {
+                spacing: theme.smallSpacing
+                InputField {
                     id: searchField
                     Layout.fillWidth: true
+                    glyph: "search"
+                    clearable: true
                     placeholderText: qsTr("Search chats and messages")
                     onTextChanged: { backend.setConversationFilter(text); messageSearchDebounce.restart() }
+                    Keys.onEscapePressed: clear()
                 }
                 Timer {
                     id: messageSearchDebounce
                     interval: 300
                     onTriggered: backend.searchMessages(searchField.text)
                 }
-                QQC2.ToolButton {
+                IconButton {
                     // Only chats with unread messages.
-                    icon.name: "mail-unread"
+                    glyph: "filter"
+                    tip: qsTr("Unread only")
                     checkable: true
                     checked: backend.unreadOnly
                     onToggled: backend.unreadOnly = checked
-                    QQC2.ToolTip.text: qsTr("Unread only")
-                    QQC2.ToolTip.visible: hovered
                 }
             }
             RowLayout {
-                visible: !page.teamsView && !page.calendarView && !page.activityView && searchField.text.length >= 1
+                visible: searchField.text.length >= 1
                 Layout.fillWidth: true
-                QQC2.ToolButton { text: qsTr("Chats"); checkable: true; autoExclusive: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
-                QQC2.ToolButton {
+                spacing: theme.smallSpacing
+                TextButton { text: qsTr("Chats"); flat: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
+                TextButton {
                     text: backend.messageResults.length > 0 ? qsTr("Messages (%1)").arg(backend.messageResults.length) : qsTr("Messages")
-                    checkable: true; autoExclusive: true; checked: page.messageSearch; onClicked: page.messageSearch = true
+                    flat: true
+                    checked: page.messageSearch
+                    onClicked: page.messageSearch = true
                 }
-                QQC2.BusyIndicator { visible: backend.indexing; running: visible; implicitHeight: Kirigami.Units.iconSizes.small; implicitWidth: implicitHeight }
-                QQC2.Label { visible: backend.indexing; text: qsTr("reading the other chats…"); font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
-            }
-            RowLayout {
-                visible: page.activityView
-                Layout.fillWidth: true
-                QQC2.ToolButton { text: qsTr("All"); checkable: true; autoExclusive: true; checked: backend.activityFilter === ""; onClicked: backend.activityFilter = "" }
-                QQC2.ToolButton { text: qsTr("Mentions"); checkable: true; autoExclusive: true; checked: backend.activityFilter === "mention"; onClicked: backend.activityFilter = "mention" }
-                QQC2.ToolButton { text: qsTr("Replies"); checkable: true; autoExclusive: true; checked: backend.activityFilter === "reply"; onClicked: backend.activityFilter = "reply" }
-                QQC2.ToolButton { text: qsTr("Reactions"); checkable: true; autoExclusive: true; checked: backend.activityFilter === "reaction"; onClicked: backend.activityFilter = "reaction" }
-                Item { Layout.fillWidth: true }
-                QQC2.ToolButton {
-                    icon.name: "mail-mark-read"
-                    enabled: backend.activityUnread > 0
-                    onClicked: backend.markActivityRead()
-                    QQC2.ToolTip.text: qsTr("Mark all as read")
-                    QQC2.ToolTip.visible: hovered
-                }
-            }
-            RowLayout {
-                visible: page.calendarView
-                Layout.fillWidth: true
-                QQC2.ToolButton {
-                    icon.name: "list-add"
-                    onClicked: applicationWindow().newMeeting()
-                    QQC2.ToolTip.text: qsTr("New meeting")
-                    QQC2.ToolTip.visible: hovered
-                }
-                QQC2.ToolButton {
-                    icon.name: "go-previous"
-                    onClicked: backend.loadCalendarWeek(backend.calendarWeekOffset - 1)
-                    QQC2.ToolTip.text: qsTr("Previous week")
-                    QQC2.ToolTip.visible: hovered
-                }
+                Spinner { visible: backend.indexing; running: visible }
                 QQC2.Label {
                     Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    text: backend.calendarTitle
-                    font.bold: true
-                }
-                QQC2.ToolButton {
-                    text: qsTr("Today")
-                    enabled: backend.calendarWeekOffset !== 0
-                    onClicked: backend.loadCalendarWeek(0)
-                }
-                QQC2.ToolButton {
-                    icon.name: "go-next"
-                    onClicked: backend.loadCalendarWeek(backend.calendarWeekOffset + 1)
-                    QQC2.ToolTip.text: qsTr("Next week")
-                    QQC2.ToolTip.visible: hovered
+                    visible: backend.indexing
+                    text: qsTr("reading the other chats…")
+                    font.pixelSize: theme.smallTextSize
+                    color: theme.dim
+                    elide: Text.ElideRight
                 }
             }
         }
-    }
 
-    ListView {
-        id: list
-        model: page.messagesView ? backend.messageResults : (page.activityView ? backend.activity : (page.calendarView ? backend.calendar : (page.teamsView ? backend.channels : backend.filteredConversations)))
-        delegate: page.messagesView ? messageResultDelegate : (page.activityView ? activityDelegate : (page.calendarView ? eventDelegate : (page.teamsView ? channelDelegate : chatDelegate)))
-        section.property: page.calendarView ? "day" : (page.teamsView ? "team" : "")
-        section.delegate: Kirigami.ListSectionHeader {
-            required property string section
-            width: ListView.view.width
-            text: section
-        }
-
-        Kirigami.PlaceholderMessage {
-            anchors.centerIn: parent
-            width: parent.width - Kirigami.Units.gridUnit * 2
-            visible: list.count === 0
-            text: backend.errorMessage ? qsTr("Error")
-                : (page.messagesView ? qsTr("No messages found") : (page.activityView ? qsTr("No activity") : (page.calendarView ? qsTr("No events this week") : (page.teamsView ? qsTr("No teams") : qsTr("No chats")))))
-            explanation: backend.errorMessage || backend.statusMessage
-        }
-
-    }
-
-    Component {
-        id: messageResultDelegate
-        QQC2.ItemDelegate {
-            id: hit
-            required property var modelData
-            width: ListView.view.width
-            onClicked: {
-                backend.selectConversation(modelData.conversationId, modelData.title)
-                applicationWindow().openChat()
+        // Activity: what to show, and mark all read.
+        RowLayout {
+            visible: page.activityView
+            Layout.fillWidth: true
+            Layout.margins: theme.spacing
+            spacing: theme.smallSpacing
+            TextButton { text: qsTr("All"); flat: true; checked: backend.activityFilter === ""; onClicked: backend.activityFilter = "" }
+            TextButton { text: qsTr("Mentions"); flat: true; checked: backend.activityFilter === "mention"; onClicked: backend.activityFilter = "mention" }
+            TextButton { text: qsTr("Replies"); flat: true; checked: backend.activityFilter === "reply"; onClicked: backend.activityFilter = "reply" }
+            TextButton { text: qsTr("Reactions"); flat: true; checked: backend.activityFilter === "reaction"; onClicked: backend.activityFilter = "reaction" }
+            Item { Layout.fillWidth: true }
+            IconButton {
+                glyph: "check"
+                tip: qsTr("Mark all as read")
+                enabled: backend.activityUnread > 0
+                onClicked: backend.markActivityRead()
             }
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                PresenceAvatar {
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    name: hit.modelData.who
-                    mri: hit.modelData.fromMri
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-                    RowLayout {
-                        Layout.fillWidth: true
+        }
+
+        // Calendar: the week shown, and a new meeting.
+        RowLayout {
+            visible: page.calendarView
+            Layout.fillWidth: true
+            Layout.margins: theme.spacing
+            spacing: 0
+            IconButton { glyph: "chevron-left"; tip: qsTr("Previous week"); onClicked: backend.loadCalendarWeek(backend.calendarWeekOffset - 1) }
+            QQC2.Label {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: backend.calendarTitle
+                font.bold: true
+                elide: Text.ElideRight
+            }
+            IconButton { glyph: "chevron-right"; tip: qsTr("Next week"); onClicked: backend.loadCalendarWeek(backend.calendarWeekOffset + 1) }
+            TextButton { text: qsTr("Today"); flat: true; enabled: backend.calendarWeekOffset !== 0; onClicked: backend.loadCalendarWeek(0) }
+            IconButton { glyph: "add"; tip: qsTr("New meeting"); onClicked: page.app.newMeeting() }
+        }
+
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: page.messagesView ? 4 : tabs.currentIndex
+
+            ThemedList {
+                id: chatList
+                objectName: "chatList"
+                model: backend.filteredConversations
+                emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No chats")
+                emptyExplanation: backend.errorMessage || backend.statusMessage
+                delegate: ChatRow {}
+            }
+            ThemedList {
+                model: backend.channels
+                emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No teams")
+                emptyExplanation: backend.errorMessage || backend.statusMessage
+                section.property: "team"
+                section.delegate: SectionHeader {}
+                delegate: ListRow {
+                    id: channel
+                    required property string id
+                    required property string name
+                    required property bool unread
+                    highlighted: id === backend.currentConversationId
+                    leftPadding: theme.largeSpacing * 1.5
+                    onClicked: page.open(id)
+                    contentItem: RowLayout {
+                        spacing: theme.spacing
+                        Glyph { name: "chat"; size: theme.smallTextSize; color: theme.faint }
                         QQC2.Label {
                             Layout.fillWidth: true
-                            text: hit.modelData.who + (hit.modelData.title && hit.modelData.title !== hit.modelData.who ? " · " + hit.modelData.title : "")
+                            text: channel.name
+                            font.bold: channel.unread
+                            color: channel.unread ? theme.text : theme.dim
                             elide: Text.ElideRight
                         }
-                        QQC2.Label { text: page.formatTime(hit.modelData.timestamp); font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
+                        UnreadDot { visible: channel.unread }
                     }
+                }
+            }
+            ThemedList {
+                model: backend.calendar
+                emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No events this week")
+                emptyExplanation: backend.errorMessage || backend.statusMessage
+                section.property: "day"
+                section.delegate: SectionHeader {}
+                delegate: ListRow {
+                    id: event
+                    required property string subject
+                    required property string timeRange
+                    required property string location
+                    required property string organizer
+                    required property string chatId
+                    required property bool online
+                    required property bool now
+                    required property string showAs
+                    required property string joinUrl
+                    required property string iCalUid
+                    required property string myResponse
+                    // Teams meetings open their chat; other events only show their details.
+                    hoverEnabled: chatId !== ""
+                    highlighted: chatId !== "" && chatId === backend.currentConversationId
+                    onClicked: if (chatId !== "") page.open(chatId, subject)
+                    contentItem: RowLayout {
+                        spacing: theme.spacing
+                        Rectangle {
+                            // Color bar: like Teams, stronger for busy, faded for tentative or free.
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: 3
+                            radius: 1.5
+                            color: event.now ? theme.ok : theme.accent
+                            opacity: event.showAs === "Busy" || event.showAs === "Oof" ? 1.0 : 0.4
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: event.subject || qsTr("(no title)")
+                                font.bold: true
+                                elide: Text.ElideRight
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: [event.timeRange, event.location, event.organizer].filter(s => s).join("  ·  ")
+                                font.pixelSize: theme.smallTextSize
+                                color: theme.dim
+                                elide: Text.ElideRight
+                            }
+                        }
+                        TextButton {
+                            visible: event.joinUrl !== ""
+                            glyph: "video"
+                            text: qsTr("Join")
+                            // Meetings open in the Teams web call window.
+                            onClicked: backend.joinMeeting(event.joinUrl)
+                        }
+                    }
+                }
+            }
+            ThemedList {
+                model: backend.activity
+                emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No activity")
+                emptyExplanation: backend.errorMessage || backend.statusMessage
+                delegate: ListRow {
+                    id: act
+                    required property string who
+                    required property string whoMri
+                    required property string what
+                    required property string preview
+                    required property string where
+                    required property string threadId
+                    required property var timestamp
+                    required property bool read
+                    onClicked: if (threadId !== "") page.open(threadId, who)
+                    contentItem: RowLayout {
+                        spacing: theme.spacing
+                        PresenceAvatar {
+                            Layout.preferredWidth: theme.avatarSize
+                            Layout.preferredHeight: theme.avatarSize
+                            name: act.who
+                            mri: act.whoMri
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            RowLayout {
+                                Layout.fillWidth: true
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: act.who + " " + act.what + (act.where ? " · " + act.where : "")
+                                    font.bold: !act.read
+                                    elide: Text.ElideRight
+                                }
+                                QQC2.Label {
+                                    text: Icons.shortTime(act.timestamp, Qt.locale())
+                                    font.pixelSize: theme.smallTextSize
+                                    color: theme.dim
+                                }
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: act.preview
+                                visible: text.length > 0
+                                font.pixelSize: theme.smallTextSize
+                                color: theme.dim
+                                elide: Text.ElideRight
+                                maximumLineCount: 1
+                            }
+                        }
+                    }
+                }
+            }
+            ThemedList {
+                model: page.messagesView ? backend.messageResults : []
+                emptyText: qsTr("No messages found")
+                delegate: ListRow {
+                    id: hit
+                    required property var modelData
+                    onClicked: page.open(modelData.conversationId, modelData.title)
+                    contentItem: RowLayout {
+                        spacing: theme.spacing
+                        PresenceAvatar {
+                            Layout.preferredWidth: theme.avatarSize
+                            Layout.preferredHeight: theme.avatarSize
+                            name: hit.modelData.who
+                            mri: hit.modelData.fromMri
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            RowLayout {
+                                Layout.fillWidth: true
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: hit.modelData.who + (hit.modelData.title && hit.modelData.title !== hit.modelData.who ? " · " + hit.modelData.title : "")
+                                    elide: Text.ElideRight
+                                }
+                                QQC2.Label { text: Icons.shortTime(hit.modelData.timestamp, Qt.locale()); font.pixelSize: theme.smallTextSize; color: theme.dim }
+                            }
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: hit.modelData.text
+                                font.pixelSize: theme.smallTextSize
+                                color: theme.dim
+                                elide: Text.ElideRight
+                                maximumLineCount: 2
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // A chat in the list: picture, title, last message, time, pinned, muted and unread marks. Right
+    // click (or a long press) for pin, mute, hide; group chats also rename, add people and leave.
+    component ChatRow: ListRow {
+        id: row
+        required property string id
+        required property string title
+        required property string preview
+        required property var lastActivity
+        required property bool unread
+        required property string peer
+        required property bool pinned
+        required property bool muted
+
+        // Rows move when new messages arrive: follow the id, not the row.
+        highlighted: id === backend.currentConversationId
+        onClicked: page.open(id)
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: chatMenu.popup()
+        }
+        TapHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+            onLongPressed: chatMenu.popup()
+        }
+        PopupMenu {
+            id: chatMenu
+            MenuEntry { glyph: "pin"; text: row.pinned ? qsTr("Unpin") : qsTr("Pin"); onTriggered: backend.pinChat(row.id, !row.pinned) }
+            MenuEntry { glyph: row.muted ? "bell" : "bell-off"; text: row.muted ? qsTr("Unmute") : qsTr("Mute"); onTriggered: backend.muteChat(row.id, !row.muted) }
+            MenuEntry { glyph: "hide"; text: qsTr("Hide"); onTriggered: backend.hideChat(row.id) }
+            MenuLine { visible: row.peer === "" }
+            MenuEntry { visible: row.peer === ""; glyph: "edit"; text: qsTr("Rename…"); onTriggered: page.app.renameChat(row.id, row.title) }
+            MenuEntry { visible: row.peer === ""; glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(row.id) }
+            MenuEntry { visible: row.peer === ""; glyph: "leave"; text: qsTr("Leave"); onTriggered: page.app.confirmLeave(row.id, row.title) }
+        }
+
+        contentItem: RowLayout {
+            spacing: theme.spacing
+            PresenceAvatar {
+                Layout.preferredWidth: theme.avatarSize
+                Layout.preferredHeight: theme.avatarSize
+                name: row.title
+                mri: row.peer
+                ring: row.highlighted ? theme.accentSoft : theme.background
+                MouseArea { anchors.fill: parent; enabled: row.peer !== ""; cursorShape: Qt.PointingHandCursor; onClicked: page.app.showPerson(row.peer) }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 1
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: theme.smallSpacing
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: hit.modelData.text
-                        font: Kirigami.Theme.smallFont
+                        text: row.title
+                        font.bold: row.unread
                         elide: Text.ElideRight
-                        maximumLineCount: 2
-                        wrapMode: Text.Wrap
+                    }
+                    Glyph { visible: row.pinned; name: "pin"; size: theme.smallTextSize; color: theme.faint }
+                    Glyph { visible: row.muted; name: "bell-off"; size: theme.smallTextSize; color: theme.faint }
+                    QQC2.Label {
+                        text: Icons.shortTime(row.lastActivity, Qt.locale())
+                        font.pixelSize: theme.smallTextSize
+                        color: row.unread ? theme.accent : theme.faint
                     }
                 }
-            }
-        }
-    }
-
-    Component {
-        id: activityDelegate
-        QQC2.ItemDelegate {
-            id: act
-            required property string who
-            required property string whoMri
-            required property string what
-            required property string preview
-            required property string where
-            required property string threadId
-            required property var timestamp
-            required property bool read
-
-            width: ListView.view.width
-            onClicked: {
-                if (threadId === "") return
-                backend.selectConversation(threadId, who)
-                applicationWindow().openChat()
-            }
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                PresenceAvatar {
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    name: act.who
-                    mri: act.whoMri
-                }
-                ColumnLayout {
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 0
-                    RowLayout {
-                        Layout.fillWidth: true
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: act.who + " " + act.what + (act.where ? " · " + act.where : "")
-                            font.bold: !act.read
-                            elide: Text.ElideRight
-                        }
-                        QQC2.Label {
-                            text: page.formatTime(act.timestamp)
-                            font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.disabledTextColor
-                        }
-                    }
+                    spacing: theme.smallSpacing
                     QQC2.Label {
                         Layout.fillWidth: true
-                        text: act.preview
-                        visible: text.length > 0
-                        font: Kirigami.Theme.smallFont
-                        color: Kirigami.Theme.disabledTextColor
+                        text: row.preview
+                        textFormat: Text.PlainText
+                        font.pixelSize: theme.smallTextSize
+                        color: row.unread ? theme.text : theme.dim
                         elide: Text.ElideRight
                         maximumLineCount: 1
                     }
+                    UnreadDot { visible: row.unread }
                 }
             }
         }
     }
 
-    Component {
-        id: eventDelegate
-        QQC2.ItemDelegate {
-            id: event
-            required property string subject
-            required property string timeRange
-            required property string location
-            required property string organizer
-            required property string chatId
-            required property bool online
-            required property bool now
-            required property string showAs
-            required property string joinUrl
-            required property string iCalUid
-            required property string myResponse
-
-            width: ListView.view.width
-            // Teams meetings open their chat; other events only show their details.
-            hoverEnabled: chatId !== ""
-            highlighted: chatId !== "" && chatId === backend.currentConversationId
-            onClicked: {
-                if (chatId === "") return
-                backend.selectConversation(chatId, subject)
-                applicationWindow().openChat()
-            }
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                Rectangle {
-                    // Colour bar: like Teams, stronger for busy, faded for tentative/free.
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: Kirigami.Units.smallSpacing
-                    radius: width / 2
-                    color: event.now ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.highlightColor
-                    opacity: event.showAs === "Busy" || event.showAs === "Oof" ? 1.0 : 0.4
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: event.subject || qsTr("(no title)")
-                        font.bold: true
-                        elide: Text.ElideRight
-                    }
-                    QQC2.Label {
-                        Layout.fillWidth: true
-                        text: [event.timeRange, event.location, event.organizer].filter(s => s).join("  ·  ")
-                        font: Kirigami.Theme.smallFont
-                        color: Kirigami.Theme.disabledTextColor
-                        elide: Text.ElideRight
-                    }
-                }
-                QQC2.Button {
-                    visible: event.joinUrl !== ""
-                            icon.name: "camera-web"
-                    text: qsTr("Join")
-                    // Meetings open in the Teams web call window.
-                    onClicked: backend.joinMeeting(event.joinUrl)
-                }
-            }
-        }
-    }
-
-    Component {
-        id: channelDelegate
-        QQC2.ItemDelegate {
-            id: channel
-            required property string id
-            required property string name
-            required property bool unread
-
-            width: ListView.view.width
-            highlighted: id === backend.currentConversationId
-            leftPadding: Kirigami.Units.largeSpacing * 2
-            onClicked: {
-                backend.selectConversation(id)
-                applicationWindow().openChat()
-            }
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                QQC2.Label {
-                    Layout.fillWidth: true
-                    text: channel.name
-                    font.bold: channel.unread
-                    elide: Text.ElideRight
-                }
-                Rectangle {
-                    visible: channel.unread
-                    width: Kirigami.Units.smallSpacing * 2
-                    height: width
-                    radius: width / 2
-                    color: Kirigami.Theme.highlightColor
-                }
-            }
-        }
-    }
-
-    Component {
-        id: chatDelegate
-        QQC2.ItemDelegate {
-            id: row
-            required property string id
-            required property string title
-            required property string preview
-            required property var lastActivity
-            required property bool unread
-            required property string peer
-            required property bool pinned
-            required property bool muted
-
-            width: ListView.view.width
-            // Rows move when new messages arrive: follow the id, not the row.
-            highlighted: id === backend.currentConversationId
-            onClicked: {
-                backend.selectConversation(id)
-                applicationWindow().openChat()
-            }
-            // Right click: pin, mute, hide; group chats also rename and leave.
-            TapHandler {
-                acceptedButtons: Qt.RightButton
-                onTapped: chatMenu.popup()
-            }
-            TapHandler {
-                acceptedDevices: PointerDevice.TouchScreen
-                onLongPressed: chatMenu.popup()
-            }
-            QQC2.Menu {
-                id: chatMenu
-                QQC2.MenuItem { icon.name: row.pinned ? "window-unpin" : "window-pin"; text: row.pinned ? qsTr("Unpin") : qsTr("Pin"); onTriggered: backend.pinChat(row.id, !row.pinned) }
-                QQC2.MenuItem { icon.name: row.muted ? "notifications" : "notifications-disabled"; text: row.muted ? qsTr("Unmute") : qsTr("Mute"); onTriggered: backend.muteChat(row.id, !row.muted) }
-                QQC2.MenuItem { icon.name: "view-hidden"; text: qsTr("Hide"); onTriggered: backend.hideChat(row.id) }
-                QQC2.MenuSeparator { visible: row.peer === "" }
-                QQC2.MenuItem { visible: row.peer === ""; height: visible ? implicitHeight : 0; icon.name: "edit-rename"; text: qsTr("Rename…"); onTriggered: applicationWindow().renameChat(row.id, row.title) }
-                QQC2.MenuItem { visible: row.peer === ""; height: visible ? implicitHeight : 0; icon.name: "list-add-user"; text: qsTr("Add people…"); onTriggered: applicationWindow().addPeople(row.id) }
-                QQC2.MenuItem { visible: row.peer === ""; height: visible ? implicitHeight : 0; icon.name: "im-kick-user"; text: qsTr("Leave"); onTriggered: applicationWindow().confirmLeave(row.id, row.title) }
-            }
-
-            contentItem: RowLayout {
-                spacing: Kirigami.Units.largeSpacing
-                PresenceAvatar {
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    name: row.title
-                    mri: row.peer
-                    MouseArea { anchors.fill: parent; enabled: row.peer !== ""; cursorShape: Qt.PointingHandCursor; onClicked: applicationWindow().showPerson(row.peer) }
-                }
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
-                    RowLayout {
-                        Layout.fillWidth: true
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: row.title
-                            font.bold: row.unread
-                            elide: Text.ElideRight
-                        }
-                        Kirigami.Icon { visible: row.pinned; source: "window-pin"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth; opacity: 0.6 }
-                        Kirigami.Icon { visible: row.muted; source: "notifications-disabled"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth; opacity: 0.6 }
-                        QQC2.Label {
-                            text: page.formatTime(row.lastActivity)
-                            font: Kirigami.Theme.smallFont
-                            color: row.unread ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
-                        }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        QQC2.Label {
-                            Layout.fillWidth: true
-                            text: row.preview
-                            font: Kirigami.Theme.smallFont
-                            color: row.unread ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
-                            elide: Text.ElideRight
-                            maximumLineCount: 1
-                        }
-                        Rectangle {
-                            visible: row.unread
-                            width: Kirigami.Units.smallSpacing * 2
-                            height: width
-                            radius: width / 2
-                            color: Kirigami.Theme.highlightColor
-                        }
-                    }
-                }
-            }
-        }
+    component UnreadDot: Rectangle {
+        width: Math.round(theme.smallSpacing * 2.5)
+        height: width
+        radius: width / 2
+        color: theme.accent
     }
 }

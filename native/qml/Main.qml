@@ -1,110 +1,221 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 import OmaTeams
 
-// Kirigami column layout: chat list and chat side by side on wide windows,
-// one at a time (with back navigation) on narrow ones.
-Kirigami.ApplicationWindow {
+// The window: the chat list, the open chat and an open thread side by side when there is room,
+// one at a time (with back buttons) when the window is narrow. Drawn in the Omarchy theme, which
+// the window hands to every control through its font and palette.
+QQC2.ApplicationWindow {
     id: root
     title: backend.unreadCount > 0 ? "(" + backend.unreadCount + ") OmaTeams" : "OmaTeams"
+    width: theme.textSize * 84
+    height: theme.textSize * 54
+    minimumWidth: theme.textSize * 28
+    minimumHeight: theme.textSize * 26
+    visible: true
+    color: theme.background
+
+    font.family: theme.font
+    font.pixelSize: theme.textSize
+    palette.window: theme.background
+    palette.windowText: theme.text
+    palette.base: theme.panel
+    palette.alternateBase: theme.raised
+    palette.text: theme.text
+    palette.button: theme.raised
+    palette.buttonText: theme.text
+    palette.brightText: theme.text
+    palette.highlight: theme.accent
+    palette.highlightedText: theme.accentForeground
+    palette.placeholderText: theme.faint
+    palette.toolTipBase: theme.raised
+    palette.toolTipText: theme.text
+    palette.link: theme.link
+    palette.light: theme.raised
+    palette.midlight: theme.hover
+    palette.mid: theme.line
+    palette.dark: theme.faint
+    palette.shadow: "black"
 
     // Keyboard shortcuts
     Shortcut { sequence: "Ctrl+K"; onActivated: root.focusSearch() }
-    Shortcut { sequence: "Ctrl+N"; onActivated: if (backend.state === Backend.Connected) root.newChat() }
+    Shortcut { sequence: "Ctrl+N"; onActivated: if (root.signedIn) root.newChat() }
+    Shortcut { sequence: "Ctrl+F"; enabled: root.signedIn && backend.currentConversationId !== ""; onActivated: chatPage.startSearch() }
     Shortcut { sequence: "Ctrl+1"; onActivated: root.selectTab(0) }
     Shortcut { sequence: "Ctrl+2"; onActivated: root.selectTab(1) }
     Shortcut { sequence: "Ctrl+3"; onActivated: root.selectTab(2) }
     Shortcut { sequence: "Ctrl+4"; onActivated: root.selectTab(3) }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
-    property var conversationsPageItem: pageStack.depth > 0 && pageStack.items[0].objectName === "conversations" ? pageStack.items[0] : null
-    function focusSearch() { if (conversationsPageItem) conversationsPageItem.focusSearch() }
-    function selectTab(i) { if (conversationsPageItem) conversationsPageItem.selectTab(i) }
-    width: Kirigami.Units.gridUnit * 60
-    height: Kirigami.Units.gridUnit * 40
-    minimumWidth: Kirigami.Units.gridUnit * 20
-    minimumHeight: Kirigami.Units.gridUnit * 20
 
-    pageStack.defaultColumnWidth: Kirigami.Units.gridUnit * 20
+    readonly property bool signedIn: backend.state === Backend.Connected
 
-    // Closing hides to the tray; qsTr("Sign out") in the tray menu quits.
+    // Which column a narrow window shows: 0 the list, 1 the chat, 2 the thread.
+    property int depth: 0
+    readonly property bool threadOpen: backend.currentThreadId !== ""
+    readonly property real listWidth: theme.textSize * 25
+    readonly property real chatMinWidth: theme.textSize * 32
+    readonly property real threadWidth: theme.textSize * 32
+    readonly property bool twoColumns: width >= listWidth + chatMinWidth
+    readonly property bool threeColumns: width >= listWidth + chatMinWidth + threadWidth
+    readonly property bool showThread: threadOpen && depth >= 2
+    readonly property bool showList: twoColumns || depth === 0
+    readonly property bool showChat: (twoColumns || depth >= 1) && (!showThread || threeColumns)
+
+    function focusSearch() { if (signedIn) { depth = 0; conversations.focusSearch() } }
+    function selectTab(i) { if (signedIn) { depth = 0; conversations.selectTab(i) } }
+
+    // Called by the chat list after a chat is chosen.
+    function openChat() {
+        depth = 1
+        chatPage.focusComposer()
+    }
+    // Called by the chat when a channel post's thread is opened.
+    function openThread() { depth = 2 }
+    function closeThread() { backend.closeThread() }
+
+    // Closing hides to the tray; "Sign out" in the tray menu quits.
     onClosing: close => {
         if (desktop.trayAvailable) {
             close.accepted = false
             root.hide()
         }
     }
-    pageStack.globalToolBar.style: Kirigami.ApplicationHeaderStyle.ToolBar
-    pageStack.globalToolBar.showNavigationButtons: Kirigami.ApplicationHeaderStyle.ShowBackButton
 
-    Component { id: loginPage; LoginPage {} }
-    Component { id: conversationsPage; ConversationsPage {} }
-    Component { id: chatPage; ChatPage {} }
-    Component { id: threadPage; ThreadPage {} }
-    Component { id: callPage; CallPage {} }
-    Component { id: settingsPage; SettingsPage {} }
+    LoginPage {
+        anchors.fill: parent
+        visible: !root.signedIn
+    }
 
-    // The video page sits on a layer above everything; opened when video flows either way.
-    property bool callPageShown: pageStack.layers.depth > 1 && pageStack.layers.currentItem.objectName === "callPage"
-    function showSettings() { pageStack.layers.push(settingsPage) }
-    function showCallPage() { if (!callPageShown) pageStack.layers.push(callPage) }
-    function hideCallPage() { if (callPageShown) pageStack.layers.pop() }
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
+        visible: root.signedIn
+
+        ConversationsPage {
+            id: conversations
+            Layout.fillHeight: true
+            Layout.fillWidth: !root.twoColumns
+            Layout.preferredWidth: root.listWidth
+            visible: root.showList
+        }
+        Divider { vertical: true; Layout.fillHeight: true; visible: root.showList && (root.showChat || root.showThread) }
+        Item {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            visible: root.showChat
+            ChatPage {
+                id: chatPage
+                anchors.fill: parent
+                showBack: !root.twoColumns
+                onBack: root.depth = 0
+            }
+            // The video of a call covers the chat while it is shown.
+            Loader {
+                anchors.fill: parent
+                active: root.callPageShown
+                sourceComponent: CallPage {}
+            }
+        }
+        Divider { vertical: true; Layout.fillHeight: true; visible: root.showChat && root.showThread }
+        ThreadPage {
+            Layout.fillHeight: true
+            Layout.fillWidth: !root.threeColumns
+            Layout.preferredWidth: root.threadWidth
+            visible: root.showThread
+        }
+    }
+
+    // The video page covers the chat; opened when video flows either way.
+    property bool callPageShown: false
+    function showSettings() { settingsDialog.open() }
+    function showCallPage() { callPageShown = true }
+    function hideCallPage() { callPageShown = false }
 
     NewChatDialog { id: newChatDialog }
     PersonCard { id: personCard }
     ImageViewer { id: imageViewer }
+    NewMeetingDialog { id: newMeetingDialog }
     function showImage(url, remote) { imageViewer.show(url, remote) }
     function showPerson(mri) { if (mri) personCard.show(mri) }
 
-    Kirigami.PromptDialog {
+    ModalDialog {
+        id: settingsDialog
+        title: qsTr("Settings")
+        showButtons: false
+        preferredWidth: theme.textSize * 40
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: theme.largeSpacing
+            SettingsPage { Layout.fillWidth: true }
+            TextButton { Layout.alignment: Qt.AlignRight; text: qsTr("Close"); onClicked: settingsDialog.close() }
+        }
+    }
+
+    ModalDialog {
         id: editDialog
         property string messageId
         title: qsTr("Edit message")
-        standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
-        preferredWidth: Kirigami.Units.gridUnit * 26
-        QQC2.TextArea {
+        acceptText: qsTr("Save")
+        preferredWidth: theme.textSize * 36
+        TextBox {
             id: editText
-            wrapMode: TextEdit.Wrap
+            anchors.fill: parent
+            implicitHeight: theme.textSize * 8
+            Keys.onReturnPressed: event => {
+                if (event.modifiers & Qt.ShiftModifier) event.accepted = false
+                else editDialog.accept()
+            }
         }
         onAccepted: backend.editMessage(messageId, editText.text)
     }
 
-    Kirigami.PromptDialog {
+    ModalDialog {
         id: deleteDialog
         property string messageId
         title: qsTr("Delete the message?")
         subtitle: qsTr("It will be deleted for everyone.")
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        acceptText: qsTr("Delete")
+        destructive: true
         onAccepted: backend.deleteMessage(messageId)
     }
 
-    Kirigami.PromptDialog {
+    ModalDialog {
         id: statusMessageDialog
         title: qsTr("Status message")
         subtitle: qsTr("Others see it next to your name. Empty to remove it.")
-        standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
-        QQC2.TextField { id: statusMessageText; placeholderText: qsTr("E.g. On holiday until Monday") }
+        acceptText: qsTr("Save")
+        InputField {
+            id: statusMessageText
+            anchors.fill: parent
+            placeholderText: qsTr("E.g. On holiday until Monday")
+            onAccepted: statusMessageDialog.accept()
+        }
         onAccepted: backend.setStatusMessage(statusMessageText.text)
     }
 
-    Kirigami.PromptDialog {
+    ModalDialog {
         id: renameDialog
         property string chatId
         title: qsTr("Rename chat")
-        standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
-        QQC2.TextField { id: renameText; placeholderText: qsTr("Chat name") }
+        acceptText: qsTr("Save")
+        InputField {
+            id: renameText
+            anchors.fill: parent
+            placeholderText: qsTr("Chat name")
+            onAccepted: renameDialog.accept()
+        }
         onAccepted: backend.renameChat(chatId, renameText.text)
     }
-    Kirigami.PromptDialog {
+    ModalDialog {
         id: leaveDialog
         property string chatId
         title: qsTr("Leave the chat?")
         subtitle: qsTr("You will no longer receive this chat's messages.")
-        standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+        acceptText: qsTr("Leave")
+        destructive: true
         onAccepted: backend.leaveChat(chatId)
     }
-    NewMeetingDialog { id: newMeetingDialog }
     function renameChat(id, title) { renameDialog.chatId = id; renameText.text = title; renameDialog.open(); renameText.forceActiveFocus(); renameText.selectAll() }
     function confirmLeave(id, title) { leaveDialog.chatId = id; leaveDialog.title = qsTr("Leave \"%1\"?").arg(title); leaveDialog.open() }
     function addPeople(id) { newChatDialog.addToChat = id; newChatDialog.open() }
@@ -126,38 +237,14 @@ Kirigami.ApplicationWindow {
         deleteDialog.open()
     }
 
-    function showPagesForState() {
-        const connected = backend.state === Backend.Connected
-        const onLogin = pageStack.depth > 0 && pageStack.items[0].objectName === "login"
-        if (pageStack.depth > 0 && connected !== onLogin) return
-        pageStack.clear()
-        pageStack.push(connected ? conversationsPage : loginPage)
-    }
-
-    // Called by ConversationsPage after a chat is selected.
-    function openChat() {
-        while (pageStack.depth > 2) pageStack.pop()
-        if (pageStack.depth < 2) pageStack.push(chatPage)
-        else pageStack.currentIndex = 1
-    }
-
-    // Called by ChatPage when a channel post's thread is opened.
-    function openThread() {
-        if (pageStack.depth < 3) pageStack.push(threadPage)
-        else pageStack.currentIndex = 2
-    }
-
-    function closeThread() {
-        backend.closeThread()
-    }
-
     Connections {
         target: backend
-        function onStateChanged() { root.showPagesForState() }
+        function onStateChanged() { if (!root.signedIn) root.depth = 0 }
         function onCurrentThreadChanged() {
-            if (backend.currentThreadId === "" && pageStack.depth > 2) pageStack.pop()
+            if (backend.currentThreadId === "" && root.depth > 1) root.depth = 1
         }
         function onOpenConversationRequested(id) {
+            root.show()
             root.raise()
             root.requestActivate()
             backend.selectConversation(id)
@@ -168,55 +255,68 @@ Kirigami.ApplicationWindow {
             else if (backend.remoteVideo || backend.cameraOn || backend.remoteShare) root.showCallPage()
         }
     }
-    // Native call (prototype): state, mute, hang up.
-    footer: QQC2.ToolBar {
+
+    // A call: its state, and answer, mute, camera, screen, video, chat and hang up.
+    footer: Rectangle {
         visible: backend.nativeCallActive || backend.nativeCallState !== ""
+        implicitHeight: visible ? callBar.implicitHeight + theme.spacing * 2 : 0
+        color: theme.panel
+        Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top }
         RowLayout {
+            id: callBar
             anchors.fill: parent
-            Kirigami.Icon { source: "phone"; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth }
+            anchors.leftMargin: theme.largeSpacing
+            anchors.rightMargin: theme.spacing
+            spacing: theme.smallSpacing
+            Glyph { name: "call"; color: theme.ok }
             QQC2.Label { Layout.fillWidth: true; text: backend.nativeCallState; elide: Text.ElideRight }
-            QQC2.ToolButton {
+            TextButton {
                 visible: backend.nativeCallIncoming
-                icon.name: "call-start"
+                glyph: "call"
                 text: qsTr("Reply")
-                highlighted: true
+                primary: true
                 onClicked: backend.acceptNativeCall()
             }
-            QQC2.ToolButton {
+            TextButton {
                 visible: backend.nativeCallIncoming
-                icon.name: "call-stop"
+                glyph: "hang-up"
                 text: qsTr("Decline")
+                tint: theme.bad
                 onClicked: backend.rejectNativeCall()
             }
-            QQC2.ToolButton {
+            IconButton {
                 id: muteButton
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming
                 checkable: true
-                icon.name: checked ? "microphone-sensitivity-muted" : "microphone-sensitivity-high"
-                text: checked ? qsTr("Unmute") : qsTr("Mute")
+                glyph: checked ? "mic-off" : "mic"
+                tip: checked ? qsTr("Unmute") : qsTr("Mute")
                 onToggled: backend.muteNativeCall(checked)
             }
-            QQC2.ToolButton {
+            IconButton {
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming
-                icon.name: backend.cameraOn ? "camera-video" : "camera-off"
-                text: backend.cameraOn ? qsTr("Camera off") : qsTr("Camera")
+                glyph: backend.cameraOn ? "camera" : "camera-off"
+                checked: backend.cameraOn
+                tip: backend.cameraOn ? qsTr("Camera off") : qsTr("Camera")
                 onClicked: backend.setCameraEnabled(!backend.cameraOn)
             }
-            QQC2.ToolButton {
+            IconButton {
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming
-                icon.name: backend.sharingOn ? "media-playback-stop" : "screen-share"
-                text: backend.sharingOn ? qsTr("Stop sharing") : qsTr("Share screen")
+                glyph: backend.sharingOn ? "stop" : "screen"
+                checked: backend.sharingOn
+                tip: backend.sharingOn ? qsTr("Stop sharing") : qsTr("Share screen")
                 onClicked: backend.sharingOn ? backend.stopScreenShare() : backend.startScreenShare()
             }
-            QQC2.ToolButton {
+            TextButton {
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming
-                icon.name: root.callPageShown ? "view-restore" : "video-display"
+                flat: true
+                glyph: root.callPageShown ? "chats" : "video"
                 text: root.callPageShown ? qsTr("Back to chat") : qsTr("Video")
                 onClicked: root.callPageShown ? root.hideCallPage() : root.showCallPage()
             }
-            QQC2.ToolButton {
+            TextButton {
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming && backend.callChatId !== ""
-                icon.name: "mail-message"
+                flat: true
+                glyph: "chat"
                 text: qsTr("Chat")
                 onClicked: {
                     root.hideCallPage()
@@ -224,14 +324,13 @@ Kirigami.ApplicationWindow {
                     root.openChat()
                 }
             }
-            QQC2.ToolButton {
+            TextButton {
                 visible: backend.nativeCallActive && !backend.nativeCallIncoming
-                icon.name: "call-stop"
+                glyph: "hang-up"
                 text: qsTr("Hang up")
+                tint: theme.bad
                 onClicked: { muteButton.checked = false; backend.hangUpNativeCall() }
             }
         }
     }
-
-    Component.onCompleted: showPagesForState()
 }

@@ -1,57 +1,55 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
 // A channel post with its replies, and the box to reply in the thread.
-Kirigami.Page {
+Item {
     id: page
-    title: qsTr("Thread")
-    padding: 0
-
-    actions: [
-        Kirigami.Action {
-            icon.name: "window-close"
-            text: qsTr("Close")
-            displayHint: Kirigami.DisplayHint.IconOnly
-            onTriggered: applicationWindow().closeThread()
-        }
-    ]
+    objectName: "thread"
+    readonly property var app: QQC2.ApplicationWindow.window
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
-        QQC2.ScrollView {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            ListView {
-                model: backend.thread
-                verticalLayoutDirection: ListView.BottomToTop
-                spacing: Kirigami.Units.smallSpacing
-                topMargin: Kirigami.Units.largeSpacing
-                bottomMargin: Kirigami.Units.largeSpacing
-                delegate: MessageBubble {}
-            }
+        PageHeader {
+            title: qsTr("Thread")
+            subtitle: backend.currentConversationTitle
+            IconButton { glyph: "close"; tip: qsTr("Close"); onClicked: page.app.closeThread() }
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
+        ListView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            model: backend.thread
+            verticalLayoutDirection: ListView.BottomToTop
+            spacing: theme.spacing
+            topMargin: theme.largeSpacing
+            bottomMargin: theme.largeSpacing
+            boundsBehavior: Flickable.StopAtBounds
+            QQC2.ScrollBar.vertical: ThemedScrollBar {}
+            delegate: MessageBubble {}
+        }
+
+        Divider { Layout.fillWidth: true }
 
         // The message being quoted in the next one (Teams "reply").
-        Kirigami.InlineMessage {
+        Banner {
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
+            Layout.bottomMargin: 0
             visible: backend.quoteWho !== ""
-            type: Kirigami.MessageType.Information
+            textFormat: Text.StyledText
             text: "<b>" + backend.quoteWho + "</b>: " + backend.quoteText
-            showCloseButton: true
-            onVisibleChanged: if (!visible) backend.clearQuote()
+            closable: true
+            onClosed: backend.clearQuote()
         }
         Composer {
             id: composer
             target: backend.currentConversationId + "/" + backend.currentThreadId
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
             placeholderText: qsTr("Reply (Shift+Enter for a new line)")
             inThread: true
             onSend: text => backend.sendReply(text)
@@ -59,29 +57,9 @@ Kirigami.Page {
     }
 
     // Drag and drop: the files wait in the composer as attachments until Enter.
-    DropArea {
-        id: dropArea
+    DropTarget {
         anchors.fill: parent
-        keys: ["text/uri-list"]
         enabled: backend.currentConversationId !== ""
-        onDropped: drop => {
-            if (!drop.hasUrls) return
-            composer.addFiles(drop.urls)
-            drop.accept(Qt.CopyAction)
-        }
-        Rectangle {
-            anchors.fill: parent
-            visible: dropArea.containsDrag
-            color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.15)
-            border.color: Kirigami.Theme.highlightColor
-            border.width: 2
-            radius: Kirigami.Units.cornerRadius
-            Kirigami.PlaceholderMessage {
-                anchors.centerIn: parent
-                width: parent.width - Kirigami.Units.gridUnit * 4
-                icon.name: "document-send"
-                text: qsTr("Drop to attach")
-            }
-        }
+        onFilesDropped: urls => composer.addFiles(urls)
     }
 }

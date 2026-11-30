@@ -6,7 +6,7 @@ it is for cherry-picks; this fork's branch is `main` and is never pushed. Upstre
 apply after the same name substitutions as the rename commit (`Kollega` to `OmaTeams`, `kollega`
 to `omateams`, `KOLLEGA` to `OMATEAMS`, `io.github.andreacimino.kollega` to `omateams`).
 
-Goal: a **native Qt/Kirigami client** for a work/school Teams account, with the normal
+Goal: a **native Qt Quick client** for a work/school Teams account, with the normal
 Microsoft sign-in and every function the official client has, calls included, without any
 embedded browser (the only WebEngine code left is the optional protocol recorder). Memory and speed are the point: the app runs at ~120 MB where Teams web
 uses ~1 GB.
@@ -25,7 +25,7 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
 
 ## Layout
 
-- `native/`: the client (CMake, Qt 6.12, Kirigami 6, KF6 Notifications / StatusNotifierItem,
+- `native/`: the client (CMake, Qt 6.12 Quick with the Basic controls style, KF6 Notifications / StatusNotifierItem,
   QtKeychain, GStreamer webrtcbin). Build: `cmake -S native -B native/build && cmake --build
   native/build`; install for the menu/badge: `cmake --install native/build --prefix ~/.local`.
   - `src/oauth.*`: device-code sign-in (purple-teams' client id), token refresh per resource,
@@ -48,7 +48,18 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
     `src/presenceinfo.*`: presence icon, colour, words and the tray icon with the dot;
     `src/mediadevices.*`: microphones, speakers, cameras and the choice kept in QSettings.
     Everything but `main.cpp` is the static library `omateams_core`, linked by the app and the tests.
-  - `qml/`: Kirigami UI (chat list with tabs Chat/Team/Calendar, chat, channel threads).
+  - `src/theme.*`: the Omarchy theme followed live (copied from omaci, MIT, notice in
+    `LICENSES/omaci-MIT.txt`): the palette of `~/.local/state/omarchy/current/theme/colors.toml`,
+    the desktop's font and text size, Hyprland's rounding, and the spacing, sizes and chat colors
+    derived from them. QML sees it as `theme`; a theme switch recolors the window at once.
+  - `qml/`: the interface in plain Qt Quick (no Kirigami): `Main.qml` lays out the chat list, the
+    chat and a thread as columns that fold to one on a narrow window. Everything is drawn from
+    `theme`, never a fixed color or size: the controls are the small components beside it
+    (`IconButton`, `TextButton`, `InputField`, `TextBox`, `PopupMenu`/`MenuEntry`, `ModalDialog`,
+    `Banner`, `Placeholder`, `PageHeader`, `ListRow`, `ThemedList`, `ThemedCombo`), and icons are
+    glyphs of the theme's Nerd Font named in `Icons.js` (`Glyph`). A binding that calls a theme
+    function (`theme.person()`, `theme.presenceColor()`) also reads `theme.colors`, or it does not
+    follow a theme switch. The window must start without a QML warning (`tst_window` fails on one).
   - `call/`: `omateams-capture`, Teams web in a QtWebEngine window, a developer tool only
     (`-DBUILD_CALL_HELPER=ON`): `--capture` records the calling protocol. The app never
     starts it.
@@ -56,7 +67,7 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
 ## Tests: the regression suite
 
 Qt Test executables in `native/tests/` (`tst_content`, `tst_chatparser`, `tst_models`,
-`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_translations`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
+`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_translations`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
 
     cmake -S native -B native/build && cmake --build native/build
     ctest --test-dir native/build --output-on-failure

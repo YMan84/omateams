@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
 // A picture from a chat shown inside the app, over the window: wheel or buttons to zoom,
 // drag to move, double click to switch between fit and full size, Esc or a click outside to close.
@@ -20,7 +19,7 @@ QQC2.Popup {
     modal: true
     padding: 0
     closePolicy: QQC2.Popup.CloseOnEscape
-    background: Rectangle { color: Qt.rgba(0, 0, 0, 0.85) }
+    background: Rectangle { color: Qt.rgba(0, 0, 0, 0.88) }
 
     function show(url, remote) {
         source = url
@@ -70,7 +69,7 @@ QQC2.Popup {
                 smooth: true
                 asynchronous: true
             }
-            QQC2.BusyIndicator { anchors.centerIn: parent; running: picture.status === Image.Loading; visible: running }
+            Spinner { anchors.centerIn: parent; running: picture.status === Image.Loading }
         }
 
         // Wheel zooms around the cursor; a click outside the picture closes; double click toggles.
@@ -86,37 +85,27 @@ QQC2.Popup {
             onDoubleTapped: (point, button) => viewer.setZoom(viewer.zoom > 1.01 ? 1.0 : 2.5, point.position.x, point.position.y)
         }
 
+        // The buttons are white on the dark veil, whatever the theme.
         RowLayout {
-            anchors { top: parent.top; right: parent.right; margins: Kirigami.Units.largeSpacing }
-            spacing: Kirigami.Units.smallSpacing
-            QQC2.ToolButton {
-                icon.name: "zoom-out"
+            anchors { top: parent.top; right: parent.right; margins: theme.largeSpacing }
+            spacing: theme.smallSpacing
+            IconButton {
+                glyph: "zoom-out"; tint: "white"; tip: qsTr("Zoom out")
                 enabled: viewer.zoom > viewer.minZoom
                 onClicked: viewer.setZoom(viewer.zoom / 1.4, flick.width / 2, flick.height / 2)
-                QQC2.ToolTip.text: qsTr("Zoom out"); QQC2.ToolTip.visible: hovered
             }
-            QQC2.ToolButton {
-                icon.name: "zoom-in"
+            IconButton {
+                glyph: "zoom-in"; tint: "white"; tip: qsTr("Zoom in")
                 enabled: viewer.zoom < viewer.maxZoom
                 onClicked: viewer.setZoom(viewer.zoom * 1.4, flick.width / 2, flick.height / 2)
-                QQC2.ToolTip.text: qsTr("Zoom in"); QQC2.ToolTip.visible: hovered
             }
-            QQC2.ToolButton {
-                icon.name: "zoom-fit-best"
-                onClicked: viewer.zoom = 1.0
-                QQC2.ToolTip.text: qsTr("Fit to window"); QQC2.ToolTip.visible: hovered
-            }
-            QQC2.ToolButton {
-                icon.name: "document-save"
+            IconButton { glyph: "fit"; tint: "white"; tip: qsTr("Fit to window"); onClicked: viewer.zoom = 1.0 }
+            IconButton {
+                glyph: "save"; tint: "white"; tip: qsTr("Save image")
                 visible: viewer.remoteUrl !== ""
                 onClicked: backend.saveImage(viewer.remoteUrl)
-                QQC2.ToolTip.text: qsTr("Save image"); QQC2.ToolTip.visible: hovered
             }
-            QQC2.ToolButton {
-                icon.name: "window-close"
-                onClicked: viewer.close()
-                QQC2.ToolTip.text: qsTr("Close"); QQC2.ToolTip.visible: hovered
-            }
+            IconButton { glyph: "close"; tint: "white"; tip: qsTr("Close"); onClicked: viewer.close() }
         }
     }
 }

@@ -8,7 +8,11 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTemporaryDir>
+#include <QQuickStyle>
+#include <QTemporaryDir>
 #include <QtTest>
+
+#include "theme.h"
 
 class BackendStub : public QObject
 {
@@ -21,6 +25,8 @@ public:
 class ImageViewerTest : public QObject
 {
     Q_OBJECT
+    QTemporaryDir themeDir;
+    Theme theme{themeDir.path()};
     QQmlEngine engine;
     BackendStub backend;
     QQuickWindow window;
@@ -41,7 +47,9 @@ private slots:
         const QString path = dir.filePath(QStringLiteral("picture.png"));
         QVERIFY(image.save(path));
         imageUrl = QUrl::fromLocalFile(path).toString();
+        QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         engine.rootContext()->setContextProperty("backend", &backend);
+        engine.rootContext()->setContextProperty("theme", &theme);
         component = new QQmlComponent(&engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/ImageViewer.qml")));
         QVERIFY2(component->isReady(), qPrintable(component->errorString()));
         window.resize(400, 300);

@@ -1,0 +1,150 @@
+import QtQuick
+
+// A stand-in for Backend in tst_window: every property, signal and method the window uses, with
+// the app's real list models set from C++ and made-up people in them. It talks to nothing; what
+// the window asks of it is written to `calls`.
+QtObject {
+    id: fake
+
+    // Backend.State: Starting, SignedOut, WaitingForCode, Connecting, Connected
+    property int state: 4
+    property string statusMessage: ""
+    property string errorMessage: ""
+    property string userCode: ""
+    property string verificationUrl: ""
+
+    property var conversations: null
+    property var filteredConversations: null
+    property var channels: null
+    property var activity: null
+    property var messages: null
+    property var filteredMessages: null
+    property var thread: null
+    property var calendar: null
+    property int activityUnread: 2
+    property int unreadCount: 3
+
+    property string currentConversationId: ""
+    property string currentConversationTitle: ""
+    property bool currentIsChannel: false
+    property bool currentChatRemoved: false
+    property string currentThreadId: ""
+    property var currentMembers: [{ name: "Ada Lovelace", mri: "8:orgid:ada" }, { name: "Grace Hopper", mri: "8:orgid:grace" }]
+    property string chatFilter: ""
+    property bool hasMoreHistory: false
+    property bool loadingOlder: false
+    property string typingText: ""
+    property string quoteWho: ""
+    property string quoteText: ""
+
+    property string selfDisplayName: "Sam Example"
+    property string selfMriValue: "8:orgid:self"
+    property bool unreadOnly: false
+    property string activityFilter: ""
+    property int startTab: -1
+    property var messageResults: []
+    property bool indexing: false
+    property var peopleResults: []
+    property string calendarTitle: "Week of 30 November"
+    property int calendarWeekOffset: 0
+
+    property int avatarRevision: 0
+    property int mediaRevision: 0
+    property int presenceRevision: 0
+    property bool realtime: true
+    property bool uploading: false
+    property bool downloading: false
+    property real uploadProgress: -1
+    // The local file the made-up pictures are served from, set by the test.
+    property string pictureFile: ""
+
+    property string nativeCallState: ""
+    property bool nativeCallActive: false
+    property bool nativeCallIncoming: false
+    property bool cameraOn: false
+    property bool remoteVideo: false
+    property bool sharingOn: false
+    property bool remoteShare: false
+    property bool canNativeCall: true
+    property string callChatId: ""
+    property string callChatTitle: ""
+
+    property var calls: []
+    function record(what) { calls = calls.concat([what]) }
+
+    // The real Backend's notify signals that are not named after one property.
+    signal currentThreadChanged()
+    signal nativeCallChanged()
+    signal openConversationRequested(string id)
+
+    readonly property var presences: ({ "8:orgid:ada": "Available", "8:orgid:grace": "Busy", "8:orgid:alan": "Away",
+                                       "8:orgid:self": "Available", "8:orgid:linus": "DoNotDisturb" })
+    function presenceOf(mri) { return presences[mri] || "" }
+    function avatarUrl(mri) { return "" }
+    function mediaUrl(remote) { return pictureFile }
+    function quickReactions() {
+        return [{ key: "like", emoji: "👍" }, { key: "heart", emoji: "❤️" }, { key: "laugh", emoji: "😆" },
+                { key: "surprised", emoji: "😮" }, { key: "sad", emoji: "😢" }, { key: "angry", emoji: "😡" }]
+    }
+    function personInfo(mri) { return { name: "Ada Lovelace", jobTitle: "Analyst", department: "Engines", email: "ada@example.com" } }
+
+    function selectConversation(id, title) {
+        record("select:" + id)
+        currentConversationId = id
+        currentConversationTitle = title || id
+        currentIsChannel = id.indexOf("thread.tacv2") >= 0
+    }
+    function openThread(postId) { record("thread:" + postId); currentThreadId = postId; currentThreadChanged() }
+    function closeThread() { record("closeThread"); currentThreadId = ""; currentThreadChanged() }
+    function setConversationFilter(text) { record("filter:" + text) }
+    function searchMessages(text) {}
+    function searchPeople(text) {}
+    function loadCalendarWeek(offset) { calendarWeekOffset = offset }
+    function loadOlder() {}
+    function userTyping() {}
+    function refresh() { record("refresh") }
+    function logout() { record("logout") }
+    function startLogin() { record("startLogin") }
+    function cancelLogin() {}
+    function copyToClipboard(text) {}
+    function setMyAvailability(a) { record("availability:" + a) }
+    function setStatusMessage(m) { record("status:" + m) }
+    function startNativeTestCall() {}
+    function startNativeCall() {}
+    function startNativeVideoCall() {}
+    function acceptNativeCall() {}
+    function rejectNativeCall() {}
+    function hangUpNativeCall() {}
+    function muteNativeCall(m) {}
+    function setCameraEnabled(on) {}
+    function startScreenShare() {}
+    function stopScreenShare() {}
+    function setVideoSinks(a, b, c) {}
+    function pinChat(id, on) { record("pin:" + id) }
+    function muteChat(id, on) {}
+    function hideChat(id) {}
+    function renameChat(id, title) { record("rename:" + id + "=" + title) }
+    function leaveChat(id) {}
+    function addMembers(id, mris) {}
+    function startChatWith(mri, name) {}
+    function openChatWith(mri) {}
+    function markActivityRead() {}
+    function joinMeeting(url) {}
+    function sendMessage(text) { record("send:" + text) }
+    function sendReply(text) { record("reply:" + text) }
+    function sendMessageWithMentions(text, mentions, inThread) { record("send:" + text) }
+    function sendAttachments(urls, inThread) {}
+    function clipboardHasImage() { return false }
+    function stageClipboardImage() { return "" }
+    function toggleReaction(id, key) { record("react:" + id + ":" + key) }
+    function setQuote(id) { quoteWho = "Ada Lovelace"; quoteText = "The engine might compose elaborate pieces of music." }
+    function clearQuote() { quoteWho = ""; quoteText = "" }
+    function editMessage(id, text) { record("edit:" + id + "=" + text) }
+    function deleteMessage(id) { record("delete:" + id) }
+    function downloadFile(file) {}
+    function saveImage(url) {}
+    function mediaDevices(kind) { return [{ id: "", name: "System default" }] }
+    function selectedDevice(kind) { return "" }
+    function selectDevice(kind, id) {}
+    function createMeeting(subject, start, end, attendees) {}
+}

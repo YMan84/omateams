@@ -1,19 +1,41 @@
 <RCC>
   <qresource prefix="/OmaTeams/qml">
-    <file>Main.qml</file>
-    <file>LoginPage.qml</file>
-    <file>ChatPage.qml</file>
-    <file>ConversationsPage.qml</file>
-    <file>ThreadPage.qml</file>
-    <file>MessageBubble.qml</file>
-    <file>Composer.qml</file>
-    <file>PresenceAvatar.qml</file>
-    <file>NewChatDialog.qml</file>
-    <file>ImageViewer.qml</file>
-    <file>PersonCard.qml</file>
+    <file>Banner.qml</file>
     <file>CallPage.qml</file>
-    <file>SettingsPage.qml</file>
+    <file>ChatPage.qml</file>
+    <file>Composer.qml</file>
+    <file>ConversationsPage.qml</file>
+    <file>Divider.qml</file>
+    <file>DropTarget.qml</file>
+    <file>Glyph.qml</file>
+    <file>IconButton.qml</file>
+    <file>Icons.js</file>
+    <file>ImageViewer.qml</file>
+    <file>InputField.qml</file>
+    <file>ListRow.qml</file>
+    <file>LoginPage.qml</file>
+    <file>Main.qml</file>
+    <file>MenuEntry.qml</file>
+    <file>MenuLine.qml</file>
+    <file>MessageBubble.qml</file>
+    <file>ModalDialog.qml</file>
+    <file>NewChatDialog.qml</file>
     <file>NewMeetingDialog.qml</file>
+    <file>PageHeader.qml</file>
+    <file>PersonCard.qml</file>
+    <file>Placeholder.qml</file>
+    <file>PopupMenu.qml</file>
+    <file>PresenceAvatar.qml</file>
+    <file>SectionHeader.qml</file>
+    <file>SettingsPage.qml</file>
+    <file>Spinner.qml</file>
+    <file>Tab.qml</file>
+    <file>TextBox.qml</file>
+    <file>TextButton.qml</file>
+    <file>ThemedCombo.qml</file>
+    <file>ThemedList.qml</file>
+    <file>ThemedScrollBar.qml</file>
+    <file>ThreadPage.qml</file>
   </qresource>
   <qresource prefix="/OmaTeams">
     <file alias="icon.svg">../data/omateams.svg</file>

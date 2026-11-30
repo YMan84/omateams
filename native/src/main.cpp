@@ -18,6 +18,7 @@
 #include "backend.h"
 #include "desktopintegration.h"
 #include "signinhelper.h"
+#include "theme.h"
 
 // Everything logged also goes to ~/.cache/omateams/omateams/omateams.log (kept
 // small: rotated at 5 MB, one older copy), so a run from the menu can be looked at too.
@@ -46,7 +47,7 @@ static void installFileLog()
 
 int main(int argc, char *argv[])
 {
-    // QApplication (not QGuiApplication): the KDE desktop style draws controls through QStyle.
+    // QApplication (not QGuiApplication): the tray's menu is a QMenu.
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("omateams"));
     QCoreApplication::setApplicationName(QStringLiteral("omateams"));
@@ -63,9 +64,12 @@ int main(int argc, char *argv[])
     // covers a build run from the checkout.
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("omateams"), QIcon(QStringLiteral(":/OmaTeams/icon.svg"))));
 
-    // Native Breeze look on Plasma; QT_QUICK_CONTROLS_STYLE still overrides it.
+    // Qt Quick Controls' plain Basic style, drawn in the Omarchy theme's colors (Main.qml hands
+    // the theme to the window's palette); QT_QUICK_CONTROLS_STYLE still overrides it.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
-        QQuickStyle::setStyle(QStringLiteral("org.kde.desktop"));
+        QQuickStyle::setStyle(QStringLiteral("Basic"));
+    // The Omarchy theme, followed live.
+    Theme theme;
 
     qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
 
@@ -77,6 +81,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
+    engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));
     if (!engine.rootObjects().isEmpty())

@@ -1,74 +1,84 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
-Kirigami.Page {
+// The open chat or channel: its messages, newest at the bottom, and the box to write in.
+Item {
     id: page
-    title: backend.currentConversationTitle || qsTr("Chat")
-    padding: 0
+    objectName: "chat"
+    readonly property var app: QQC2.ApplicationWindow.window
+    property bool showBack: false
+    signal back()
 
+    readonly property bool groupChat: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
     // Search inside this chat: a field above the messages, Ctrl+F.
     property bool searching: false
-    Shortcut { sequence: StandardKey.Find; onActivated: { page.searching = true; chatSearch.forceActiveFocus() } }
     onSearchingChanged: if (!searching) backend.chatFilter = ""
+    function startSearch() { searching = true; chatSearch.forceActiveFocus() }
+    function focusComposer() { composer.focusInput() }
 
-    actions: [
-        Kirigami.Action {
-            icon.name: "edit-find"
-            text: qsTr("Search in chat")
-            checkable: true
-            checked: page.searching
-            onTriggered: { page.searching = checked; if (checked) chatSearch.forceActiveFocus() }
-        },
-        Kirigami.Action {
-            icon.name: "phone"
-            text: qsTr("Call")
-            visible: backend.canNativeCall
-            enabled: !backend.nativeCallActive
-            onTriggered: backend.startNativeCall()
-        },
-        Kirigami.Action {
-            icon.name: "camera-web"
-            text: qsTr("Video call")
-            visible: backend.canNativeCall
-            enabled: !backend.nativeCallActive
-            onTriggered: backend.startNativeVideoCall()
-        },
-        Kirigami.Action {
-            icon.name: "list-add-user"
-            text: qsTr("Add people…")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: applicationWindow().addPeople(backend.currentConversationId)
-        },
-        Kirigami.Action {
-            icon.name: "edit-rename"
-            text: qsTr("Rename chat…")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: applicationWindow().renameChat(backend.currentConversationId, backend.currentConversationTitle)
-        },
-        Kirigami.Action {
-            icon.name: "im-kick-user"
-            text: qsTr("Leave chat")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
-            displayHint: Kirigami.DisplayHint.AlwaysHide
-            onTriggered: applicationWindow().confirmLeave(backend.currentConversationId, backend.currentConversationTitle)
-        }
-    ]
+    Placeholder {
+        anchors.centerIn: parent
+        width: parent.width - theme.largeSpacing * 4
+        visible: backend.currentConversationId === ""
+        glyph: "chats"
+        text: qsTr("Choose a chat")
+        explanation: qsTr("Pick a chat or a channel on the left, or start a new chat with Ctrl+N.")
+    }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
+        visible: backend.currentConversationId !== ""
+
+        PageHeader {
+            title: backend.currentConversationTitle || qsTr("Chat")
+            showBack: page.showBack
+            onBack: page.back()
+            IconButton {
+                glyph: "search"
+                tip: qsTr("Search in chat")
+                checkable: true
+                checked: page.searching
+                onClicked: { page.searching = checked; if (checked) chatSearch.forceActiveFocus() }
+            }
+            IconButton {
+                glyph: "call"
+                tip: qsTr("Call")
+                visible: backend.canNativeCall
+                enabled: !backend.nativeCallActive
+                onClicked: backend.startNativeCall()
+            }
+            IconButton {
+                glyph: "video"
+                tip: qsTr("Video call")
+                visible: backend.canNativeCall
+                enabled: !backend.nativeCallActive
+                onClicked: backend.startNativeVideoCall()
+            }
+            IconButton {
+                glyph: "menu"
+                tip: qsTr("More")
+                visible: page.groupChat
+                onClicked: chatMenu.popup()
+                PopupMenu {
+                    id: chatMenu
+                    MenuEntry { glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(backend.currentConversationId) }
+                    MenuEntry { glyph: "edit"; text: qsTr("Rename chat…"); onTriggered: page.app.renameChat(backend.currentConversationId, backend.currentConversationTitle) }
+                    MenuEntry { glyph: "leave"; text: qsTr("Leave chat"); onTriggered: page.app.confirmLeave(backend.currentConversationId, backend.currentConversationTitle) }
+                }
+            }
+        }
 
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
             visible: page.searching
-            Kirigami.SearchField {
+            spacing: theme.smallSpacing
+            InputField {
                 id: chatSearch
                 Layout.fillWidth: true
+                glyph: "search"
                 placeholderText: qsTr("Search in this chat")
                 text: backend.chatFilter
                 onTextChanged: backend.chatFilter = text
@@ -77,101 +87,98 @@ Kirigami.Page {
             QQC2.Label {
                 visible: backend.chatFilter !== ""
                 text: qsTr("%1 found").arg(messages.count)
-                color: Kirigami.Theme.disabledTextColor
+                color: theme.dim
             }
-            QQC2.ToolButton {
+            TextButton {
                 // The filter only sees the messages loaded so far: older pages on request.
                 visible: backend.chatFilter !== "" && backend.hasMoreHistory
                 enabled: !backend.loadingOlder
-                icon.name: "go-up"
+                flat: true
+                glyph: "chevron-up"
                 text: qsTr("Older messages")
                 onClicked: backend.loadOlder()
             }
-            QQC2.ToolButton { icon.name: "dialog-close"; onClicked: page.searching = false }
+            IconButton { glyph: "close"; tip: qsTr("Close"); onClicked: page.searching = false }
         }
 
-        QQC2.ScrollView {
+        ListView {
+            id: messages
+            objectName: "messageList"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            clip: true
+            model: backend.chatFilter !== "" ? backend.filteredMessages : backend.messages
+            // Model rows are newest first: row 0 sits at the bottom, older rows above.
+            verticalLayoutDirection: ListView.BottomToTop
+            spacing: theme.spacing
+            topMargin: theme.largeSpacing
+            bottomMargin: theme.largeSpacing
+            boundsBehavior: Flickable.StopAtBounds
+            QQC2.ScrollBar.vertical: ThemedScrollBar {}
 
-            ListView {
-                id: messages
-                model: backend.chatFilter !== "" ? backend.filteredMessages : backend.messages
-                // Model rows are newest first: row 0 sits at the bottom, older rows above.
-                verticalLayoutDirection: ListView.BottomToTop
-                spacing: Kirigami.Units.smallSpacing
-                topMargin: Kirigami.Units.largeSpacing
-                bottomMargin: Kirigami.Units.largeSpacing
+            // Reaching the oldest row (top of the view) loads the previous page.
+            onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "") backend.loadOlder()
+            onAtYBeginningChanged: if (atYBeginning && backend.chatFilter === "") backend.loadOlder()
 
-                // Reaching the oldest row (top of the view) loads the previous page.
-                onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "") backend.loadOlder()
-                onAtYBeginningChanged: if (atYBeginning && backend.chatFilter === "") backend.loadOlder()
-
-                // With BottomToTop the footer sits above the oldest message.
-                footer: Item {
-                    width: ListView.view.width
-                    height: backend.loadingOlder ? busy.implicitHeight + Kirigami.Units.largeSpacing : 0
-                    QQC2.BusyIndicator {
-                        id: busy
-                        anchors.centerIn: parent
-                        running: backend.loadingOlder
-                        visible: running
-                    }
+            // With BottomToTop the footer sits above the oldest message.
+            footer: Item {
+                width: ListView.view ? ListView.view.width : 0
+                height: backend.loadingOlder ? theme.controlHeight : 0
+                Spinner {
+                    anchors.centerIn: parent
+                    running: backend.loadingOlder
                 }
+            }
 
-                delegate: MessageBubble {
-                    showThreadLink: backend.currentIsChannel
-                    onThreadRequested: postId => {
-                        backend.openThread(postId)
-                        applicationWindow().openThread()
-                    }
+            delegate: MessageBubble {
+                showThreadLink: backend.currentIsChannel
+                onThreadRequested: postId => {
+                    backend.openThread(postId)
+                    page.app.openThread()
                 }
             }
         }
 
         QQC2.Label {
             Layout.fillWidth: true
-            Layout.leftMargin: Kirigami.Units.largeSpacing
+            Layout.leftMargin: theme.largeSpacing
             visible: backend.typingText.length > 0
             text: backend.typingText
-            font: Kirigami.Theme.smallFont
-            color: Kirigami.Theme.disabledTextColor
+            font.pixelSize: theme.smallTextSize
+            color: theme.dim
             elide: Text.ElideRight
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
+        Divider { Layout.fillWidth: true }
 
         // The service refuses this chat's messages: we are no longer in it (removed, or the chat was recreated).
-        Kirigami.InlineMessage {
+        Banner {
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
             visible: backend.currentChatRemoved
-            type: Kirigami.MessageType.Warning
+            kind: "warning"
             text: qsTr("You are no longer a member of this chat.")
-            actions: [
-                Kirigami.Action {
-                    icon.name: "view-hidden"
-                    text: qsTr("Remove from the list")
-                    onTriggered: backend.hideChat(backend.currentConversationId)
-                }
-            ]
+            actionText: qsTr("Remove from the list")
+            actionGlyph: "hide"
+            onAction: backend.hideChat(backend.currentConversationId)
         }
 
         // The message being quoted in the next one (Teams "reply").
-        Kirigami.InlineMessage {
+        Banner {
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
+            Layout.bottomMargin: 0
             visible: backend.quoteWho !== ""
-            type: Kirigami.MessageType.Information
+            textFormat: Text.StyledText
             text: "<b>" + backend.quoteWho + "</b>: " + backend.quoteText
-            showCloseButton: true
-            onVisibleChanged: if (!visible) backend.clearQuote()
+            closable: true
+            onClosed: backend.clearQuote()
         }
         Composer {
             id: composer
             target: backend.currentConversationId
             Layout.fillWidth: true
-            Layout.margins: Kirigami.Units.smallSpacing
+            Layout.margins: theme.spacing
             enabled: backend.currentConversationId !== "" && !backend.currentChatRemoved
             placeholderText: backend.currentIsChannel
                 ? qsTr("New post (Shift+Enter for a new line)")
@@ -181,29 +188,9 @@ Kirigami.Page {
     }
 
     // Drag and drop: the files wait in the composer as attachments until Enter.
-    DropArea {
-        id: dropArea
+    DropTarget {
         anchors.fill: parent
-        keys: ["text/uri-list"]
         enabled: backend.currentConversationId !== ""
-        onDropped: drop => {
-            if (!drop.hasUrls) return
-            composer.addFiles(drop.urls)
-            drop.accept(Qt.CopyAction)
-        }
-        Rectangle {
-            anchors.fill: parent
-            visible: dropArea.containsDrag
-            color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.15)
-            border.color: Kirigami.Theme.highlightColor
-            border.width: 2
-            radius: Kirigami.Units.cornerRadius
-            Kirigami.PlaceholderMessage {
-                anchors.centerIn: parent
-                width: parent.width - Kirigami.Units.gridUnit * 4
-                icon.name: "document-send"
-                text: qsTr("Drop to attach")
-            }
-        }
+        onFilesDropped: urls => composer.addFiles(urls)
     }
 }

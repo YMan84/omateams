@@ -1,40 +1,73 @@
 import QtQuick
-import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.components as Components
+import QtQuick.Controls as QQC2
+import QtQuick.Effects
+import "Icons.js" as Icons
 
-// Profile picture (or initials) with the availability dot, as in Teams.
+// A profile picture, cut round, with the availability dot, as in Teams. Without a picture (or for
+// group chats, which have no `mri`) the initials on a color worked out from the name.
 Item {
     id: root
     property string name
-    property string mri   // empty: no picture, no presence (group chats)
+    property string mri          // empty: no picture, no presence (group chats)
+    property color ring: theme.background   // around the dot: the color behind the avatar
 
     readonly property string presence: { backend.presenceRevision; return mri ? backend.presenceOf(mri) : "" }
+    readonly property string picture: { backend.avatarRevision; return mri ? backend.avatarUrl(mri) : "" }
 
-    function presenceColor(p) {
-        switch (p) {
-        case "Available": case "AvailableIdle": return Kirigami.Theme.positiveTextColor
-        case "Busy": case "BusyIdle": case "DoNotDisturb": case "InACall": case "InAConferenceCall": case "Presenting":
-            return Kirigami.Theme.negativeTextColor
-        case "Away": case "BeRightBack": return Kirigami.Theme.neutralTextColor
-        default: return Kirigami.Theme.disabledTextColor
+    implicitWidth: theme.avatarSize
+    implicitHeight: theme.avatarSize
+
+    Rectangle {
+        objectName: "initials"
+        anchors.fill: parent
+        radius: width / 2
+        visible: image.status !== Image.Ready
+        color: { theme.colors; return theme.person(root.name) }
+        QQC2.Label {
+            anchors.centerIn: parent
+            text: Icons.initials(root.name)
+            color: theme.light ? "white" : theme.background
+            font.pixelSize: Math.max(8, root.height * 0.38)
+            font.bold: true
         }
     }
 
-    Components.Avatar {
+    Image {
+        id: image
         anchors.fill: parent
-        name: root.name
-        source: { backend.avatarRevision; return root.mri ? backend.avatarUrl(root.mri) : "" }
+        source: root.picture
+        visible: false
+        asynchronous: true
+        fillMode: Image.PreserveAspectCrop
+        sourceSize.width: Math.ceil(root.width * 2)
+        sourceSize.height: Math.ceil(root.height * 2)
+    }
+    Item {
+        id: mask
+        anchors.fill: parent
+        visible: false
+        layer.enabled: true
+        Rectangle { anchors.fill: parent; radius: width / 2; color: "black" }
+    }
+    MultiEffect {
+        anchors.fill: parent
+        visible: image.status === Image.Ready
+        source: image
+        maskEnabled: true
+        maskSource: mask
+        maskThresholdMin: 0.5
+        maskSpreadAtMin: 1.0
     }
 
     Rectangle {
         visible: root.presence !== "" && root.presence !== "PresenceUnknown"
-        width: Math.max(8, root.width * 0.3)
+        width: Math.max(8, Math.round(root.width * 0.3))
         height: width
         radius: width / 2
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        color: root.presenceColor(root.presence)
+        color: { theme.colors; return theme.presenceColor(root.presence) }
         border.width: 2
-        border.color: Kirigami.Theme.backgroundColor
+        border.color: root.ring
     }
 }

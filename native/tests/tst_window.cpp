@@ -1,0 +1,359 @@
+// The whole window (qml/Main.qml) with a stand-in backend (data/FakeBackend.qml) holding the app's
+// real list models, filled with made-up chats: it starts without a single QML warning, shows the
+// chat list, a chat, a channel thread and the dialogs, folds to one column on a narrow window, and
+// recolors itself when the Omarchy theme changes. With OMATEAMS_TEST_SCREENSHOTS=<folder> it saves
+// pictures of the window on a dark and a light theme there, to look at.
+#include <QDir>
+#include <QFile>
+#include <QImage>
+#include <QPainter>
+#include <QQmlApplicationEngine>
+#include <QQmlComponent>
+#include <QQmlContext>
+#include <QQuickItem>
+#include <QQuickStyle>
+#include <QQuickWindow>
+#include <QSortFilterProxyModel>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "backend.h"
+#include "models.h"
+#include "theme.h"
+
+namespace {
+// Tokyo Night and Catppuccin Latte, two of Omarchy's themes: one dark, one light.
+const QByteArray kDark = "accent = \"#7aa2f7\"\nbackground = \"#1a1b26\"\nforeground = \"#a9b1d6\"\nselection = \"#292e42\"\n"
+                         "red = \"#f7768e\"\ngreen = \"#9ece6a\"\nyellow = \"#e0af68\"\nblue = \"#7aa2f7\"\nmagenta = \"#ad8ee6\"\n";
+const QByteArray kLight = "accent = \"#1e66f5\"\nbackground = \"#eff1f5\"\nforeground = \"#4c4f69\"\nselection = \"#ccd0da\"\n"
+                          "red = \"#d20f39\"\ngreen = \"#40a02b\"\nyellow = \"#df8e1d\"\nblue = \"#1e66f5\"\nmagenta = \"#8839ef\"\n";
+
+void writeColors(const QString &dir, const QByteArray &colors)
+{
+    QDir(dir).mkpath("theme");
+    QFile file(dir + "/theme/colors.toml");
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write(colors);
+}
+
+qint64 minutesAgo(int minutes) { return QDateTime::currentMSecsSinceEpoch() - qint64(minutes) * 60000; }
+
+ConversationItem chat(const QString &id, const QString &title, const QString &preview, int minutes, bool unread, const QString &peer = {},
+                      bool pinned = false, bool muted = false)
+{
+    ConversationItem c;
+    c.id = id;
+    c.title = title;
+    c.preview = preview;
+    c.lastActivity = minutesAgo(minutes);
+    c.unread = unread;
+    c.peerMri = peer;
+    c.pinned = pinned;
+    c.muted = muted;
+    return c;
+}
+
+MessageItem message(const QString &id, const QString &from, const QString &fromId, const QString &text, int minutes, bool mine = false)
+{
+    MessageItem m;
+    m.id = id;
+    m.from = from;
+    m.fromId = fromId;
+    m.content = text;
+    m.richText = text.toHtmlEscaped();
+    m.timestamp = minutesAgo(minutes);
+    m.mine = mine;
+    return m;
+}
+}
+
+class WindowTest : public QObject
+{
+    Q_OBJECT
+    QTemporaryDir themeDir;
+    QTemporaryDir files;
+    Theme *theme = nullptr;
+    QQmlApplicationEngine *engine = nullptr;
+    QObject *backend = nullptr;
+    QObject *desktop = nullptr;
+    QQuickWindow *window = nullptr;
+    QStringList warnings;
+
+    ConversationModel conversations;
+    QSortFilterProxyModel filtered;
+    ChannelModel channels;
+    CalendarModel calendar;
+    ActivityModel activity;
+    MessageModel messages;
+    MessageModel thread;
+
+    // A named item of the window; a missing one is a failure, never a crash.
+    QQuickItem *item(const char *name) const
+    {
+        static QQuickItem missing;
+        QQuickItem *found = window->findChild<QQuickItem *>(QString::fromLatin1(name));
+        if (!found) {
+            qWarning() << "no item" << name;
+            return &missing;
+        }
+        return found;
+    }
+    bool shown(const char *name) const { return window->findChild<QQuickItem *>(QString::fromLatin1(name)) && item(name)->isVisible(); }
+    void call(const char *function, const QVariant &a = {}, const QVariant &b = {})
+    {
+        if (b.isValid()) QVERIFY(QMetaObject::invokeMethod(window, function, Q_ARG(QVariant, a), Q_ARG(QVariant, b)));
+        else if (a.isValid()) QVERIFY(QMetaObject::invokeMethod(window, function, Q_ARG(QVariant, a)));
+        else QVERIFY(QMetaObject::invokeMethod(window, function));
+    }
+    void selectChat(const QString &id, const QString &title)
+    {
+        QVERIFY(QMetaObject::invokeMethod(backend, "selectConversation", Q_ARG(QVariant, id), Q_ARG(QVariant, title)));
+        call("openChat");
+    }
+    void screenshot(const QString &name)
+    {
+        const QString dir = qEnvironmentVariable("OMATEAMS_TEST_SCREENSHOTS");
+        if (dir.isEmpty()) return;
+        QDir().mkpath(dir);
+        QTest::qWait(150);
+        QVERIFY(window->grabWindow().save(dir + "/" + name + ".png"));
+    }
+
+    void fillModels()
+    {
+        conversations.setItems({
+            chat("19:falcon@thread.v2", "Project Falcon", "Grace: The build is green again", 3, true, {}, true),
+            chat("19:ada@unq.gbl.spaces", "Ada Lovelace", "The engine might compose elaborate pieces of music", 12, true, "8:orgid:ada"),
+            chat("19:grace@unq.gbl.spaces", "Grace Hopper", "You: See you at the review", 55, false, "8:orgid:grace"),
+            chat("19:design@thread.v2", "Design review", "Alan: Slides are in the channel", 60 * 5, false, {}, false, true),
+            chat("19:alan@unq.gbl.spaces", "Alan Turing", "Thanks!", 60 * 30, false, "8:orgid:alan"),
+            chat("19:linus@unq.gbl.spaces", "Linus Torvalds", "Talk is cheap. Show me the code.", 60 * 50, true, "8:orgid:linus"),
+        });
+        filtered.setSourceModel(&conversations);
+
+        ChannelItem general{"19:general@thread.tacv2", "General", "t1", "Engineering", "g1", true, true, minutesAgo(5)};
+        ChannelItem releases{"19:releases@thread.tacv2", "Releases", "t1", "Engineering", "g1", false, false, minutesAgo(90)};
+        ChannelItem lunch{"19:lunch@thread.tacv2", "Lunch", "t2", "Office", "g2", false, false, minutesAgo(200)};
+        channels.setItems({general, releases, lunch});
+
+        CalendarEvent standup;
+        standup.id = "e1";
+        standup.subject = "Stand-up";
+        standup.start = QDateTime::currentDateTime().addSecs(1800);
+        standup.end = standup.start.addSecs(900);
+        standup.chatId = "19:meeting@thread.v2";
+        standup.showAs = "Busy";
+        standup.joinUrl = "https://teams.microsoft.com/l/meetup-join/x";
+        standup.online = true;
+        calendar.setItems({standup});
+
+        ActivityItem mention;
+        mention.id = "a1";
+        mention.type = "mention";
+        mention.who = "Grace Hopper";
+        mention.whoMri = "8:orgid:grace";
+        mention.text = "mentioned you";
+        mention.preview = "@Sam can you look at the release notes?";
+        mention.where = "Engineering › Releases";
+        mention.threadId = "19:releases@thread.tacv2";
+        mention.timestamp = minutesAgo(20);
+        activity.setItems({mention});
+
+        // Newest first.
+        // Message ids are their times: the read horizons below are compared with them.
+        MessageItem seen = message(QString::number(minutesAgo(2)), "Sam Example", "8:orgid:self", "Sounds good, I'll send the notes after lunch.", 2, true);
+        seen.seenCount = 2;
+        seen.seenTotal = 3;
+        MessageItem link = message("m5", "Grace Hopper", "8:orgid:grace", "The build is green again: https://ci.example.com/runs/42", 3);
+        link.richText = "The build is green again: <a href=\"https://ci.example.com/runs/42\">https://ci.example.com/runs/42</a>";
+        link.reactions = {QVariantMap{{"key", "like"}, {"emoji", "👍"}, {"count", 2}, {"mine", true}, {"names", "You, Ada"}},
+                          QVariantMap{{"key", "heart"}, {"emoji", "❤️"}, {"count", 1}, {"mine", false}, {"names", "Alan"}}};
+        MessageItem picture = message("m4", "Ada Lovelace", "8:orgid:ada", "Here is the diagram", 8);
+        picture.images = {"https://example.com/diagram.png"};
+        MessageItem file = message("m3", "Alan Turing", "8:orgid:alan", "", 15);
+        file.files = {QVariantMap{{"name", "Release notes 2.0.docx"}, {"type", "docx"}, {"url", "https://example.com/notes"}, {"shareUrl", "x"}}};
+        MessageItem mention2 = message("m2", "Grace Hopper", "8:orgid:grace", "@Sam can you look at the release notes?", 20);
+        mention2.mentionsMe = true;
+        mention2.edited = true;
+        MessageItem gone = message("m1", "Ada Lovelace", "8:orgid:ada", "This message was deleted.", 40);
+        gone.deleted = true;
+        messages.setItems({seen, link, picture, file, mention2, gone});
+        // Two of the three others have read up to now: "Seen by 2 of 3" under my newest message.
+        messages.setReadHorizons({QDateTime::currentMSecsSinceEpoch(), QDateTime::currentMSecsSinceEpoch(), minutesAgo(60)});
+
+        MessageItem reply = message("r2", "Grace Hopper", "8:orgid:grace", "Shipped it.", 1);
+        MessageItem post = message("r1", "Alan Turing", "8:orgid:alan", "Version 2.0 goes out today.", 30);
+        post.replyCount = 1;
+        thread.setItems({reply, post});
+    }
+
+private slots:
+    void initTestCase()
+    {
+        QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
+        qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
+        writeColors(themeDir.path(), kDark);
+        theme = new Theme(themeDir.path(), this);
+        theme->setRadius(8);
+
+        // A picture for the made-up messages.
+        QImage image(640, 360, QImage::Format_RGB32);
+        image.fill(QColor("#3b4261"));
+        QPainter(&image).fillRect(80, 60, 480, 240, QColor("#7aa2f7"));
+        const QString picture = files.filePath("diagram.png");
+        QVERIFY(image.save(picture));
+
+        fillModels();
+        engine = new QQmlApplicationEngine(this);
+        connect(engine, &QQmlEngine::warnings, this, [this](const QList<QQmlError> &errors) {
+            for (const QQmlError &e : errors) warnings << e.toString();
+        });
+        QQmlComponent fake(engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/FakeBackend.qml")));
+        backend = fake.create();
+        QVERIFY2(backend, qPrintable(fake.errorString()));
+        backend->setParent(this);
+        backend->setProperty("conversations", QVariant::fromValue<QObject *>(&conversations));
+        backend->setProperty("filteredConversations", QVariant::fromValue<QObject *>(&filtered));
+        backend->setProperty("channels", QVariant::fromValue<QObject *>(&channels));
+        backend->setProperty("calendar", QVariant::fromValue<QObject *>(&calendar));
+        backend->setProperty("activity", QVariant::fromValue<QObject *>(&activity));
+        backend->setProperty("messages", QVariant::fromValue<QObject *>(&messages));
+        backend->setProperty("filteredMessages", QVariant::fromValue<QObject *>(&messages));
+        backend->setProperty("thread", QVariant::fromValue<QObject *>(&thread));
+        backend->setProperty("pictureFile", QUrl::fromLocalFile(picture).toString());
+
+        QQmlComponent desktopComponent(engine);
+        desktopComponent.setData("import QtQuick\nQtObject { property bool startAtLogin: false; property bool trayAvailable: false }", QUrl());
+        desktop = desktopComponent.create();
+        QVERIFY(desktop);
+        desktop->setParent(this);
+
+        engine->rootContext()->setContextProperty("backend", backend);
+        engine->rootContext()->setContextProperty("desktop", desktop);
+        engine->rootContext()->setContextProperty("theme", theme);
+        engine->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml")));
+        QVERIFY(!engine->rootObjects().isEmpty());
+        window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
+        QVERIFY(window);
+        window->resize(1300, 820);
+        window->show();
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+    }
+
+    void cleanup()
+    {
+        // Every step must leave the log clean: a warning is a failure.
+        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+    }
+
+    void theChatListShowsTheChatsWithNothingOpen()
+    {
+        QQuickItem *list = item("chatList");
+        QTRY_COMPARE(list->property("count").toInt(), 6);
+        QVERIFY(shown("conversations"));
+        // The chat column says to pick a chat until one is chosen.
+        QVERIFY(shown("chat"));
+        QVERIFY(!shown("messageList"));
+        screenshot("dark-list");
+    }
+
+    void openingAChatShowsItsMessages()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_VERIFY(shown("messageList"));
+        QTRY_COMPARE(item("messageList")->property("count").toInt(), 6);
+        screenshot("dark-chat");
+    }
+
+    void aChannelThreadOpensBesideTheChat()
+    {
+        selectChat("19:general@thread.tacv2", "Engineering › General");
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_VERIFY(shown("thread"));
+        QVERIFY(shown("chat"));
+        screenshot("dark-thread");
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+    }
+
+    void aNarrowWindowShowsOneColumnAtATime()
+    {
+        window->resize(420, 760);
+        QTRY_VERIFY(!shown("conversations"));
+        QVERIFY(shown("chat")); // a chat is open
+        window->setProperty("depth", 0);
+        QTRY_VERIFY(shown("conversations"));
+        QVERIFY(!shown("chat"));
+        window->resize(1300, 820);
+        QTRY_VERIFY(shown("chat"));
+        window->setProperty("depth", 1);
+    }
+
+    void theDialogsOpenAndClose()
+    {
+        call("editMessage", "m6", "Sounds good");
+        QTest::qWait(50);
+        screenshot("dark-edit-dialog");
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("confirmDelete", "m6");
+        QTest::qWait(50);
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("newChat");
+        QTest::qWait(50);
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("showPerson", "8:orgid:ada");
+        QTest::qWait(50);
+        screenshot("dark-person");
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("newMeeting");
+        QTest::qWait(50);
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("showSettings");
+        QTest::qWait(50);
+        QTest::keyClick(window, Qt::Key_Escape);
+        call("showImage", backend->property("pictureFile"), "https://example.com/diagram.png");
+        QTest::qWait(50);
+        QTest::keyClick(window, Qt::Key_Escape);
+    }
+
+    void aThemeSwitchRecolorsTheWindowAtOnce()
+    {
+        QCOMPARE(window->color(), QColor("#1a1b26"));
+        const QColor darkAvatar = item("initials")->property("color").value<QColor>();
+        writeColors(themeDir.path(), kLight);
+        QTRY_COMPARE_WITH_TIMEOUT(window->color(), QColor("#eff1f5"), 5000);
+        // Colors worked out by the theme's functions (a name's color) follow too, not only its properties.
+        QVERIFY(item("initials")->property("color").value<QColor>() != darkAvatar);
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        screenshot("light-chat");
+        QVERIFY(QMetaObject::invokeMethod(backend, "setQuote", Q_ARG(QVariant, "m5")));
+        screenshot("light-quote");
+        QVERIFY(QMetaObject::invokeMethod(backend, "clearQuote"));
+        writeColors(themeDir.path(), kDark);
+        QTRY_COMPARE_WITH_TIMEOUT(window->color(), QColor("#1a1b26"), 5000);
+    }
+
+    void theOtherTabsShowTheirLists()
+    {
+        for (int tab = 1; tab <= 3; ++tab) {
+            call("selectTab", tab);
+            QTest::qWait(30);
+            screenshot(QStringLiteral("dark-tab%1").arg(tab));
+        }
+        call("selectTab", 0);
+    }
+
+    void signedOutShowsTheLoginPage()
+    {
+        backend->setProperty("state", 1); // SignedOut
+        QTRY_VERIFY(shown("login"));
+        QVERIFY(!shown("conversations"));
+        screenshot("dark-login");
+        backend->setProperty("state", 4);
+        QTRY_VERIFY(shown("conversations"));
+    }
+};
+
+QTEST_MAIN(WindowTest)
+#include "tst_window.moc"

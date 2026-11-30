@@ -1,16 +1,13 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 import OmaTeams
 
-// Sign-in without an embedded browser: Microsoft's device code flow. The user opens
-// the Microsoft page in their own browser, types the code and signs in as usual
-// (MFA and company policies included).
-Kirigami.Page {
+// Signing in: Teams on the web's sign-in in the helper's own window, or (OMATEAMS_SIGNIN=device)
+// Microsoft's device code, typed on the Microsoft page in the user's browser.
+Item {
     id: page
     objectName: "login"
-    title: "OmaTeams"
 
     readonly property bool busy: backend.state === Backend.Starting || backend.state === Backend.Connecting
     readonly property bool waitingForCode: backend.state === Backend.WaitingForCode
@@ -19,12 +16,20 @@ Kirigami.Page {
 
     ColumnLayout {
         anchors.centerIn: parent
-        width: Math.min(parent.width - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 26)
-        spacing: Kirigami.Units.largeSpacing
+        width: Math.min(parent.width - theme.largeSpacing * 2, theme.textSize * 30)
+        spacing: theme.largeSpacing
 
-        Kirigami.InlineMessage {
+        QQC2.Label {
+            Layout.alignment: Qt.AlignHCenter
+            text: "OmaTeams"
+            font.pixelSize: theme.largeTextSize * 1.4
+            font.bold: true
+            color: theme.accent
+        }
+
+        Banner {
             Layout.fillWidth: true
-            type: Kirigami.MessageType.Error
+            kind: "error"
             text: backend.errorMessage
             visible: text.length > 0 && !page.busy
         }
@@ -33,57 +38,56 @@ Kirigami.Page {
         ColumnLayout {
             visible: page.busy
             Layout.alignment: Qt.AlignHCenter
-            spacing: Kirigami.Units.largeSpacing
-            QQC2.BusyIndicator { Layout.alignment: Qt.AlignHCenter; running: page.busy }
+            spacing: theme.spacing
+            Spinner { Layout.alignment: Qt.AlignHCenter; running: page.busy }
             QQC2.Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: backend.statusMessage || qsTr("Starting...")
-                opacity: 0.7
+                color: theme.dim
             }
         }
 
         // Signed out
-        Kirigami.PlaceholderMessage {
+        Placeholder {
             visible: !page.busy && !page.waitingForCode
             Layout.fillWidth: true
-            icon.name: "im-user"
+            glyph: "person"
             text: qsTr("Sign in to Microsoft Teams")
             explanation: qsTr("Use your work account. The sign-in happens on the Microsoft page, in your browser.")
-            helpfulAction: Kirigami.Action {
-                icon.name: "go-next"
-                text: qsTr("Sign in")
-                onTriggered: backend.startLogin()
-            }
+            actionText: qsTr("Sign in")
+            actionGlyph: "sign-in"
+            onAction: backend.startLogin()
         }
 
         // Browser sign-in: the window is open, waiting for the user to sign in there
         ColumnLayout {
             visible: page.waitingForWindow
             Layout.fillWidth: true
-            spacing: Kirigami.Units.largeSpacing
+            spacing: theme.spacing
 
-            Kirigami.Heading {
+            QQC2.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                level: 2
+                font.pixelSize: theme.largeTextSize
                 text: qsTr("Sign in in the window that opened")
             }
             QQC2.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                opacity: 0.7
+                color: theme.dim
                 text: qsTr("It closes by itself when you are signed in.")
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                QQC2.BusyIndicator { running: page.waitingForWindow; implicitWidth: Kirigami.Units.gridUnit * 1.5; implicitHeight: implicitWidth }
-                QQC2.Label { text: qsTr("Waiting for the sign-in..."); opacity: 0.7 }
+                spacing: theme.spacing
+                Spinner { running: page.waitingForWindow }
+                QQC2.Label { text: qsTr("Waiting for the sign-in..."); color: theme.dim }
             }
-            QQC2.Button {
+            TextButton {
                 Layout.alignment: Qt.AlignHCenter
-                icon.name: "dialog-cancel"
+                glyph: "close"
                 text: qsTr("Cancel")
                 onClicked: backend.cancelLogin()
             }
@@ -93,50 +97,55 @@ Kirigami.Page {
         ColumnLayout {
             visible: page.waitingForCode && !page.waitingForWindow
             Layout.fillWidth: true
-            spacing: Kirigami.Units.largeSpacing
+            spacing: theme.spacing
 
-            Kirigami.Heading {
+            QQC2.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                level: 2
+                font.pixelSize: theme.largeTextSize
                 text: qsTr("Enter this code")
             }
-            Kirigami.SelectableLabel {
+            TextEdit {
                 Layout.alignment: Qt.AlignHCenter
+                readOnly: true
+                selectByMouse: true
                 text: backend.userCode
-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 2.5
-                font.family: "monospace"
+                color: theme.text
+                selectionColor: theme.selection
+                font.family: theme.font
+                font.pixelSize: theme.textSize * 2.5
                 font.letterSpacing: 4
             }
             QQC2.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                opacity: 0.7
+                color: theme.dim
                 text: qsTr("on %1 and sign in as usual.").arg(backend.verificationUrl)
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                spacing: Kirigami.Units.smallSpacing
-                QQC2.Button {
-                    icon.name: "internet-web-browser"
+                spacing: theme.spacing
+                TextButton {
+                    glyph: "web"
                     text: qsTr("Copy the code and open the page")
-                    highlighted: true
+                    primary: true
                     onClicked: {
                         backend.copyToClipboard(backend.userCode)
                         Qt.openUrlExternally(backend.verificationUrl)
                     }
                 }
-                QQC2.Button {
-                    icon.name: "dialog-cancel"
+                TextButton {
+                    glyph: "close"
                     text: qsTr("Cancel")
                     onClicked: backend.cancelLogin()
                 }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
-                QQC2.BusyIndicator { running: page.waitingForCode; implicitWidth: Kirigami.Units.gridUnit * 1.5; implicitHeight: implicitWidth }
-                QQC2.Label { text: qsTr("Waiting for the sign-in..."); opacity: 0.7 }
+                spacing: theme.spacing
+                Spinner { running: page.waitingForCode }
+                QQC2.Label { text: qsTr("Waiting for the sign-in..."); color: theme.dim }
             }
         }
     }

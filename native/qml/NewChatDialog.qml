@@ -1,17 +1,15 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
 // Search people in the organization and open (or create) a chat with them.
-Kirigami.Dialog {
+ModalDialog {
     id: dialog
     // Set to a group chat id: the person picked is added to that chat instead.
     property string addToChat: ""
     title: addToChat !== "" ? qsTr("Add people") : qsTr("New chat")
-    preferredWidth: Kirigami.Units.gridUnit * 24
-    preferredHeight: Kirigami.Units.gridUnit * 24
-    standardButtons: Kirigami.Dialog.NoButton
+    preferredWidth: theme.textSize * 32
+    showButtons: false
 
     onOpened: { search.text = ""; search.forceActiveFocus() }
 
@@ -22,45 +20,41 @@ Kirigami.Dialog {
         onTriggered: backend.searchPeople(search.text)
     }
 
-    ColumnLayout {
-        spacing: Kirigami.Units.smallSpacing
+    function pick(person) {
+        if (dialog.addToChat !== "") backend.addMembers(dialog.addToChat, [person.mri])
+        else backend.startChatWith(person.mri, person.name)
+        dialog.close()
+    }
 
-        Kirigami.SearchField {
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: theme.spacing
+
+        InputField {
             id: search
             Layout.fillWidth: true
+            glyph: "search"
             placeholderText: qsTr("Search people by name or email")
             onTextChanged: debounce.restart()
+            // Enter takes the first person found.
+            onAccepted: if (results.count > 0) dialog.pick(backend.peopleResults[0])
         }
 
-        ListView {
+        ThemedList {
             id: results
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 18
-            clip: true
+            Layout.preferredHeight: theme.textSize * 24
             model: backend.peopleResults
-
-            Kirigami.PlaceholderMessage {
-                anchors.centerIn: parent
-                width: parent.width - Kirigami.Units.gridUnit * 2
-                visible: results.count === 0
-                text: search.text.length < 1 ? qsTr("Type a name") : qsTr("Nobody found")
-            }
-
-            delegate: QQC2.ItemDelegate {
+            emptyText: search.text.length < 1 ? qsTr("Type a name") : qsTr("Nobody found")
+            delegate: ListRow {
                 id: person
                 required property var modelData
-                width: ListView.view.width
-                onClicked: {
-                    if (dialog.addToChat !== "") backend.addMembers(dialog.addToChat, [modelData.mri])
-                    else backend.startChatWith(modelData.mri, modelData.name)
-                    dialog.close()
-                }
+                onClicked: dialog.pick(modelData)
                 contentItem: RowLayout {
-                    spacing: Kirigami.Units.largeSpacing
+                    spacing: theme.spacing
                     PresenceAvatar {
-                        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                        Layout.preferredWidth: theme.avatarSize
+                        Layout.preferredHeight: theme.avatarSize
                         name: person.modelData.name
                         mri: person.modelData.mri
                     }
@@ -72,8 +66,8 @@ Kirigami.Dialog {
                             Layout.fillWidth: true
                             text: person.modelData.email
                             visible: text.length > 0
-                            font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.disabledTextColor
+                            font.pixelSize: theme.smallTextSize
+                            color: theme.dim
                             elide: Text.ElideRight
                         }
                     }

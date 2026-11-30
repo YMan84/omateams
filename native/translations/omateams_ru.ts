@@ -4,39 +4,39 @@
 <context>
     <name>Backend</name>
     <message>
-        <location filename="../src/backend.cpp" line="228"/>
+        <location filename="../src/backend.cpp" line="229"/>
         <source>Incoming call</source>
         <translation>Входящий звонок</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="229"/>
+        <location filename="../src/backend.cpp" line="230"/>
         <source>%1 is calling you</source>
         <translation>%1 звонит вам</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="229"/>
-        <location filename="../src/backend.cpp" line="1062"/>
+        <location filename="../src/backend.cpp" line="230"/>
+        <location filename="../src/backend.cpp" line="1072"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
         <translation>Кто-то</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="366"/>
+        <location filename="../src/backend.cpp" line="367"/>
         <source>Loading profile...</source>
         <translation>Загрузка профиля...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="422"/>
+        <location filename="../src/backend.cpp" line="428"/>
         <source>Chat session expired, renewing...</source>
         <translation>Сеанс чата истек, обновление...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="524"/>
+        <location filename="../src/backend.cpp" line="533"/>
         <source>Loading messages...</source>
         <translation>Загрузка сообщений...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="549"/>
+        <location filename="../src/backend.cpp" line="558"/>
         <source>Loading conversations...</source>
         <translation>Загрузка бесед...</translation>
     </message>
@@ -46,13 +46,13 @@
         <translation>Личные заметки</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="613"/>
+        <location filename="../src/backend.cpp" line="623"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="613"/>
+        <location filename="../src/backend.cpp" line="623"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
         <translation>Групповой чат</translation>
@@ -74,126 +74,126 @@
         <translation>Вы</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="233"/>
+        <location filename="../src/backend.cpp" line="234"/>
         <source>Answer</source>
         <translation>Ответить</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="235"/>
+        <location filename="../src/backend.cpp" line="236"/>
         <source>Decline</source>
         <translation>Отклонить</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="341"/>
+        <location filename="../src/backend.cpp" line="342"/>
         <source>Connecting...</source>
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="476"/>
+        <location filename="../src/backend.cpp" line="485"/>
         <source>Refreshing...</source>
         <translation>Обновление...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="567"/>
+        <location filename="../src/backend.cpp" line="577"/>
         <source>Conversations: %1</source>
         <translation>Беседы: %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="785"/>
-        <location filename="../src/backend.cpp" line="1300"/>
-        <location filename="../src/backend.cpp" line="1484"/>
+        <location filename="../src/backend.cpp" line="795"/>
+        <location filename="../src/backend.cpp" line="1310"/>
+        <location filename="../src/backend.cpp" line="1494"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1062"/>
+        <location filename="../src/backend.cpp" line="1072"/>
         <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
         <translation>%1 печатает...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1094"/>
-        <location filename="../src/backend.cpp" line="1108"/>
+        <location filename="../src/backend.cpp" line="1104"/>
+        <location filename="../src/backend.cpp" line="1118"/>
         <source>Picture too large (20 MB at most).</source>
         <translation>Изображение слишком большое (не более 20 МБ).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1104"/>
+        <location filename="../src/backend.cpp" line="1114"/>
         <source>Cannot read %1</source>
         <translation>Не удалось прочитать %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1150"/>
+        <location filename="../src/backend.cpp" line="1160"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
         <translation>Неизвестная команда для этого канала: не удалось отправить файл.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1168"/>
+        <location filename="../src/backend.cpp" line="1178"/>
         <source>System default</source>
         <translation>По умолчанию в системе</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1229"/>
+        <location filename="../src/backend.cpp" line="1239"/>
         <source>Meeting link not recognized.</source>
         <translation>Ссылка на собрание не распознана.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1232"/>
+        <location filename="../src/backend.cpp" line="1242"/>
         <source>Push channel not connected: try again in a few seconds.</source>
         <translation>Push-канал не подключен: повторите попытку через несколько секунд.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1233"/>
+        <location filename="../src/backend.cpp" line="1243"/>
         <source>A call is already in progress.</source>
         <translation>Звонок уже выполняется.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1297"/>
+        <location filename="../src/backend.cpp" line="1307"/>
         <source>Download finished</source>
         <translation>Скачивание завершено</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1302"/>
+        <location filename="../src/backend.cpp" line="1312"/>
         <source>Show in folder</source>
         <translation>Показать в папке</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1311"/>
+        <location filename="../src/backend.cpp" line="1321"/>
         <source>This file has no downloadable link.</source>
         <translation>У этого файла нет ссылки для скачивания.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1331"/>
+        <location filename="../src/backend.cpp" line="1341"/>
         <source>Download failed: %1</source>
         <translation>Ошибка скачивания: %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1336"/>
+        <location filename="../src/backend.cpp" line="1346"/>
         <source>Cannot write %1</source>
         <translation>Не удалось записать %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1354"/>
+        <location filename="../src/backend.cpp" line="1364"/>
         <source>Picture not downloaded yet.</source>
         <translation>Изображение еще не скачано.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1359"/>
+        <location filename="../src/backend.cpp" line="1369"/>
         <source>Cannot save the picture.</source>
         <translation>Не удалось сохранить изображение.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1382"/>
+        <location filename="../src/backend.cpp" line="1392"/>
         <source>The camera turns on once the call is connected.</source>
         <translation>Камера включится после подключения звонка.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1389"/>
+        <location filename="../src/backend.cpp" line="1399"/>
         <source>Sharing starts once the call is connected.</source>
         <translation>Демонстрация начнется после подключения звонка.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1415"/>
+        <location filename="../src/backend.cpp" line="1425"/>
         <source>Open a chat with people to call them.</source>
         <translation>Откройте чат с людьми, чтобы позвонить им.</translation>
     </message>
@@ -223,52 +223,52 @@
         <translation>голосовая почта</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1620"/>
+        <location filename="../src/backend.cpp" line="1656"/>
         <source>Meeting: invalid title or times.</source>
         <translation>Собрание: недопустимое название или время.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1645"/>
+        <location filename="../src/backend.cpp" line="1681"/>
         <source>Meeting not created (HTTP %1)</source>
         <translation>Собрание не создано (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1676"/>
+        <location filename="../src/backend.cpp" line="1712"/>
         <source>In %1 minutes: %2</source>
         <translation>Через %1 мин: %2</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1676"/>
+        <location filename="../src/backend.cpp" line="1712"/>
         <source>meeting</source>
         <translation>собрание</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1677"/>
+        <location filename="../src/backend.cpp" line="1713"/>
         <source>Starts at %1</source>
         <translation>Начало в %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1680"/>
+        <location filename="../src/backend.cpp" line="1716"/>
         <source>Join</source>
         <translation>Присоединиться</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1684"/>
+        <location filename="../src/backend.cpp" line="1720"/>
         <source>Open chat</source>
         <translation>Открыть чат</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1715"/>
+        <location filename="../src/backend.cpp" line="1751"/>
         <source>Event not found in the calendar (Graph).</source>
         <translation>Событие не найдено в календаре (Graph).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1723"/>
+        <location filename="../src/backend.cpp" line="1759"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
         <translation>Не удалось ответить на приглашение (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1809"/>
+        <location filename="../src/backend.cpp" line="1845"/>
         <source>Saved data: %1 conversations (refreshing)</source>
         <translation>Сохраненные данные: бесед — %1 (обновление)</translation>
     </message>
@@ -332,7 +332,7 @@
 <context>
     <name>CallPage</name>
     <message>
-        <location filename="../qml/CallPage.qml" line="50"/>
+        <location filename="../qml/CallPage.qml" line="43"/>
         <source>The other person is not sending video</source>
         <translation>Собеседник не отправляет видео</translation>
     </message>
@@ -340,79 +340,98 @@
 <context>
     <name>ChatPage</name>
     <message>
-        <location filename="../qml/ChatPage.qml" line="8"/>
+        <location filename="../qml/ChatPage.qml" line="25"/>
+        <source>Choose a chat</source>
+        <translation>Выберите чат</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="26"/>
+        <source>Pick a chat or a channel on the left, or start a new chat with Ctrl+N.</source>
+        <translation>Выберите чат или канал слева или начните новый чат клавишами Ctrl+N.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="35"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="19"/>
+        <location filename="../qml/ChatPage.qml" line="40"/>
         <source>Search in chat</source>
         <translation>Поиск в чате</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="26"/>
+        <location filename="../qml/ChatPage.qml" line="47"/>
         <source>Call</source>
         <translation>Позвонить</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="33"/>
+        <location filename="../qml/ChatPage.qml" line="54"/>
         <source>Video call</source>
         <translation>Видеозвонок</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="40"/>
+        <location filename="../qml/ChatPage.qml" line="61"/>
+        <source>More</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="66"/>
         <source>Add people…</source>
         <translation>Добавить людей…</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="47"/>
+        <location filename="../qml/ChatPage.qml" line="67"/>
         <source>Rename chat…</source>
         <translation>Переименовать чат…</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="54"/>
+        <location filename="../qml/ChatPage.qml" line="68"/>
         <source>Leave chat</source>
         <translation>Покинуть чат</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="72"/>
+        <location filename="../qml/ChatPage.qml" line="82"/>
         <source>Search in this chat</source>
         <translation>Поиск в этом чате</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="79"/>
+        <location filename="../qml/ChatPage.qml" line="89"/>
         <source>%1 found</source>
         <translation>Найдено: %1</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="87"/>
+        <location filename="../qml/ChatPage.qml" line="98"/>
         <source>Older messages</source>
         <translation>Предыдущие сообщения</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="150"/>
+        <location filename="../qml/ChatPage.qml" line="101"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="160"/>
         <source>You are no longer a member of this chat.</source>
         <translation>Вы больше не участник этого чата.</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="154"/>
+        <location filename="../qml/ChatPage.qml" line="161"/>
         <source>Remove from the list</source>
         <translation>Удалить из списка</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="177"/>
+        <location filename="../qml/ChatPage.qml" line="184"/>
         <source>New post (Shift+Enter for a new line)</source>
         <translation>Новая публикация (Shift+Enter — новая строка)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="178"/>
+        <location filename="../qml/ChatPage.qml" line="185"/>
         <source>Write a message (Shift+Enter for a new line)</source>
         <translation>Напишите сообщение (Shift+Enter — новая строка)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
-        <translation>Перетащите, чтобы прикрепить</translation>
+        <translation type="vanished">Перетащите, чтобы прикрепить</translation>
     </message>
     <message>
         <source>Drop to send</source>
@@ -422,42 +441,47 @@
 <context>
     <name>Composer</name>
     <message>
-        <location filename="../qml/Composer.qml" line="112"/>
+        <location filename="../qml/Composer.qml" line="124"/>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <location filename="../qml/Composer.qml" line="134"/>
         <source>Choose a picture</source>
         <translation>Выберите изображение</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="114"/>
+        <location filename="../qml/Composer.qml" line="136"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</source>
         <translation>Изображения (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="120"/>
+        <location filename="../qml/Composer.qml" line="142"/>
         <source>Choose a file to share</source>
         <translation>Выберите файл для отправки</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="130"/>
+        <location filename="../qml/Composer.qml" line="155"/>
         <source>Emoji</source>
         <translation>Эмодзи</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="160"/>
+        <location filename="../qml/Composer.qml" line="196"/>
         <source>Attach (pictures can also be pasted with Ctrl+V)</source>
         <translation>Вложить (изображения можно также вставить через Ctrl+V)</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="164"/>
+        <location filename="../qml/Composer.qml" line="202"/>
         <source>Picture…</source>
         <translation>Изображение…</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="165"/>
+        <location filename="../qml/Composer.qml" line="203"/>
         <source>File (OneDrive/SharePoint)…</source>
         <translation>Файл (OneDrive/SharePoint)…</translation>
     </message>
     <message>
-        <location filename="../qml/Composer.qml" line="239"/>
+        <location filename="../qml/Composer.qml" line="281"/>
         <source>Send</source>
         <translation>Отправить</translation>
     </message>
@@ -465,283 +489,285 @@
 <context>
     <name>ConversationsPage</name>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="11"/>
-        <location filename="../qml/ConversationsPage.qml" line="134"/>
+        <location filename="../qml/ConversationsPage.qml" line="130"/>
         <source>Activity</source>
         <translation>Активность</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="11"/>
-        <location filename="../qml/ConversationsPage.qml" line="133"/>
+        <location filename="../qml/ConversationsPage.qml" line="129"/>
         <source>Calendar</source>
         <translation>Календарь</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="11"/>
-        <location filename="../qml/ConversationsPage.qml" line="132"/>
+        <location filename="../qml/ConversationsPage.qml" line="128"/>
         <source>Teams</source>
         <translation>Команды</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="11"/>
-        <location filename="../qml/ConversationsPage.qml" line="131"/>
+        <location filename="../qml/ConversationsPage.qml" line="127"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="32"/>
+        <location filename="../qml/ConversationsPage.qml" line="95"/>
         <source>New chat</source>
         <translation>Новый чат</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="38"/>
+        <location filename="../qml/ConversationsPage.qml" line="96"/>
         <source>Refresh</source>
         <translation>Обновить</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="44"/>
+        <location filename="../qml/ConversationsPage.qml" line="103"/>
         <source>Test call</source>
         <translation>Тестовый звонок</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="51"/>
+        <location filename="../qml/ConversationsPage.qml" line="105"/>
         <source>Start at login</source>
         <translation>Запускать при входе в систему</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="59"/>
+        <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Settings…</source>
         <translation>Параметры…</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="65"/>
+        <location filename="../qml/ConversationsPage.qml" line="114"/>
         <source>Sign out</source>
         <translation>Выйти</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="81"/>
-        <location filename="../qml/ConversationsPage.qml" line="81"/>
-        <location filename="../qml/ConversationsPage.qml" line="110"/>
+        <location filename="../qml/ConversationsPage.qml" line="44"/>
+        <location filename="../qml/ConversationsPage.qml" line="44"/>
+        <location filename="../qml/ConversationsPage.qml" line="77"/>
         <source>Available</source>
         <translation>Доступен</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="81"/>
-        <location filename="../qml/ConversationsPage.qml" line="81"/>
-        <location filename="../qml/ConversationsPage.qml" line="110"/>
+        <location filename="../qml/ConversationsPage.qml" line="44"/>
+        <location filename="../qml/ConversationsPage.qml" line="44"/>
+        <location filename="../qml/ConversationsPage.qml" line="77"/>
         <source>Busy</source>
         <translation>Занят</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="82"/>
-        <location filename="../qml/ConversationsPage.qml" line="110"/>
+        <location filename="../qml/ConversationsPage.qml" line="45"/>
+        <location filename="../qml/ConversationsPage.qml" line="77"/>
         <source>Do not disturb</source>
         <translation>Не беспокоить</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="82"/>
+        <location filename="../qml/ConversationsPage.qml" line="45"/>
         <source>Presenting</source>
         <translation>Выступает</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="82"/>
+        <location filename="../qml/ConversationsPage.qml" line="45"/>
         <source>In a call</source>
         <translation>В разговоре</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="83"/>
+        <location filename="../qml/ConversationsPage.qml" line="46"/>
         <source>In a meeting</source>
         <translation>На собрании</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="83"/>
-        <location filename="../qml/ConversationsPage.qml" line="111"/>
+        <location filename="../qml/ConversationsPage.qml" line="46"/>
+        <location filename="../qml/ConversationsPage.qml" line="78"/>
         <source>Be right back</source>
         <translation>Скоро вернусь</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="83"/>
-        <location filename="../qml/ConversationsPage.qml" line="111"/>
+        <location filename="../qml/ConversationsPage.qml" line="46"/>
+        <location filename="../qml/ConversationsPage.qml" line="78"/>
         <source>Away</source>
         <translation>Нет на месте</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="100"/>
+        <location filename="../qml/ConversationsPage.qml" line="65"/>
         <source>Set status</source>
         <translation>Задать состояние</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="111"/>
+        <location filename="../qml/ConversationsPage.qml" line="78"/>
         <source>Appear offline</source>
         <translation>Показывать как не в сети</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="123"/>
+        <location filename="../qml/ConversationsPage.qml" line="90"/>
         <source>Status message…</source>
         <translation>Сообщение о состоянии…</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="131"/>
         <source>Chat (%1)</source>
-        <translation>Чат (%1)</translation>
+        <translation type="vanished">Чат (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity (%1)</source>
-        <translation>Активность (%1)</translation>
+        <translation type="vanished">Активность (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="144"/>
+        <location filename="../qml/ConversationsPage.qml" line="150"/>
         <source>Search chats and messages</source>
         <translation>Поиск чатов и сообщений</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="158"/>
+        <location filename="../qml/ConversationsPage.qml" line="162"/>
         <source>Unread only</source>
         <translation>Только непрочитанные</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="165"/>
+        <location filename="../qml/ConversationsPage.qml" line="172"/>
         <source>Chats</source>
         <translation>Чаты</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="167"/>
+        <location filename="../qml/ConversationsPage.qml" line="174"/>
         <source>Messages (%1)</source>
         <translation>Сообщения (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="167"/>
+        <location filename="../qml/ConversationsPage.qml" line="174"/>
         <source>Messages</source>
         <translation>Сообщения</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="171"/>
+        <location filename="../qml/ConversationsPage.qml" line="183"/>
         <source>reading the other chats…</source>
         <translation>чтение остальных чатов…</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="176"/>
+        <location filename="../qml/ConversationsPage.qml" line="197"/>
         <source>All</source>
         <translation>Все</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="177"/>
+        <location filename="../qml/ConversationsPage.qml" line="198"/>
         <source>Mentions</source>
         <translation>Упоминания</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="178"/>
+        <location filename="../qml/ConversationsPage.qml" line="199"/>
         <source>Replies</source>
         <translation>Ответы</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="179"/>
+        <location filename="../qml/ConversationsPage.qml" line="200"/>
         <source>Reactions</source>
         <translation>Реакции</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="185"/>
+        <location filename="../qml/ConversationsPage.qml" line="204"/>
         <source>Mark all as read</source>
         <translation>Отметить все как прочитанные</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="195"/>
+        <location filename="../qml/ConversationsPage.qml" line="226"/>
         <source>New meeting</source>
         <translation>Новое собрание</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="201"/>
+        <location filename="../qml/ConversationsPage.qml" line="216"/>
         <source>Previous week</source>
         <translation>Предыдущая неделя</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="211"/>
+        <location filename="../qml/ConversationsPage.qml" line="225"/>
         <source>Today</source>
         <translation>Сегодня</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="218"/>
+        <location filename="../qml/ConversationsPage.qml" line="224"/>
         <source>Next week</source>
         <translation>Следующая неделя</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="240"/>
+        <location filename="../qml/ConversationsPage.qml" line="238"/>
+        <location filename="../qml/ConversationsPage.qml" line="244"/>
+        <location filename="../qml/ConversationsPage.qml" line="272"/>
+        <location filename="../qml/ConversationsPage.qml" line="332"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="241"/>
+        <location filename="../qml/ConversationsPage.qml" line="385"/>
         <source>No messages found</source>
         <translation>Сообщения не найдены</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="241"/>
+        <location filename="../qml/ConversationsPage.qml" line="332"/>
         <source>No activity</source>
         <translation>Нет активности</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="241"/>
+        <location filename="../qml/ConversationsPage.qml" line="272"/>
         <source>No events this week</source>
         <translation>На этой неделе событий нет</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="241"/>
+        <location filename="../qml/ConversationsPage.qml" line="244"/>
         <source>No teams</source>
         <translation>Нет команд</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="241"/>
+        <location filename="../qml/ConversationsPage.qml" line="99"/>
+        <source>More</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConversationsPage.qml" line="238"/>
         <source>No chats</source>
         <translation>Нет чатов</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="388"/>
+        <location filename="../qml/ConversationsPage.qml" line="308"/>
         <source>(no title)</source>
         <translation>(без названия)</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="403"/>
+        <location filename="../qml/ConversationsPage.qml" line="323"/>
         <source>Join</source>
         <translation>Присоединиться</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="476"/>
+        <location filename="../qml/ConversationsPage.qml" line="452"/>
         <source>Unpin</source>
         <translation>Открепить</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="476"/>
+        <location filename="../qml/ConversationsPage.qml" line="452"/>
         <source>Pin</source>
         <translation>Закрепить</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="477"/>
+        <location filename="../qml/ConversationsPage.qml" line="453"/>
         <source>Unmute</source>
         <translation>Включить звук</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="477"/>
+        <location filename="../qml/ConversationsPage.qml" line="453"/>
         <source>Mute</source>
         <translation>Выключить звук</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="478"/>
+        <location filename="../qml/ConversationsPage.qml" line="454"/>
         <source>Hide</source>
         <translation>Скрыть</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="480"/>
+        <location filename="../qml/ConversationsPage.qml" line="456"/>
         <source>Rename…</source>
         <translation>Переименовать…</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="481"/>
+        <location filename="../qml/ConversationsPage.qml" line="457"/>
         <source>Add people…</source>
         <translation>Добавить людей…</translation>
     </message>
     <message>
-        <location filename="../qml/ConversationsPage.qml" line="482"/>
+        <location filename="../qml/ConversationsPage.qml" line="458"/>
         <source>Leave</source>
         <translation>Покинуть</translation>
     </message>
@@ -749,42 +775,42 @@
 <context>
     <name>DesktopIntegration</name>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="55"/>
+        <location filename="../src/desktopintegration.cpp" line="54"/>
         <source>Status</source>
         <translation>Состояние</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="58"/>
+        <location filename="../src/desktopintegration.cpp" line="57"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Available</source>
         <translation>Доступен</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="58"/>
+        <location filename="../src/desktopintegration.cpp" line="57"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Busy</source>
         <translation>Занят</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="59"/>
+        <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Do not disturb</source>
         <translation>Не беспокоить</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="59"/>
+        <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Be right back</source>
         <translation>Скоро вернусь</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="60"/>
+        <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Away</source>
         <translation>Нет на месте</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="60"/>
+        <location filename="../src/desktopintegration.cpp" line="59"/>
         <source>Appear offline</source>
         <translation>Показывать как не в сети</translation>
     </message>
@@ -809,14 +835,22 @@
         <translation>Выступает</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="89"/>
+        <location filename="../src/desktopintegration.cpp" line="88"/>
         <source>1 unread chat</source>
         <translation>1 непрочитанный чат</translation>
     </message>
     <message>
-        <location filename="../src/desktopintegration.cpp" line="89"/>
+        <location filename="../src/desktopintegration.cpp" line="88"/>
         <source>%1 unread chats</source>
         <translation>Непрочитанных чатов: %1</translation>
+    </message>
+</context>
+<context>
+    <name>DropTarget</name>
+    <message>
+        <location filename="../qml/DropTarget.qml" line="27"/>
+        <source>Drop to attach</source>
+        <translation>Перетащите сюда, чтобы прикрепить</translation>
     </message>
 </context>
 <context>
@@ -865,27 +899,27 @@
 <context>
     <name>ImageViewer</name>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="96"/>
+        <location filename="../qml/ImageViewer.qml" line="93"/>
         <source>Zoom out</source>
         <translation>Уменьшить</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="102"/>
+        <location filename="../qml/ImageViewer.qml" line="98"/>
         <source>Zoom in</source>
         <translation>Увеличить</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="107"/>
+        <location filename="../qml/ImageViewer.qml" line="102"/>
         <source>Fit to window</source>
         <translation>По размеру окна</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="113"/>
+        <location filename="../qml/ImageViewer.qml" line="104"/>
         <source>Save image</source>
         <translation>Сохранить изображение</translation>
     </message>
     <message>
-        <location filename="../qml/ImageViewer.qml" line="118"/>
+        <location filename="../qml/ImageViewer.qml" line="108"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -893,59 +927,59 @@
 <context>
     <name>LoginPage</name>
     <message>
-        <location filename="../qml/LoginPage.qml" line="50"/>
+        <location filename="../qml/LoginPage.qml" line="55"/>
         <source>Sign in to Microsoft Teams</source>
         <translation>Вход в Microsoft Teams</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="51"/>
+        <location filename="../qml/LoginPage.qml" line="56"/>
         <source>Use your work account. The sign-in happens on the Microsoft page, in your browser.</source>
         <translation>Используйте рабочую учетную запись. Вход выполняется на странице Microsoft в вашем браузере.</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="54"/>
+        <location filename="../qml/LoginPage.qml" line="57"/>
         <source>Sign in</source>
         <translation>Войти</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="70"/>
+        <location filename="../qml/LoginPage.qml" line="73"/>
         <source>Sign in in the window that opened</source>
         <translation>Войдите в открывшемся окне</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="77"/>
+        <location filename="../qml/LoginPage.qml" line="80"/>
         <source>It closes by itself when you are signed in.</source>
         <translation>Окно закроется само, когда вы войдете.</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="102"/>
+        <location filename="../qml/LoginPage.qml" line="106"/>
         <source>Enter this code</source>
         <translation>Введите этот код</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="116"/>
+        <location filename="../qml/LoginPage.qml" line="124"/>
         <source>on %1 and sign in as usual.</source>
         <translation>на странице %1 и войдите как обычно.</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="123"/>
+        <location filename="../qml/LoginPage.qml" line="131"/>
         <source>Copy the code and open the page</source>
         <translation>Скопировать код и открыть страницу</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="87"/>
-        <location filename="../qml/LoginPage.qml" line="132"/>
+        <location filename="../qml/LoginPage.qml" line="91"/>
+        <location filename="../qml/LoginPage.qml" line="140"/>
         <source>Cancel</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="40"/>
+        <location filename="../qml/LoginPage.qml" line="45"/>
         <source>Starting...</source>
         <translation>Запуск...</translation>
     </message>
     <message>
-        <location filename="../qml/LoginPage.qml" line="82"/>
-        <location filename="../qml/LoginPage.qml" line="139"/>
+        <location filename="../qml/LoginPage.qml" line="86"/>
+        <location filename="../qml/LoginPage.qml" line="148"/>
         <source>Waiting for the sign-in...</source>
         <translation>Ожидание входа...</translation>
     </message>
@@ -953,117 +987,144 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="63"/>
+        <location filename="../qml/Main.qml" line="144"/>
+        <source>Settings</source>
+        <translation>Параметры</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="151"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="158"/>
         <source>Edit message</source>
         <translation>Изменить сообщение</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="76"/>
+        <location filename="../qml/Main.qml" line="159"/>
+        <location filename="../qml/Main.qml" line="187"/>
+        <location filename="../qml/Main.qml" line="201"/>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="176"/>
         <source>Delete the message?</source>
         <translation>Удалить сообщение?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="77"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>It will be deleted for everyone.</source>
         <translation>Оно будет удалено для всех.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="84"/>
+        <location filename="../qml/Main.qml" line="178"/>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>Status message</source>
         <translation>Сообщение о состоянии</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="85"/>
+        <location filename="../qml/Main.qml" line="186"/>
         <source>Others see it next to your name. Empty to remove it.</source>
         <translation>Другие видят его рядом с вашим именем. Оставьте пустым, чтобы удалить.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="87"/>
+        <location filename="../qml/Main.qml" line="191"/>
         <source>E.g. On holiday until Monday</source>
         <translation>Например: В отпуске до понедельника</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="94"/>
+        <location filename="../qml/Main.qml" line="200"/>
         <source>Rename chat</source>
         <translation>Переименовать чат</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="96"/>
+        <location filename="../qml/Main.qml" line="205"/>
         <source>Chat name</source>
         <translation>Название чата</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="102"/>
+        <location filename="../qml/Main.qml" line="213"/>
         <source>Leave the chat?</source>
         <translation>Покинуть чат?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="103"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>You will no longer receive this chat&apos;s messages.</source>
         <translation>Вы больше не будете получать сообщения этого чата.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="109"/>
+        <location filename="../qml/Main.qml" line="215"/>
+        <source>Leave</source>
+        <translation>Покинуть</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="220"/>
         <source>Leave &quot;%1&quot;?</source>
         <translation>Покинуть «%1»?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="276"/>
         <source>Reply</source>
         <translation>Ответить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="283"/>
         <source>Decline</source>
         <translation>Отклонить</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="196"/>
+        <location filename="../qml/Main.qml" line="292"/>
         <source>Unmute</source>
         <translation>Включить звук</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="196"/>
+        <location filename="../qml/Main.qml" line="292"/>
         <source>Mute</source>
         <translation>Выключить звук</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="202"/>
+        <location filename="../qml/Main.qml" line="299"/>
         <source>Camera off</source>
         <translation>Выключить камеру</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="202"/>
+        <location filename="../qml/Main.qml" line="299"/>
         <source>Camera</source>
         <translation>Камера</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="208"/>
+        <location filename="../qml/Main.qml" line="306"/>
         <source>Stop sharing</source>
         <translation>Остановить демонстрацию</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="208"/>
+        <location filename="../qml/Main.qml" line="306"/>
         <source>Share screen</source>
         <translation>Поделиться экраном</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="313"/>
         <source>Back to chat</source>
         <translation>Вернуться к чату</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214"/>
+        <location filename="../qml/Main.qml" line="313"/>
         <source>Video</source>
         <translation>Видео</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="220"/>
+        <location filename="../qml/Main.qml" line="320"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="230"/>
+        <location filename="../qml/Main.qml" line="330"/>
         <source>Hang up</source>
         <translation>Завершить звонок</translation>
     </message>
@@ -1071,91 +1132,108 @@
 <context>
     <name>MessageBubble</name>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="52"/>
+        <location filename="../qml/MessageBubble.qml" line="49"/>
         <source>👁 Seen by %1 of %2</source>
         <translation>👁 Просмотрено %1 из %2</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="51"/>
-        <location filename="../qml/MessageBubble.qml" line="52"/>
+        <location filename="../qml/MessageBubble.qml" line="48"/>
+        <location filename="../qml/MessageBubble.qml" line="49"/>
         <source>✓ Sent</source>
         <translation>✓ Отправлено</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="51"/>
+        <location filename="../qml/MessageBubble.qml" line="48"/>
         <source>👁 Seen</source>
         <translation>👁 Просмотрено</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="65"/>
+        <location filename="../qml/MessageBubble.qml" line="64"/>
         <source>React</source>
         <translation>Реакция</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="77"/>
-        <location filename="../qml/MessageBubble.qml" line="324"/>
+        <location filename="../qml/MessageBubble.qml" line="101"/>
+        <source>More</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <location filename="../qml/MessageBubble.qml" line="106"/>
+        <location filename="../qml/MessageBubble.qml" line="314"/>
         <source>Reply</source>
         <translation>Ответить</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="78"/>
+        <location filename="../qml/MessageBubble.qml" line="107"/>
         <source>Copy text</source>
         <translation>Копировать текст</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="80"/>
+        <location filename="../qml/MessageBubble.qml" line="109"/>
         <source>Edit</source>
         <translation>Изменить</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="81"/>
+        <location filename="../qml/MessageBubble.qml" line="110"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="166"/>
+        <location filename="../qml/MessageBubble.qml" line="154"/>
         <source>edited</source>
         <translation>изменено</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="219"/>
+        <location filename="../qml/MessageBubble.qml" line="217"/>
         <source>Save image</source>
         <translation>Сохранить изображение</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="220"/>
+        <location filename="../qml/MessageBubble.qml" line="218"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="279"/>
+        <location filename="../qml/MessageBubble.qml" line="245"/>
         <source>Download</source>
         <translation>Скачать</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="285"/>
+        <location filename="../qml/MessageBubble.qml" line="246"/>
         <source>Open in browser</source>
         <translation>Открыть в браузере</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="312"/>
+        <location filename="../qml/MessageBubble.qml" line="268"/>
         <source>Download to Downloads</source>
         <translation>Скачать в папку «Загрузки»</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="316"/>
         <source>Download or open in browser</source>
-        <translation>Скачать или открыть в браузере</translation>
+        <translation type="vanished">Скачать или открыть в браузере</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="324"/>
+        <location filename="../qml/MessageBubble.qml" line="314"/>
         <source>1 reply</source>
         <translation>1 ответ</translation>
     </message>
     <message>
-        <location filename="../qml/MessageBubble.qml" line="324"/>
+        <location filename="../qml/MessageBubble.qml" line="314"/>
         <source>%1 replies</source>
         <translation>Ответов: %1</translation>
+    </message>
+</context>
+<context>
+    <name>ModalDialog</name>
+    <message>
+        <location filename="../qml/ModalDialog.qml" line="10"/>
+        <source>OK</source>
+        <translation>ОК</translation>
+    </message>
+    <message>
+        <location filename="../qml/ModalDialog.qml" line="65"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
     </message>
 </context>
 <context>
@@ -1293,27 +1371,27 @@
 <context>
     <name>NewChatDialog</name>
     <message>
-        <location filename="../qml/NewChatDialog.qml" line="11"/>
+        <location filename="../qml/NewChatDialog.qml" line="10"/>
         <source>Add people</source>
         <translation>Добавить людей</translation>
     </message>
     <message>
-        <location filename="../qml/NewChatDialog.qml" line="11"/>
+        <location filename="../qml/NewChatDialog.qml" line="10"/>
         <source>New chat</source>
         <translation>Новый чат</translation>
     </message>
     <message>
-        <location filename="../qml/NewChatDialog.qml" line="31"/>
+        <location filename="../qml/NewChatDialog.qml" line="37"/>
         <source>Search people by name or email</source>
         <translation>Поиск людей по имени или эл. почте</translation>
     </message>
     <message>
-        <location filename="../qml/NewChatDialog.qml" line="47"/>
+        <location filename="../qml/NewChatDialog.qml" line="48"/>
         <source>Type a name</source>
         <translation>Введите имя</translation>
     </message>
     <message>
-        <location filename="../qml/NewChatDialog.qml" line="47"/>
+        <location filename="../qml/NewChatDialog.qml" line="48"/>
         <source>Nobody found</source>
         <translation>Никто не найден</translation>
     </message>
@@ -1321,67 +1399,72 @@
 <context>
     <name>NewMeetingDialog</name>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="10"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="9"/>
         <source>New meeting</source>
         <translation>Новое собрание</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="26"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="25"/>
         <source>Today</source>
         <translation>Сегодня</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="26"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="25"/>
         <source>Tomorrow</source>
         <translation>Завтра</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="61"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="65"/>
         <source>Meeting subject</source>
         <translation>Тема собрания</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="61"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="64"/>
         <source>Title:</source>
         <translation>Название:</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="63"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="11"/>
+        <source>Create</source>
+        <translation>Создать</translation>
+    </message>
+    <message>
+        <location filename="../qml/NewMeetingDialog.qml" line="66"/>
         <source>When:</source>
         <translation>Когда:</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="70"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="76"/>
         <source>30 minutes</source>
         <translation>30 минут</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="70"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="76"/>
         <source>1 hour</source>
         <translation>1 час</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="70"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="76"/>
         <source>1.5 hours</source>
         <translation>1,5 часа</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="70"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="76"/>
         <source>2 hours</source>
         <translation>2 часа</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="78"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="84"/>
         <source>Invited</source>
         <translation>Приглашенные</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="93"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="98"/>
         <source>Nobody yet: search people below</source>
         <translation>Пока никого: найдите людей ниже</translation>
     </message>
     <message>
-        <location filename="../qml/NewMeetingDialog.qml" line="99"/>
+        <location filename="../qml/NewMeetingDialog.qml" line="105"/>
         <source>Search people by name or email</source>
         <translation>Поиск людей по имени или эл. почте</translation>
     </message>
@@ -1389,57 +1472,65 @@
 <context>
     <name>OAuth</name>
     <message>
-        <location filename="../src/oauth.cpp" line="447"/>
+        <location filename="../src/oauth.cpp" line="450"/>
         <source>Cannot save the session in the keychain: %1</source>
         <translation>Не удалось сохранить сеанс в связке ключей: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="312"/>
+        <location filename="../src/oauth.cpp" line="315"/>
         <source>Sign-in not started: %1</source>
         <translation>Вход не начат: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="335"/>
+        <location filename="../src/oauth.cpp" line="338"/>
         <source>The code has expired: try again.</source>
         <translation>Срок действия кода истек: попробуйте снова.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="226"/>
-        <location filename="../src/oauth.cpp" line="256"/>
-        <location filename="../src/oauth.cpp" line="352"/>
+        <location filename="../src/oauth.cpp" line="229"/>
+        <location filename="../src/oauth.cpp" line="259"/>
+        <location filename="../src/oauth.cpp" line="355"/>
         <source>Sign-in failed: %1</source>
         <translation>Ошибка входа: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="376"/>
+        <location filename="../src/oauth.cpp" line="379"/>
         <source>No session: sign in again.</source>
         <translation>Нет сеанса: войдите снова.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="401"/>
+        <location filename="../src/oauth.cpp" line="404"/>
         <source>Token for %1 not obtained: %2</source>
         <translation>Токен для %1 не получен: %2</translation>
     </message>
 </context>
 <context>
+    <name>PageHeader</name>
+    <message>
+        <location filename="../qml/PageHeader.qml" line="27"/>
+        <source>Back</source>
+        <translation>Назад</translation>
+    </message>
+</context>
+<context>
     <name>PersonCard</name>
     <message>
-        <location filename="../qml/PersonCard.qml" line="11"/>
+        <location filename="../qml/PersonCard.qml" line="10"/>
         <source>Person</source>
         <translation>Пользователь</translation>
     </message>
     <message>
-        <location filename="../qml/PersonCard.qml" line="44"/>
+        <location filename="../qml/PersonCard.qml" line="55"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../qml/PersonCard.qml" line="50"/>
+        <location filename="../qml/PersonCard.qml" line="62"/>
         <source>Email</source>
         <translation>Эл. почта</translation>
     </message>
     <message>
-        <location filename="../qml/PersonCard.qml" line="54"/>
+        <location filename="../qml/PersonCard.qml" line="66"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -1476,9 +1567,8 @@
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="11"/>
         <source>Settings</source>
-        <translation>Параметры</translation>
+        <translation type="vanished">Параметры</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="31"/>
@@ -1486,17 +1576,17 @@
         <translation>Микрофон:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="35"/>
+        <location filename="../qml/SettingsPage.qml" line="33"/>
         <source>Speakers:</source>
         <translation>Динамики:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="39"/>
+        <location filename="../qml/SettingsPage.qml" line="35"/>
         <source>Camera:</source>
         <translation>Камера:</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsPage.qml" line="47"/>
+        <location filename="../qml/SettingsPage.qml" line="44"/>
         <source>The choice applies from the next call (the camera, the next time it is turned on).</source>
         <translation>Выбор вступит в силу со следующего звонка (для камеры — при следующем включении).</translation>
     </message>
@@ -1504,32 +1594,32 @@
 <context>
     <name>SignInHelper</name>
     <message>
-        <location filename="../src/signinhelper.cpp" line="48"/>
+        <location filename="../src/signinhelper.cpp" line="55"/>
         <source>A sign-in is already open.</source>
         <translation>Вход уже открыт.</translation>
     </message>
     <message>
-        <location filename="../src/signinhelper.cpp" line="53"/>
+        <location filename="../src/signinhelper.cpp" line="60"/>
         <source>The sign-in helper (omateams-signin) was not found.</source>
         <translation>Не найден помощник входа (omateams-signin).</translation>
     </message>
     <message>
-        <location filename="../src/signinhelper.cpp" line="67"/>
+        <location filename="../src/signinhelper.cpp" line="74"/>
         <source>The sign-in helper could not be started.</source>
         <translation>Не удалось запустить помощник входа.</translation>
     </message>
     <message>
-        <location filename="../src/signinhelper.cpp" line="77"/>
+        <location filename="../src/signinhelper.cpp" line="84"/>
         <source>The sign-in was cancelled.</source>
         <translation>Вход отменен.</translation>
     </message>
     <message>
-        <location filename="../src/signinhelper.cpp" line="79"/>
+        <location filename="../src/signinhelper.cpp" line="86"/>
         <source>No answer from the sign-in page.</source>
         <translation>Страница входа не ответила.</translation>
     </message>
     <message>
-        <location filename="../src/signinhelper.cpp" line="83"/>
+        <location filename="../src/signinhelper.cpp" line="90"/>
         <source>The sign-in window ended without an answer (exit %1).</source>
         <translation>Окно входа закрылось без ответа (код выхода %1).</translation>
     </message>
@@ -1537,24 +1627,23 @@
 <context>
     <name>ThreadPage</name>
     <message>
-        <location filename="../qml/ThreadPage.qml" line="9"/>
+        <location filename="../qml/ThreadPage.qml" line="16"/>
         <source>Thread</source>
         <translation>Ветка</translation>
     </message>
     <message>
-        <location filename="../qml/ThreadPage.qml" line="15"/>
+        <location filename="../qml/ThreadPage.qml" line="18"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="../qml/ThreadPage.qml" line="55"/>
+        <location filename="../qml/ThreadPage.qml" line="53"/>
         <source>Reply (Shift+Enter for a new line)</source>
         <translation>Ответить (Shift+Enter — новая строка)</translation>
     </message>
     <message>
-        <location filename="../qml/ThreadPage.qml" line="83"/>
         <source>Drop to attach</source>
-        <translation>Перетащите, чтобы прикрепить</translation>
+        <translation type="vanished">Перетащите, чтобы прикрепить</translation>
     </message>
     <message>
         <source>Drop to send</source>

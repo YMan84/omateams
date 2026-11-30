@@ -1,0 +1,166 @@
+// The Omarchy theme (src/theme.cpp): the palette read from colors.toml with fallbacks, light themes
+// told apart, the text size from shell.toml, the colors a chat needs, and a theme switch followed
+// live. Every test reads a theme folder of its own, never the desktop's.
+#include "theme.h"
+
+#include <QDir>
+#include <QFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+
+namespace {
+void writeTheme(const QString &dir, const QByteArray &colors, const QByteArray &shell = {})
+{
+    QVERIFY(QDir(dir).mkpath("theme"));
+    QFile file(dir + "/theme/colors.toml");
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    file.write(colors);
+    file.close();
+    if (!shell.isEmpty()) {
+        QFile size(dir + "/theme/shell.toml");
+        QVERIFY(size.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        size.write(shell);
+    }
+}
+}
+
+class ThemeTest : public QObject
+{
+    Q_OBJECT
+private slots:
+    // --- from omaci ---------------------------------------------------------------------------
+
+    void themeFallsBack()
+    {
+        QTemporaryDir dir;
+        Theme theme(dir.path());
+        QCOMPARE(theme.accent(), QString("#FFD60A"));
+        QCOMPARE(theme.accentForeground(), QColor(Qt::black));
+        QVERIFY(!theme.light());
+    }
+
+    void themeReadsAccent()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "accent = \"#112233\"\n");
+        Theme theme(dir.path());
+        QCOMPARE(theme.accent(), QString("#112233"));
+        QCOMPARE(theme.accentForeground(), QColor(Qt::white));
+    }
+
+    void themeFollowsTheWholePaletteLightOnesToo()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "mode = \"light\"\naccent = \"#1e66f5\"\nbackground = '#eff1f5'\nforeground = #4c4f69 # text\n"
+                               "red = \"#d20f39\"\ngreen = \"#40a02b\"\n");
+        Theme theme(dir.path());
+        QVERIFY(theme.light());
+        QCOMPARE(theme.background(), QString("#eff1f5"));
+        QCOMPARE(theme.foreground(), QString("#4c4f69"));
+        QCOMPARE(theme.bad(), QColor("#d20f39"));
+        QCOMPARE(theme.ok(), QColor("#40a02b"));
+        // What the theme leaves out keeps the app's own color.
+        QCOMPARE(theme.warn(), QColor("#fbbf24"));
+        // Surfaces sit between the background and the text.
+        QVERIFY(theme.panel().lightnessF() < QColor("#eff1f5").lightnessF());
+        QVERIFY(theme.panel().lightnessF() > theme.dim().lightnessF());
+    }
+
+    // --- OmaTeams' additions ------------------------------------------------------------------
+
+    void aBackgroundWithoutTextGetsTextThatReadsOnIt()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "background = \"#fafafa\"\n");
+        Theme theme(dir.path());
+        QVERIFY(theme.light());
+        QCOMPARE(theme.foreground(), QString("#1a1a1a"));
+    }
+
+    void sizesFollowTheShellTextSize()
+    {
+        QTemporaryDir small, large;
+        writeTheme(small.path(), "", "[bar]\nbase-size = 30\n[font]\nbase-size = 12\n");
+        writeTheme(large.path(), "", "[font]\nbase-size = 24\n");
+        Theme a(small.path()), b(large.path());
+        // 12 is the shell's default; the window's text is a little bigger, as in omaci.
+        QCOMPARE(a.textSize(), 13);
+        QCOMPARE(b.textSize(), 26);
+        QVERIFY(b.spacing() > a.spacing());
+        QVERIFY(b.avatarSize() > a.avatarSize());
+        QVERIFY(a.smallTextSize() < a.textSize());
+    }
+
+    void bubblesStayRoundWhenTheWindowsAreSquare()
+    {
+        QTemporaryDir dir;
+        Theme theme(dir.path());
+        QCOMPARE(theme.radius(), 0); // no Hyprland asked with a folder of its own
+        QVERIFY(theme.bubbleRadius() > 0);
+        theme.setRadius(8);
+        QVERIFY(theme.bubbleRadius() > 8);
+    }
+
+    void presenceHasTheThemesGreenRedAndYellow()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "green = \"#00aa00\"\nred = \"#aa0000\"\nyellow = \"#aaaa00\"\n");
+        Theme theme(dir.path());
+        QCOMPARE(theme.presenceColor("Available"), QColor("#00aa00"));
+        QCOMPARE(theme.presenceColor("DoNotDisturb"), QColor("#aa0000"));
+        QCOMPARE(theme.presenceColor("InAConferenceCall"), QColor("#aa0000"));
+        QCOMPARE(theme.presenceColor("BeRightBack"), QColor("#aaaa00"));
+        QCOMPARE(theme.presenceColor("Offline"), theme.faint());
+        QCOMPARE(theme.presenceColor(""), theme.faint());
+    }
+
+    void aNameIsAlwaysTheSameColorAndReadsOnTheBackground()
+    {
+        QTemporaryDir dark, light;
+        writeTheme(light.path(), "background = \"#ffffff\"\nforeground = \"#000000\"\n");
+        Theme d(dark.path()), l(light.path());
+        QCOMPARE(d.person("Ada Lovelace"), d.person("  ada lovelace "));
+        QCOMPARE(Theme::hashHue("Ada Lovelace"), Theme::hashHue("ada lovelace"));
+        QVERIFY(d.person("Ada Lovelace").lightnessF() > l.person("Ada Lovelace").lightnessF());
+    }
+
+    void myBubblesAreATintOfTheAccent()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "background = \"#000000\"\nforeground = \"#ffffff\"\naccent = \"#0000ff\"\n");
+        Theme theme(dir.path());
+        QVERIFY(theme.mineBubble().blueF() > 0 && theme.mineBubble().blueF() < .5);
+        QCOMPARE(theme.mineBubble().redF(), 0.0);
+        QVERIFY(theme.otherBubble() != theme.mineBubble());
+    }
+
+    void aThemeSwitchIsFollowedLive()
+    {
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "background = \"#101010\"\naccent = \"#ff0000\"\n");
+        Theme theme(dir.path());
+        QSignalSpy changed(&theme, &Theme::changed);
+        QVERIFY(!theme.light());
+
+        writeTheme(dir.path(), "background = \"#f0f0f0\"\naccent = \"#00ff00\"\n");
+
+        QTRY_VERIFY_WITH_TIMEOUT(theme.light(), 5000);
+        QCOMPARE(theme.accent(), QString("#00ff00"));
+        QVERIFY(changed.count() >= 1);
+    }
+
+    void aThemeFolderReplacedWholeIsFollowedToo()
+    {
+        // Omarchy switches themes by replacing the folder (a new symlink), not by editing the file.
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "accent = \"#ff0000\"\n");
+        Theme theme(dir.path());
+        QVERIFY(QDir(dir.path() + "/theme").removeRecursively());
+        writeTheme(dir.path(), "accent = \"#0000ff\"\n");
+        QTRY_COMPARE_WITH_TIMEOUT(theme.accent(), QString("#0000ff"), 5000);
+    }
+};
+
+QTEST_GUILESS_MAIN(ThemeTest)
+#include "tst_theme.moc"

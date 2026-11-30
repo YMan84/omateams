@@ -72,6 +72,8 @@ add_library(omateams_core STATIC
     src/teamsclient.h
     src/models.cpp
     src/models.h
+    src/theme.cpp
+    src/theme.h
 )
 target_include_directories(omateams_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(omateams_core PUBLIC

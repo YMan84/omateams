@@ -1,22 +1,24 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
 // The microphone, speakers and camera of the calls. The first entry of each list is the system
 // default; the choice is kept in the settings and used when a call starts.
-Kirigami.ScrollablePage {
+GridLayout {
     id: page
     objectName: "settingsPage"
-    title: qsTr("Settings")
+    columns: 2
+    columnSpacing: theme.largeSpacing
+    rowSpacing: theme.spacing
 
-    component DeviceCombo: QQC2.ComboBox {
+    component DeviceCombo: ThemedCombo {
         id: combo
         required property string kind
         objectName: kind + "Combo"
         textRole: "name"
         valueRole: "id"
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 22
+        Layout.fillWidth: true
+        Layout.preferredWidth: theme.textSize * 24
         function refresh() {
             model = backend.mediaDevices(kind)
             const i = indexOfValue(backend.selectedDevice(kind))
@@ -26,25 +28,19 @@ Kirigami.ScrollablePage {
         onActivated: backend.selectDevice(kind, currentValue)
     }
 
-    Kirigami.FormLayout {
-        DeviceCombo {
-            Kirigami.FormData.label: qsTr("Microphone:")
-            kind: "audioInput"
-        }
-        DeviceCombo {
-            Kirigami.FormData.label: qsTr("Speakers:")
-            kind: "audioOutput"
-        }
-        DeviceCombo {
-            Kirigami.FormData.label: qsTr("Camera:")
-            kind: "camera"
-        }
-        QQC2.Label {
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
-            wrapMode: Text.Wrap
-            font: Kirigami.Theme.smallFont
-            opacity: 0.7
-            text: qsTr("The choice applies from the next call (the camera, the next time it is turned on).")
-        }
+    QQC2.Label { text: qsTr("Microphone:"); Layout.alignment: Qt.AlignRight }
+    DeviceCombo { kind: "audioInput" }
+    QQC2.Label { text: qsTr("Speakers:"); Layout.alignment: Qt.AlignRight }
+    DeviceCombo { kind: "audioOutput" }
+    QQC2.Label { text: qsTr("Camera:"); Layout.alignment: Qt.AlignRight }
+    DeviceCombo { kind: "camera" }
+    Item { width: 1; height: 1 }
+    QQC2.Label {
+        Layout.fillWidth: true
+        Layout.preferredWidth: theme.textSize * 24
+        wrapMode: Text.Wrap
+        font.pixelSize: theme.smallTextSize
+        color: theme.dim
+        text: qsTr("The choice applies from the next call (the camera, the next time it is turned on).")
     }
 }

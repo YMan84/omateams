@@ -1,16 +1,15 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
 // A Teams meeting in the calendar: title, day and time from lists, length, and the people
 // picked by searching them (as in the new-chat dialog).
-Kirigami.Dialog {
+ModalDialog {
     id: dialog
     title: qsTr("New meeting")
-    preferredWidth: Kirigami.Units.gridUnit * 28
-    preferredHeight: Kirigami.Units.gridUnit * 30
-    standardButtons: Kirigami.Dialog.Ok | Kirigami.Dialog.Cancel
+    preferredWidth: theme.textSize * 38
+    acceptText: qsTr("Create")
+    canAccept: subject.text.trim().length > 0
 
     // [{name, email}] chosen so far.
     property var invited: []
@@ -54,72 +53,77 @@ Kirigami.Dialog {
     }
 
     ColumnLayout {
-        spacing: Kirigami.Units.smallSpacing
+        anchors.fill: parent
+        spacing: theme.spacing
 
-        Kirigami.FormLayout {
+        GridLayout {
             Layout.fillWidth: true
-            QQC2.TextField { id: subject; Kirigami.FormData.label: qsTr("Title:"); placeholderText: qsTr("Meeting subject") }
+            columns: 2
+            columnSpacing: theme.spacing
+            rowSpacing: theme.spacing
+            QQC2.Label { text: qsTr("Title:"); Layout.alignment: Qt.AlignRight }
+            InputField { id: subject; Layout.fillWidth: true; placeholderText: qsTr("Meeting subject") }
+            QQC2.Label { text: qsTr("When:"); Layout.alignment: Qt.AlignRight }
             RowLayout {
-                Kirigami.FormData.label: qsTr("When:")
-                QQC2.ComboBox { id: day; model: dialog.days; textRole: "text"; Layout.preferredWidth: Kirigami.Units.gridUnit * 9 }
-                QQC2.ComboBox { id: startTime; model: dialog.times; Layout.preferredWidth: Kirigami.Units.gridUnit * 6 }
-                QQC2.ComboBox {
+                Layout.fillWidth: true
+                spacing: theme.smallSpacing
+                ThemedCombo { id: day; model: dialog.days; textRole: "text"; Layout.fillWidth: true }
+                ThemedCombo { id: startTime; model: dialog.times; Layout.preferredWidth: theme.textSize * 7 }
+                ThemedCombo {
                     id: length
                     textRole: "text"
-                    Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+                    Layout.preferredWidth: theme.textSize * 10
                     model: [{ text: qsTr("30 minutes"), minutes: 30 }, { text: qsTr("1 hour"), minutes: 60 }, { text: qsTr("1.5 hours"), minutes: 90 }, { text: qsTr("2 hours"), minutes: 120 }]
                 }
             }
         }
 
-        Kirigami.Separator { Layout.fillWidth: true }
+        Divider { Layout.fillWidth: true; Layout.topMargin: theme.smallSpacing; Layout.bottomMargin: theme.smallSpacing }
 
         // Who is invited: click a name to remove it.
         QQC2.Label { text: qsTr("Invited"); font.bold: true }
         Flow {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            spacing: theme.smallSpacing
             Repeater {
                 model: dialog.invited
-                QQC2.Button {
+                TextButton {
                     required property var modelData
                     required property int index
                     text: modelData.name
-                    icon.name: "list-remove"
-                    flat: true
+                    glyph: "close"
                     onClicked: { const v = dialog.invited.slice(); v.splice(index, 1); dialog.invited = v }
                 }
             }
-            QQC2.Label { visible: dialog.invited.length === 0; text: qsTr("Nobody yet: search people below"); color: Kirigami.Theme.disabledTextColor }
+            QQC2.Label { visible: dialog.invited.length === 0; text: qsTr("Nobody yet: search people below"); color: theme.dim }
         }
 
-        Kirigami.SearchField {
+        InputField {
             id: search
             Layout.fillWidth: true
+            glyph: "search"
             placeholderText: qsTr("Search people by name or email")
             onTextChanged: debounce.restart()
         }
-        ListView {
+        ThemedList {
             id: results
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredHeight: Kirigami.Units.gridUnit * 10
-            clip: true
+            Layout.preferredHeight: theme.textSize * 14
             model: search.text.length >= 1 ? backend.peopleResults : []
-            delegate: QQC2.ItemDelegate {
+            delegate: ListRow {
                 id: person
                 required property var modelData
-                width: ListView.view.width
                 enabled: modelData.email !== "" && !dialog.invited.some(p => p.email === modelData.email)
                 onClicked: {
                     dialog.invited = dialog.invited.concat([{ name: modelData.name, email: modelData.email }])
                     search.text = ""
                 }
                 contentItem: RowLayout {
-                    spacing: Kirigami.Units.largeSpacing
+                    spacing: theme.spacing
+                    opacity: person.enabled ? 1 : 0.5
                     PresenceAvatar {
-                        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                        Layout.preferredWidth: theme.avatarSize
+                        Layout.preferredHeight: theme.avatarSize
                         name: person.modelData.name
                         mri: person.modelData.mri
                     }
@@ -131,8 +135,8 @@ Kirigami.Dialog {
                             Layout.fillWidth: true
                             text: person.modelData.email
                             visible: text.length > 0
-                            font: Kirigami.Theme.smallFont
-                            color: Kirigami.Theme.disabledTextColor
+                            font.pixelSize: theme.smallTextSize
+                            color: theme.dim
                             elide: Text.ElideRight
                         }
                     }

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import org.kde.kirigami as Kirigami
 
 // Message input: Enter sends, Shift+Enter adds a new line. Files dropped, picked or pasted
 // wait above the field as attachments, and go with Enter (or are removed).
@@ -15,6 +14,8 @@ ColumnLayout {
 
     // @mentions: people picked from the chat members, sent with their MRI.
     property var mentions: []
+
+    function focusInput() { input.forceActiveFocus() }
 
     function submit() {
         const text = input.text
@@ -33,7 +34,7 @@ ColumnLayout {
         input.clear()
     }
 
-    // "@" plus what follows it up to the cursor, or "" when not writing a mention.
+    // "@" plus what follows it up to the cursor, or null when not writing a mention.
     function mentionQuery() {
         const upToCursor = input.text.substring(0, input.cursorPosition)
         const at = upToCursor.lastIndexOf("@")
@@ -54,7 +55,7 @@ ColumnLayout {
         mentionPopup.close()
     }
 
-    spacing: Kirigami.Units.smallSpacing
+    spacing: theme.smallSpacing
 
     // Where the attachments would go: another chat or thread drops them, so a file staged
     // for one conversation is never sent to another.
@@ -85,123 +86,163 @@ ColumnLayout {
     Flow {
         Layout.fillWidth: true
         visible: composer.attachments.length > 0
-        spacing: Kirigami.Units.smallSpacing
+        spacing: theme.smallSpacing
         Repeater {
             model: composer.attachments
-            delegate: Kirigami.Chip {
+            delegate: Rectangle {
+                id: chip
                 required property int index
                 required property var modelData
-                text: modelData.name.length > 40 ? modelData.name.substring(0, 37) + "…" : modelData.name
-                icon.name: modelData.image ? "" : "mail-attachment"
-                icon.source: modelData.image ? modelData.url : ""
-                readonly property int iconSize: modelData.image ? Kirigami.Units.iconSizes.medium : Kirigami.Units.iconSizes.small
-                icon.width: iconSize
-                icon.height: iconSize
-                closable: true
-                onRemoved: composer.removeAttachment(index)
+                width: chipRow.implicitWidth + theme.spacing * 2
+                height: theme.controlHeight + (modelData.image ? theme.spacing : 0)
+                radius: theme.radius
+                color: theme.panel
+                border.color: theme.line
+                RowLayout {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: theme.spacing
+                    Image {
+                        visible: chip.modelData.image
+                        Layout.preferredWidth: theme.controlHeight
+                        Layout.preferredHeight: theme.controlHeight
+                        source: chip.modelData.image ? chip.modelData.url : ""
+                        sourceSize.width: theme.controlHeight * 2
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                    Glyph { visible: !chip.modelData.image; name: "attach"; size: theme.textSize; color: theme.dim }
+                    QQC2.Label {
+                        text: chip.modelData.name.length > 40 ? chip.modelData.name.substring(0, 37) + "…" : chip.modelData.name
+                    }
+                    IconButton {
+                        implicitWidth: theme.controlHeight * 0.8
+                        implicitHeight: implicitWidth
+                        glyph: "close"
+                        glyphSize: theme.smallTextSize
+                        tint: theme.dim
+                        tip: qsTr("Remove")
+                        onClicked: composer.removeAttachment(chip.index)
+                    }
+                }
             }
         }
     }
 
+    FileDialog {
+        id: imagePicker
+        title: qsTr("Choose a picture")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)")]
+        onAccepted: composer.addFiles(selectedFiles)
+    }
+
+    FileDialog {
+        id: filePicker
+        title: qsTr("Choose a file to share")
+        fileMode: FileDialog.OpenFiles
+        onAccepted: composer.addFiles(selectedFiles)
+    }
+
     RowLayout {
         Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
-
-        FileDialog {
-            id: imagePicker
-            title: qsTr("Choose a picture")
-            fileMode: FileDialog.OpenFiles
-            nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)")]
-            onAccepted: composer.addFiles(selectedFiles)
-        }
-
-        FileDialog {
-            id: filePicker
-            title: qsTr("Choose a file to share")
-            fileMode: FileDialog.OpenFiles
-            onAccepted: composer.addFiles(selectedFiles)
-        }
+        spacing: theme.smallSpacing
 
         // Emoji picker: common emoji, inserted at the cursor.
-        QQC2.ToolButton {
-            icon.name: "face-smile-big"
+        IconButton {
+            Layout.alignment: Qt.AlignBottom
+            glyph: "emoji"
+            tip: qsTr("Emoji")
+            tint: theme.dim
             enabled: composer.enabled
             onClicked: emojiPopup.open()
-            QQC2.ToolTip.text: qsTr("Emoji")
-            QQC2.ToolTip.visible: hovered
             QQC2.Popup {
                 id: emojiPopup
-                y: -height - Kirigami.Units.smallSpacing
-                padding: Kirigami.Units.smallSpacing
+                y: -height - theme.smallSpacing
+                padding: theme.smallSpacing
+                background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
                 contentItem: Grid {
                     columns: 8
                     spacing: 2
                     Repeater {
                         model: ["😀","😂","😊","😉","😍","🤔","😎","😅","👍","👎","👏","🙏","💪","🙌","👋","🤝",
                                 "❤️","🔥","✅","❌","⚠️","⭐","🎉","☕","😢","😡","😮","🤷","👀","💡","📌","📎"]
-                        delegate: QQC2.ToolButton {
+                        delegate: QQC2.AbstractButton {
+                            id: emoji
                             required property string modelData
-                            text: modelData
-                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3
+                            implicitWidth: theme.controlHeight
+                            implicitHeight: theme.controlHeight
+                            hoverEnabled: true
                             onClicked: {
                                 input.insert(input.cursorPosition, modelData)
                                 emojiPopup.close()
                                 input.forceActiveFocus()
                             }
+                            contentItem: QQC2.Label {
+                                text: emoji.modelData
+                                font.pixelSize: theme.largeTextSize
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            background: Rectangle { radius: theme.radius; color: emoji.hovered ? theme.hover : "transparent" }
                         }
                     }
                 }
             }
         }
-        QQC2.ToolButton {
-            icon.name: "mail-attachment"
+        IconButton {
+            Layout.alignment: Qt.AlignBottom
+            glyph: "attach"
+            tip: qsTr("Attach (pictures can also be pasted with Ctrl+V)")
+            tint: theme.dim
             enabled: composer.enabled && !backend.uploading
             onClicked: attachMenu.popup()
-            QQC2.ToolTip.text: qsTr("Attach (pictures can also be pasted with Ctrl+V)")
-            QQC2.ToolTip.visible: hovered
-            QQC2.Menu {
+            PopupMenu {
                 id: attachMenu
-                QQC2.MenuItem { icon.name: "image-x-generic"; text: qsTr("Picture…"); onTriggered: imagePicker.open() }
-                QQC2.MenuItem { icon.name: "document-open"; text: qsTr("File (OneDrive/SharePoint)…"); onTriggered: filePicker.open() }
+                MenuEntry { glyph: "image"; text: qsTr("Picture…"); onTriggered: imagePicker.open() }
+                MenuEntry { glyph: "file"; text: qsTr("File (OneDrive/SharePoint)…"); onTriggered: filePicker.open() }
             }
         }
-        QQC2.BusyIndicator {
+        Spinner {
+            Layout.alignment: Qt.AlignVCenter
             visible: backend.uploading
             running: visible
-            implicitWidth: Kirigami.Units.iconSizes.smallMedium
-            implicitHeight: implicitWidth
         }
         QQC2.Label {
             visible: backend.uploadProgress >= 0
             text: Math.round(backend.uploadProgress * 100) + "%"
-            font: Kirigami.Theme.smallFont
+            font.pixelSize: theme.smallTextSize
+            color: theme.dim
         }
 
         QQC2.Popup {
             id: mentionPopup
-            y: -height - Kirigami.Units.smallSpacing
-            width: Math.min(composer.width, Kirigami.Units.gridUnit * 20)
-            padding: 0
+            y: -height - theme.smallSpacing
+            width: Math.min(composer.width, theme.textSize * 24)
+            padding: theme.smallSpacing
             property var candidates: []
+            background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
             contentItem: ListView {
-                implicitHeight: Math.min(contentHeight, Kirigami.Units.gridUnit * 12)
+                implicitHeight: Math.min(contentHeight, theme.textSize * 16)
                 clip: true
                 model: mentionPopup.candidates
-                delegate: QQC2.ItemDelegate {
+                delegate: ListRow {
+                    id: candidate
                     required property var modelData
-                    width: ListView.view.width
+                    required property int index
+                    highlighted: index === 0
                     text: modelData.name
                     onClicked: composer.insertMention(modelData)
+                    contentItem: QQC2.Label { text: candidate.modelData.name; elide: Text.ElideRight }
                 }
             }
         }
 
-        QQC2.TextArea {
+        TextBox {
             id: input
             objectName: "composerInput"
             Layout.fillWidth: true
-            Layout.maximumHeight: Kirigami.Units.gridUnit * 8
-            wrapMode: TextEdit.Wrap
+            Layout.maximumHeight: theme.textSize * 12
             onTextChanged: {
                 if (text.length > 0) backend.userTyping()
                 const m = composer.mentionQuery()
@@ -234,14 +275,13 @@ ColumnLayout {
                 }
             }
         }
-        QQC2.Button {
-            icon.name: "document-send"
-            text: qsTr("Send")
-            display: QQC2.AbstractButton.IconOnly
+        IconButton {
+            Layout.alignment: Qt.AlignBottom
+            glyph: "send"
+            tip: qsTr("Send")
+            tint: theme.accent
             enabled: input.text.trim().length > 0 || composer.attachments.length > 0
             onClicked: composer.submit()
-            QQC2.ToolTip.text: text
-            QQC2.ToolTip.visible: hovered
         }
     }
 }

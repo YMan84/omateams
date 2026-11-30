@@ -6,7 +6,11 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QQuickStyle>
+#include <QTemporaryDir>
 #include <QtTest>
+
+#include "theme.h"
 
 class BackendStub : public QObject
 {
@@ -32,6 +36,8 @@ public:
 class SettingsPageTest : public QObject
 {
     Q_OBJECT
+    QTemporaryDir themeDir;
+    Theme theme{themeDir.path()};
     QQmlEngine engine;
     BackendStub backend;
     QQuickWindow window;
@@ -43,7 +49,9 @@ class SettingsPageTest : public QObject
 private slots:
     void initTestCase()
     {
+        QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         engine.rootContext()->setContextProperty("backend", &backend);
+        engine.rootContext()->setContextProperty("theme", &theme);
         component = new QQmlComponent(&engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/SettingsPage.qml")));
         if (component->isError()) qWarning() << component->errors();
         QVERIFY2(component->isReady(), qPrintable(component->errorString()));

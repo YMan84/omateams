@@ -1,16 +1,15 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 
-// Who a person is: picture, role, department, email, with chat and call shortcuts.
-Kirigami.Dialog {
+// Who a person is: picture, role, department, email, with chat and email shortcuts.
+ModalDialog {
     id: card
     property string mri
     property var info: ({})
     title: info.name || qsTr("Person")
-    preferredWidth: Kirigami.Units.gridUnit * 22
-    standardButtons: Kirigami.Dialog.NoButton
+    preferredWidth: theme.textSize * 30
+    showButtons: false
 
     function show(personMri) {
         mri = personMri
@@ -19,39 +18,52 @@ Kirigami.Dialog {
     }
 
     ColumnLayout {
-        spacing: Kirigami.Units.largeSpacing
+        anchors.fill: parent
+        spacing: theme.largeSpacing
         RowLayout {
-            spacing: Kirigami.Units.largeSpacing
+            spacing: theme.largeSpacing
             PresenceAvatar {
-                Layout.preferredWidth: Kirigami.Units.iconSizes.huge
-                Layout.preferredHeight: Kirigami.Units.iconSizes.huge
+                Layout.preferredWidth: theme.avatarSize * 2
+                Layout.preferredHeight: theme.avatarSize * 2
                 name: card.info.name || ""
                 mri: card.mri
             }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
-                Kirigami.Heading { level: 3; text: card.info.name || ""; elide: Text.ElideRight; Layout.fillWidth: true }
                 QQC2.Label { text: card.info.jobTitle || ""; visible: text.length > 0; Layout.fillWidth: true; wrapMode: Text.WordWrap }
-                QQC2.Label { text: card.info.department || ""; visible: text.length > 0; color: Kirigami.Theme.disabledTextColor; Layout.fillWidth: true }
-                Kirigami.SelectableLabel { text: card.info.email || ""; visible: text.length > 0; Layout.fillWidth: true }
+                QQC2.Label { text: card.info.department || ""; visible: text.length > 0; color: theme.dim; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+                TextEdit {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    readOnly: true
+                    selectByMouse: true
+                    text: card.info.email || ""
+                    color: theme.link
+                    selectionColor: theme.selection
+                    font.family: theme.font
+                    font.pixelSize: theme.textSize
+                    wrapMode: TextEdit.WrapAnywhere
+                }
             }
         }
         RowLayout {
             Layout.alignment: Qt.AlignRight
-            QQC2.Button {
-                icon.name: "dialog-messages"
+            spacing: theme.spacing
+            TextButton {
+                glyph: "chat"
                 text: qsTr("Chat")
+                primary: true
                 enabled: card.mri !== "" && card.mri !== backend.selfMriValue
                 onClicked: { backend.openChatWith(card.mri); card.close() }
             }
-            QQC2.Button {
-                icon.name: "mail-send"
+            TextButton {
+                glyph: "email"
                 text: qsTr("Email")
                 visible: (card.info.email || "") !== ""
                 onClicked: Qt.openUrlExternally("mailto:" + card.info.email)
             }
-            QQC2.Button { text: qsTr("Close"); onClicked: card.close() }
+            TextButton { text: qsTr("Close"); onClicked: card.close() }
         }
     }
 }

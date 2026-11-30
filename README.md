@@ -7,7 +7,7 @@ Cimino, renamed and adapted for Omarchy (Arch Linux with Hyprland). Everything b
 describes the client itself comes from Kollega.
 
 A **native** Microsoft Teams client (work / school accounts), written in
-Qt 6 / Kirigami. No embedded browser: it talks to the Teams services directly, as the
+Qt 6 Quick and drawn in the live Omarchy theme (colors, font, text size, rounding). No embedded browser: it talks to the Teams services directly, as the
 official client does, and uses about 120 MB of memory against ~1 GB for Teams web.
 
 The interface is translated into Italian, German, French, Spanish, Brazilian Portuguese,
@@ -101,7 +101,7 @@ Then "OmaTeams" from the menu, or `omateams`.
 ## For developers
 
 - `native/`: the client. `src/` C++ (backend, Teams HTTP client, Trouter push channel, calls:
-  `nativecall.*` signaling, `callengine.*` media), `qml/` the Kirigami interface,
+  `nativecall.*` signaling, `callengine.*` media), `qml/` the Qt Quick interface,
   `translations/` the Qt Linguist files (source strings are English; after changing strings:
   `cmake --build native/build --target update_translations`, then fill every `.ts`).
 - Tests: Qt Test suites in `native/tests/` (message content, models, cache, demo mode),
@@ -125,7 +125,8 @@ Then "OmaTeams" from the menu, or `omateams`.
 
 OmaTeams is free software, released under the **GNU General Public License, version 3 or
 later** (see `LICENSE`). Kollega, which it is a fork of, is written and maintained by Andrea
-Cimino with the help of AI assistants.
+Cimino with the help of AI assistants. `native/src/theme.*` is copied from omaci, under the MIT
+license (`LICENSES/omaci-MIT.txt`).
 
 OmaTeams is an **unofficial** client. It is not affiliated with, endorsed by or supported by
 Microsoft. "Microsoft Teams" and "Microsoft" are trademarks of Microsoft Corporation. The
