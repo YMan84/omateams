@@ -256,8 +256,11 @@ Item {
                 id: chatList
                 objectName: "chatList"
                 model: backend.filteredConversations
-                emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No chats")
-                emptyExplanation: backend.errorMessage || backend.statusMessage
+                // Searching or "unread only" finding nothing is no error: the last error is only told
+                // when there are no chats at all.
+                readonly property bool filtering: searchField.text.length > 0 || backend.unreadOnly
+                emptyText: filtering ? qsTr("No chats found") : (backend.errorMessage ? qsTr("Error") : qsTr("No chats"))
+                emptyExplanation: filtering ? "" : (backend.errorMessage || backend.statusMessage)
                 delegate: ChatRow {}
             }
             ThemedList {

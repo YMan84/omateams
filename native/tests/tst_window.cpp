@@ -554,6 +554,16 @@ private slots:
         QTRY_VERIFY(shown("chatSearchField"));
         QQuickItem *field = item("chatSearchField");
         QTRY_VERIFY(field->hasActiveFocus());
+        // A search that finds nothing says so, not the last error the backend had.
+        backend->setProperty("errorMessage", "reads (HTTP 404): thread not found");
+        QSortFilterProxyModel *chats = qobject_cast<QSortFilterProxyModel *>(backend->property("filteredConversations").value<QObject *>());
+        chats->setFilterFixedString("no such chat");
+        field->setProperty("text", "no such chat");
+        QTRY_COMPARE(item("chatList")->property("count").toInt(), 0);
+        QCOMPARE(item("chatList")->property("emptyText").toString(), QStringLiteral("No chats found"));
+        QVERIFY(item("chatList")->property("emptyExplanation").toString().isEmpty());
+        chats->setFilterFixedString(QString());
+        backend->setProperty("errorMessage", "");
         backend->setProperty("calls", QVariantList());
         field->setProperty("text", "falcon");
         QCOMPARE(backend->property("calls").toStringList().filter("filter:").last(), QStringLiteral("filter:falcon"));
