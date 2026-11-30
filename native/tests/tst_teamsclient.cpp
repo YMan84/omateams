@@ -515,6 +515,11 @@ private slots:
         QCOMPARE(availability.method, QByteArray("PUT"));
         QCOMPARE(availability.path(), QStringLiteral("/v1/me/forceavailability/"));
         QCOMPARE(availability.json().value("availability").toString(), QStringLiteral("DoNotDisturb"));
+        QVERIFY(!availability.json().contains("activity"));
+        // Appear offline: Teams sends the OffWork activity with it, and refuses Offline without (OST src/api/presence.rs).
+        const Request &offline = send([&] { client.forceAvailability("Offline", "pres"); });
+        QCOMPARE(offline.json().value("availability").toString(), QStringLiteral("Offline"));
+        QCOMPARE(offline.json().value("activity").toString(), QStringLiteral("OffWork"));
 
         const Request &note = send([&] { client.publishNote("in <b>reunione</b> & co", "pres"); });
         QCOMPARE(note.path(), QStringLiteral("/v1/me/publishnote"));

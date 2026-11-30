@@ -81,8 +81,7 @@ Item {
                         delegate: MenuEntry {
                             required property var modelData
                             text: modelData[1]
-                            checkable: true
-                            checked: me.presence === modelData[0]
+                            marked: me.presence === modelData[0]
                             onTriggered: backend.setMyAvailability(modelData[0])
                         }
                     }
@@ -106,9 +105,8 @@ Item {
                     MenuEntry { glyph: "call"; text: qsTr("Test call"); enabled: !backend.nativeCallActive; onTriggered: backend.startNativeTestCall() }
                     MenuEntry {
                         text: qsTr("Start at login")
-                        checkable: true
-                        checked: desktop.startAtLogin
-                        onTriggered: desktop.startAtLogin = checked
+                        marked: desktop.startAtLogin
+                        onTriggered: desktop.startAtLogin = !desktop.startAtLogin
                     }
                     MenuEntry { glyph: "settings"; text: qsTr("Settings…"); onTriggered: page.app.showSettings() }
                     MenuLine {}
@@ -273,8 +271,7 @@ Item {
                         id: channelMenu
                         MenuEntry {
                             text: qsTr("Show in Chat list")
-                            checkable: true
-                            checked: channel.inChats
+                            marked: channel.inChats
                             onTriggered: channel.toggleInChats()
                         }
                     }

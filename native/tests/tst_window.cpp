@@ -389,6 +389,25 @@ private slots:
         QVERIFY(backend->property("calls").toStringList().filter("react:").isEmpty());
     }
 
+    void aMenuEntryShowsTheStateItStandsFor()
+    {
+        // A tick follows what it stands for (my status, a setting), never the click: Qt's checkable
+        // entries tick themselves on a click and stop following, so several statuses stayed ticked.
+        QQmlComponent component(engine);
+        component.setData("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+                          "MenuEntry { property string presence: \"Busy\"; marked: presence === \"Away\"; onTriggered: {} }", QUrl());
+        QObject *entry = component.create(engine->rootContext());
+        QVERIFY2(entry, qPrintable(component.errorString()));
+        QVERIFY(!entry->property("marked").toBool());
+        QVERIFY(QMetaObject::invokeMethod(entry, "click"));
+        QVERIFY(!entry->property("marked").toBool()); // clicked, but the status did not change
+        entry->setProperty("presence", "Away");
+        QVERIFY(entry->property("marked").toBool());  // the status changed: ticked
+        entry->setProperty("presence", "Busy");
+        QVERIFY(!entry->property("marked").toBool());
+        delete entry;
+    }
+
     void aChannelThreadOpensBesideTheChat()
     {
         selectChat("19:general@thread.tacv2", "Engineering › General");

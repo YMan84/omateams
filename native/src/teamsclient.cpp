@@ -333,7 +333,7 @@ void TeamsClient::presenceCall(const QString &context, const QByteArray &verb, c
 void TeamsClient::registerPresenceEndpoint(const QString &endpointId, const QString &presenceBearer)
 {
     // purple-teams: teams_set_endpoint_statusid() — "Transport" lets reportmyactivity work.
-    presenceCall(QStringLiteral("presenza (dispositivo)"), "PUT", QStringLiteral("/v1/me/endpoints/"),
+    presenceCall(QStringLiteral("presence (device)"), "PUT", QStringLiteral("/v1/me/endpoints/"),
                  {{QStringLiteral("id"), endpointId}, {QStringLiteral("availability"), QStringLiteral("Available")},
                   {QStringLiteral("activity"), QStringLiteral("Available")}, {QStringLiteral("activityReporting"), QStringLiteral("Transport")},
                   {QStringLiteral("deviceType"), QStringLiteral("Desktop")}},
@@ -349,9 +349,13 @@ void TeamsClient::reportActivity(const QString &endpointId, bool active, const Q
 
 void TeamsClient::forceAvailability(const QString &availability, const QString &presenceBearer)
 {
-    // purple-teams: teams_set_global_statusid() — "sets our status everywhere"
-    presenceCall(QStringLiteral("status"), "PUT", QStringLiteral("/v1/me/forceavailability/"),
-                 {{QStringLiteral("availability"), availability}}, presenceBearer);
+    // purple-teams: teams_set_global_statusid() — "sets our status everywhere". Appear offline also
+    // carries the OffWork activity, as Teams sends it; the service refuses Offline without (OST
+    // src/api/presence.rs).
+    QJsonObject body{{QStringLiteral("availability"), availability}};
+    if (availability == QLatin1String("Offline")) body.insert(QStringLiteral("activity"), QStringLiteral("OffWork"));
+    presenceCall(QStringLiteral("status"), "PUT", QStringLiteral("/v1/me/forceavailability/"), body, presenceBearer,
+                 [availability] { qInfo().noquote() << "status: the service took" << availability; });
 }
 
 void TeamsClient::publishNote(const QString &message, const QString &presenceBearer)

@@ -1395,6 +1395,7 @@ void Backend::setMyAvailability(const QString &availability)
     static const QStringList allowed{QStringLiteral("Available"), QStringLiteral("Busy"), QStringLiteral("DoNotDisturb"),
                                      QStringLiteral("BeRightBack"), QStringLiteral("Away"), QStringLiteral("Offline")};
     if (!allowed.contains(availability)) return;
+    qInfo().noquote() << "status: asking for" << availability;
     presenceToken([this, availability](const QString &token) {
         m_client.forceAvailability(availability, token);
         QTimer::singleShot(std::chrono::seconds(2), this, &Backend::pollPresence); // show the new state
