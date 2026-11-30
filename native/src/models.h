@@ -21,13 +21,14 @@ struct ConversationItem {
     QString lastFromMri;    // who sent the last message
     bool pinned = false;    // Teams "favorite": kept at the top
     bool muted = false;     // Teams "alerts" off: no notifications
+    bool notMember = false; // the service says we are no longer in this chat: it cannot be read, it is never unread
 };
 
 class ConversationModel : public QAbstractListModel
 {
     Q_OBJECT
 public:
-    enum Roles { IdRole = Qt::UserRole + 1, TitleRole, TypeRole, PreviewRole, LastActivityRole, UnreadRole, PeerRole, PinnedRole, MutedRole };
+    enum Roles { IdRole = Qt::UserRole + 1, TitleRole, TypeRole, PreviewRole, LastActivityRole, UnreadRole, PeerRole, PinnedRole, MutedRole, NotMemberRole };
     explicit ConversationModel(QObject *parent = nullptr);
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -38,6 +39,8 @@ public:
     void upsert(const ConversationItem &item);
     const ConversationItem *find(const QString &id) const;
     void setUnread(const QString &id, bool unread);
+    // The chat can no longer be read: marked so, and read for good.
+    void setNotMember(const QString &id);
     void setFlags(const QString &id, bool pinned, bool muted);
     void setTitle(const QString &id, const QString &title);
     void setPeer(const QString &id, const QString &peerMri);

@@ -85,6 +85,29 @@ private slots:
         QCOMPARE(m.unreadCount(), 1);
     }
 
+    void aChatWeAreNotInIsReadForGood()
+    {
+        ConversationModel m;
+        m.setItems({conversation("a", 300, false, true), conversation("b", 200, false, true)});
+        QCOMPARE(m.unreadCount(), 2);
+        QSignalSpy changed(&m, &QAbstractItemModel::dataChanged);
+
+        m.setNotMember("a");
+
+        QCOMPARE(m.unreadCount(), 1); // "a" can never be read: it is no longer unread
+        QVERIFY(m.find("a")->notMember);
+        QVERIFY(!m.find("a")->unread);
+        QVERIFY(!m.find("b")->notMember);
+        QCOMPARE(m.index(0).data(ConversationModel::NotMemberRole).toBool(), true);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(changed.first().at(2).value<QList<int>>(), QList<int>({ConversationModel::NotMemberRole, ConversationModel::UnreadRole}));
+
+        m.setNotMember("a"); // known already: no signal
+        QCOMPARE(changed.count(), 1);
+        m.setNotMember("nobody"); // not in the list: nothing happens
+        QCOMPARE(changed.count(), 1);
+    }
+
     void conversationFilterByTitleAndUnread()
     {
         ConversationModel m;

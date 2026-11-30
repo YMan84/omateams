@@ -38,21 +38,21 @@ Kirigami.Page {
         Kirigami.Action {
             icon.name: "list-add-user"
             text: qsTr("Add people…")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2
+            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
             displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: applicationWindow().addPeople(backend.currentConversationId)
         },
         Kirigami.Action {
             icon.name: "edit-rename"
             text: qsTr("Rename chat…")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2
+            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
             displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: applicationWindow().renameChat(backend.currentConversationId, backend.currentConversationTitle)
         },
         Kirigami.Action {
             icon.name: "im-kick-user"
             text: qsTr("Leave chat")
-            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2
+            visible: !backend.currentIsChannel && backend.currentMembers.length >= 2 && !backend.currentChatRemoved
             displayHint: Kirigami.DisplayHint.AlwaysHide
             onTriggered: applicationWindow().confirmLeave(backend.currentConversationId, backend.currentConversationTitle)
         }
@@ -141,6 +141,22 @@ Kirigami.Page {
 
         Kirigami.Separator { Layout.fillWidth: true }
 
+        // The service refuses this chat's messages: we are no longer in it (removed, or the chat was recreated).
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            Layout.margins: Kirigami.Units.smallSpacing
+            visible: backend.currentChatRemoved
+            type: Kirigami.MessageType.Warning
+            text: qsTr("You are no longer a member of this chat.")
+            actions: [
+                Kirigami.Action {
+                    icon.name: "view-hidden"
+                    text: qsTr("Remove from the list")
+                    onTriggered: backend.hideChat(backend.currentConversationId)
+                }
+            ]
+        }
+
         // The message being quoted in the next one (Teams "reply").
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -156,7 +172,7 @@ Kirigami.Page {
             target: backend.currentConversationId
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.smallSpacing
-            enabled: backend.currentConversationId !== ""
+            enabled: backend.currentConversationId !== "" && !backend.currentChatRemoved
             placeholderText: backend.currentIsChannel
                 ? qsTr("New post (Shift+Enter for a new line)")
                 : qsTr("Write a message (Shift+Enter for a new line)")

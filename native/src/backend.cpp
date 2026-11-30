@@ -391,6 +391,19 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         indexNext();
         return;
     }
+    // The service says we are no longer in this chat (403 AclCheckFailed): it can never be read or marked read, so it is
+    // read for good, and opening it says why. That is not an error to report.
+    // The service refuses the "hidden" property of some chats (400 "not allowed"): they are hidden on this computer instead.
+    const ChatExclusions::ErrorAction action = ChatExclusions::classifyError(context, httpStatus, message);
+    if (action.kind == ChatExclusions::ErrorAction::NotMember) {
+        markNotMember(action.id);
+        if (action.id == m_currentConversationId) setStatus({});
+        return;
+    }
+    if (action.kind == ChatExclusions::ErrorAction::HideRefused) {
+        if (!action.id.isEmpty()) hideLocally(action.id);
+        return;
+    }
     // Without the profile the list still works, only one-to-one titles are less precise.
     if (context == QLatin1String("profile")) m_client.fetchConversations();
     // The device registration expired (purple-teams notes this too): register it again.
@@ -427,6 +440,7 @@ void Backend::resetChatState()
     m_syncTimer.stop();
     m_lastSyncMs = 0;
     m_chatMembers.clear();
+    m_exclusions = ChatExclusions();
     m_people.clear();
     m_channelIds.clear();
     m_channels.setItems({});
@@ -461,7 +475,7 @@ void Backend::refresh()
     if (m_state != State::Connected) return;
     setStatus(tr("Refreshing..."));
     m_client.fetchConversations();
-    if (!m_currentConversationId.isEmpty()) m_client.fetchMessages(m_currentConversationId);
+    if (!m_currentConversationId.isEmpty() && !currentChatRemoved()) m_client.fetchMessages(m_currentConversationId);
 }
 
 void Backend::logout()
@@ -504,6 +518,9 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
     emit historyChanged();
     closeThread();
     emit currentConversationChanged();
+    emit currentChatRemovedChanged();
+    // A chat we are no longer in: the service refuses its messages, there is nothing to load.
+    if (m_exclusions.isNotMember(id)) { setStatus({}); return; }
     setStatus(tr("Loading messages..."));
     m_client.fetchMessages(id);
     if (!m_channelIds.contains(id)) m_client.fetchReadHorizons(id);
@@ -544,7 +561,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
             if (!parseConversation(selfContext(), v.toObject(), it, fromOther)) continue;
             m_lastSyncMs = qMax(m_lastSyncMs, it.lastActivity);
             if (m_channelIds.contains(it.id)) m_channels.updateActivity(it.id, it.lastActivity, it.unread);
-            else items.push_back(it);
+            else if (applyExclusions(it)) items.push_back(it);
         }
         m_conversations.setItems(items);
         setStatus(tr("Conversations: %1").arg(items.size()));
@@ -600,6 +617,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
         if (watching) it.unread = false;
         if (!newMessage && old && old->unread == it.unread && old->preview == it.preview) continue;
 
+        if (!applyExclusions(it)) { m_conversations.remove(it.id); continue; }
         m_conversations.upsert(it);
         if (!newMessage) continue;
         if (open) m_client.fetchMessages(it.id);
@@ -742,7 +760,7 @@ void Backend::sync()
     m_client.fetchConversations(qMax<qint64>(m_lastSyncMs - 1000, 1));
     // Reactions and edits do not change the conversation list: refresh the open
     // conversation every few ticks while the user looks at it.
-    if (++m_syncTicks % 3 == 0 && !m_currentConversationId.isEmpty()
+    if (++m_syncTicks % 3 == 0 && !m_currentConversationId.isEmpty() && !currentChatRemoved()
         && QGuiApplication::applicationState() == Qt::ApplicationActive)
     {
         m_client.fetchMessages(m_currentConversationId);
@@ -1509,8 +1527,38 @@ void Backend::muteChat(const QString &id, bool muted)
     m_conversations.setFlags(id, conv->pinned, muted);
 }
 
+bool Backend::applyExclusions(ConversationItem &it)
+{
+    if (m_exclusions.isHidden(it.id, it.lastActivity)) return false;
+    if (m_exclusions.isNotMember(it.id)) {
+        it.notMember = true;
+        it.unread = false; // it can never be read: it must not stay unread for ever
+    }
+    return true;
+}
+
+void Backend::markNotMember(const QString &id)
+{
+    const bool wasKnown = m_exclusions.isNotMember(id);
+    m_exclusions.addNotMember(id);
+    m_conversations.setNotMember(id);
+    if (!wasKnown) m_cacheSaveTimer.start();
+    if (id == m_currentConversationId) emit currentChatRemovedChanged();
+}
+
+void Backend::hideLocally(const QString &id)
+{
+    const ConversationItem *c = m_conversations.find(id);
+    m_exclusions.hide(id, c ? c->lastActivity : QDateTime::currentMSecsSinceEpoch());
+    m_conversations.remove(id);
+    if (m_currentConversationId == id) selectConversation(QString());
+    m_cacheSaveTimer.start();
+}
+
 void Backend::hideChat(const QString &id)
 {
+    // A chat we are no longer in cannot be hidden on the service (it refuses): hide it here.
+    if (m_exclusions.isNotMember(id)) { hideLocally(id); return; }
     m_client.setConversationProperty(id, QStringLiteral("hidden"), QStringLiteral("true"));
     m_conversations.remove(id);
     if (m_currentConversationId == id) selectConversation(QString());
@@ -1525,6 +1573,8 @@ void Backend::renameChat(const QString &id, const QString &title)
 
 void Backend::leaveChat(const QString &id)
 {
+    // Already out of it: there is nothing to leave, only the list entry to remove.
+    if (m_exclusions.isNotMember(id)) { hideLocally(id); return; }
     m_client.removeMember(id, selfMri());
     m_conversations.remove(id);
     if (m_currentConversationId == id) selectConversation(QString());
@@ -1711,7 +1761,7 @@ void Backend::saveStateCache()
     }
     const QJsonObject state{{QStringLiteral("version"), 1}, {QStringLiteral("self"), m_selfSkypeName}, {QStringLiteral("selfName"), m_selfDisplayName},
                             {QStringLiteral("conversations"), conversations}, {QStringLiteral("people"), people},
-                            {QStringLiteral("members"), members}, {QStringLiteral("channels"), channels}};
+                            {QStringLiteral("members"), members}, {QStringLiteral("channels"), channels}, {QStringLiteral("exclusions"), m_exclusions.toJson()}};
     QFile f(cacheDir() + QStringLiteral("/state.json"));
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(QJsonDocument(state).toJson(QJsonDocument::Compact));
 }
@@ -1736,8 +1786,12 @@ void Backend::loadStateCache()
         for (const auto &m : it.value().toArray()) list << m.toString();
         m_chatMembers.insert(it.key(), list);
     }
+    m_exclusions = ChatExclusions::fromJson(state.value(QLatin1String("exclusions")).toObject());
     QVector<ConversationItem> conversations;
-    for (const auto &v : state.value(QLatin1String("conversations")).toArray()) conversations.push_back(conversationFromJson(v.toObject()));
+    for (const auto &v : state.value(QLatin1String("conversations")).toArray()) {
+        ConversationItem it = conversationFromJson(v.toObject());
+        if (applyExclusions(it)) conversations.push_back(it);
+    }
     m_conversations.setItems(conversations);
     QVector<ChannelItem> channels;
     for (const auto &v : state.value(QLatin1String("channels")).toArray()) {

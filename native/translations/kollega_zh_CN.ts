@@ -15,7 +15,7 @@
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
-        <location filename="../src/backend.cpp" line="1044"/>
+        <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
         <translation>有人</translation>
@@ -26,17 +26,17 @@
         <translation>正在加载个人资料...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="409"/>
+        <location filename="../src/backend.cpp" line="422"/>
         <source>Chat session expired, renewing...</source>
         <translation>聊天会话已过期，正在续订...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="507"/>
+        <location filename="../src/backend.cpp" line="524"/>
         <source>Loading messages...</source>
         <translation>正在加载消息...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="532"/>
+        <location filename="../src/backend.cpp" line="549"/>
         <source>Loading conversations...</source>
         <translation>正在加载对话...</translation>
     </message>
@@ -46,13 +46,13 @@
         <translation>个人笔记</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="596"/>
+        <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
         <translation>聊天</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="596"/>
+        <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
         <translation>群聊</translation>
@@ -89,111 +89,111 @@
         <translation>正在连接...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="462"/>
+        <location filename="../src/backend.cpp" line="476"/>
         <source>Refreshing...</source>
         <translation>正在刷新...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="550"/>
+        <location filename="../src/backend.cpp" line="567"/>
         <source>Conversations: %1</source>
         <translation>对话：%1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="767"/>
-        <location filename="../src/backend.cpp" line="1282"/>
-        <location filename="../src/backend.cpp" line="1466"/>
+        <location filename="../src/backend.cpp" line="785"/>
+        <location filename="../src/backend.cpp" line="1300"/>
+        <location filename="../src/backend.cpp" line="1484"/>
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1044"/>
-        <location filename="../src/backend.h" line="119"/>
+        <location filename="../src/backend.cpp" line="1062"/>
+        <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
         <translation>%1 正在输入...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1076"/>
-        <location filename="../src/backend.cpp" line="1090"/>
+        <location filename="../src/backend.cpp" line="1094"/>
+        <location filename="../src/backend.cpp" line="1108"/>
         <source>Picture too large (20 MB at most).</source>
         <translation>图片过大（最多 20 MB）。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1086"/>
+        <location filename="../src/backend.cpp" line="1104"/>
         <source>Cannot read %1</source>
         <translation>无法读取 %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1132"/>
+        <location filename="../src/backend.cpp" line="1150"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
         <translation>此频道所属团队未知：无法上传文件。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1150"/>
+        <location filename="../src/backend.cpp" line="1168"/>
         <source>System default</source>
         <translation>系统默认</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1211"/>
+        <location filename="../src/backend.cpp" line="1229"/>
         <source>Meeting link not recognized.</source>
         <translation>无法识别会议链接。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1214"/>
+        <location filename="../src/backend.cpp" line="1232"/>
         <source>Push channel not connected: try again in a few seconds.</source>
         <translation>推送通道未连接：请几秒钟后重试。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1215"/>
+        <location filename="../src/backend.cpp" line="1233"/>
         <source>A call is already in progress.</source>
         <translation>已有一个通话正在进行。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1279"/>
+        <location filename="../src/backend.cpp" line="1297"/>
         <source>Download finished</source>
         <translation>下载完成</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1284"/>
+        <location filename="../src/backend.cpp" line="1302"/>
         <source>Show in folder</source>
         <translation>在文件夹中显示</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1293"/>
+        <location filename="../src/backend.cpp" line="1311"/>
         <source>This file has no downloadable link.</source>
         <translation>此文件没有可下载的链接。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1313"/>
+        <location filename="../src/backend.cpp" line="1331"/>
         <source>Download failed: %1</source>
         <translation>下载失败：%1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1318"/>
+        <location filename="../src/backend.cpp" line="1336"/>
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1336"/>
+        <location filename="../src/backend.cpp" line="1354"/>
         <source>Picture not downloaded yet.</source>
         <translation>图片尚未下载。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1341"/>
+        <location filename="../src/backend.cpp" line="1359"/>
         <source>Cannot save the picture.</source>
         <translation>无法保存图片。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1364"/>
+        <location filename="../src/backend.cpp" line="1382"/>
         <source>The camera turns on once the call is connected.</source>
         <translation>通话接通后摄像头将打开。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1371"/>
+        <location filename="../src/backend.cpp" line="1389"/>
         <source>Sharing starts once the call is connected.</source>
         <translation>通话接通后将开始共享。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1397"/>
+        <location filename="../src/backend.cpp" line="1415"/>
         <source>Open a chat with people to call them.</source>
         <translation>打开与他人的聊天即可呼叫他们。</translation>
     </message>
@@ -223,52 +223,52 @@
         <translation>语音邮件</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1570"/>
+        <location filename="../src/backend.cpp" line="1620"/>
         <source>Meeting: invalid title or times.</source>
         <translation>会议：标题或时间无效。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1595"/>
+        <location filename="../src/backend.cpp" line="1645"/>
         <source>Meeting not created (HTTP %1)</source>
         <translation>未能创建会议（HTTP %1）</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1626"/>
+        <location filename="../src/backend.cpp" line="1676"/>
         <source>In %1 minutes: %2</source>
         <translation>%1 分钟后：%2</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1626"/>
+        <location filename="../src/backend.cpp" line="1676"/>
         <source>meeting</source>
         <translation>会议</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1627"/>
+        <location filename="../src/backend.cpp" line="1677"/>
         <source>Starts at %1</source>
         <translation>%1 开始</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1630"/>
+        <location filename="../src/backend.cpp" line="1680"/>
         <source>Join</source>
         <translation>加入</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1634"/>
+        <location filename="../src/backend.cpp" line="1684"/>
         <source>Open chat</source>
         <translation>打开聊天</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1665"/>
+        <location filename="../src/backend.cpp" line="1715"/>
         <source>Event not found in the calendar (Graph).</source>
         <translation>在日历中未找到该事件（Graph）。</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1673"/>
+        <location filename="../src/backend.cpp" line="1723"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
         <translation>答复邀请失败（HTTP %1）</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1755"/>
+        <location filename="../src/backend.cpp" line="1809"/>
         <source>Saved data: %1 conversations (refreshing)</source>
         <translation>已保存的数据：%1 个对话（正在刷新）</translation>
     </message>
@@ -276,12 +276,12 @@
 <context>
     <name>CalendarModel</name>
     <message>
-        <location filename="../src/models.cpp" line="301"/>
+        <location filename="../src/models.cpp" line="313"/>
         <source>All day</source>
         <translation>全天</translation>
     </message>
     <message>
-        <location filename="../src/models.cpp" line="306"/>
+        <location filename="../src/models.cpp" line="318"/>
         <source>Today, %1</source>
         <translation>今天，%1</translation>
     </message>
@@ -390,17 +390,27 @@
         <translation>更早的消息</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="161"/>
+        <location filename="../qml/ChatPage.qml" line="150"/>
+        <source>You are no longer a member of this chat.</source>
+        <translation>你已不再是此聊天的成员。</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="154"/>
+        <source>Remove from the list</source>
+        <translation>从列表中移除</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="177"/>
         <source>New post (Shift+Enter for a new line)</source>
         <translation>新帖子（Shift+Enter 换行）</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="162"/>
+        <location filename="../qml/ChatPage.qml" line="178"/>
         <source>Write a message (Shift+Enter for a new line)</source>
         <translation>输入消息（Shift+Enter 换行）</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="189"/>
+        <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
         <translation>拖放到此处以添加附件</translation>
     </message>
@@ -1379,34 +1389,34 @@
 <context>
     <name>OAuth</name>
     <message>
-        <location filename="../src/oauth.cpp" line="392"/>
+        <location filename="../src/oauth.cpp" line="447"/>
         <source>Cannot save the session in the keychain: %1</source>
         <translation>无法将会话保存到密钥环：%1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="275"/>
+        <location filename="../src/oauth.cpp" line="312"/>
         <source>Sign-in not started: %1</source>
         <translation>登录未启动：%1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="298"/>
+        <location filename="../src/oauth.cpp" line="335"/>
         <source>The code has expired: try again.</source>
         <translation>代码已过期：请重试。</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="213"/>
-        <location filename="../src/oauth.cpp" line="238"/>
-        <location filename="../src/oauth.cpp" line="315"/>
+        <location filename="../src/oauth.cpp" line="226"/>
+        <location filename="../src/oauth.cpp" line="256"/>
+        <location filename="../src/oauth.cpp" line="352"/>
         <source>Sign-in failed: %1</source>
         <translation>登录失败：%1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="339"/>
+        <location filename="../src/oauth.cpp" line="376"/>
         <source>No session: sign in again.</source>
         <translation>没有会话：请重新登录。</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="363"/>
+        <location filename="../src/oauth.cpp" line="401"/>
         <source>Token for %1 not obtained: %2</source>
         <translation>未获取到 %1 的令牌：%2</translation>
     </message>

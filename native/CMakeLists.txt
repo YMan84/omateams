@@ -56,6 +56,8 @@ add_library(kollega_core STATIC
     src/calljson.h
     src/nativecall.cpp
     src/nativecall.h
+    src/chatexclusions.cpp
+    src/chatexclusions.h
     src/oauth.cpp
     src/oauth.h
     src/websignin.cpp

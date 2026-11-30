@@ -15,7 +15,7 @@
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
-        <location filename="../src/backend.cpp" line="1044"/>
+        <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
         <translation>Кто-то</translation>
@@ -26,17 +26,17 @@
         <translation>Загрузка профиля...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="409"/>
+        <location filename="../src/backend.cpp" line="422"/>
         <source>Chat session expired, renewing...</source>
         <translation>Сеанс чата истек, обновление...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="507"/>
+        <location filename="../src/backend.cpp" line="524"/>
         <source>Loading messages...</source>
         <translation>Загрузка сообщений...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="532"/>
+        <location filename="../src/backend.cpp" line="549"/>
         <source>Loading conversations...</source>
         <translation>Загрузка бесед...</translation>
     </message>
@@ -46,13 +46,13 @@
         <translation>Личные заметки</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="596"/>
+        <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
         <translation>Чат</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="596"/>
+        <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
         <translation>Групповой чат</translation>
@@ -89,111 +89,111 @@
         <translation>Подключение...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="462"/>
+        <location filename="../src/backend.cpp" line="476"/>
         <source>Refreshing...</source>
         <translation>Обновление...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="550"/>
+        <location filename="../src/backend.cpp" line="567"/>
         <source>Conversations: %1</source>
         <translation>Беседы: %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="767"/>
-        <location filename="../src/backend.cpp" line="1282"/>
-        <location filename="../src/backend.cpp" line="1466"/>
+        <location filename="../src/backend.cpp" line="785"/>
+        <location filename="../src/backend.cpp" line="1300"/>
+        <location filename="../src/backend.cpp" line="1484"/>
         <source>Open</source>
         <translation>Открыть</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1044"/>
-        <location filename="../src/backend.h" line="119"/>
+        <location filename="../src/backend.cpp" line="1062"/>
+        <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
         <translation>%1 печатает...</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1076"/>
-        <location filename="../src/backend.cpp" line="1090"/>
+        <location filename="../src/backend.cpp" line="1094"/>
+        <location filename="../src/backend.cpp" line="1108"/>
         <source>Picture too large (20 MB at most).</source>
         <translation>Изображение слишком большое (не более 20 МБ).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1086"/>
+        <location filename="../src/backend.cpp" line="1104"/>
         <source>Cannot read %1</source>
         <translation>Не удалось прочитать %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1132"/>
+        <location filename="../src/backend.cpp" line="1150"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
         <translation>Неизвестная команда для этого канала: не удалось отправить файл.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1150"/>
+        <location filename="../src/backend.cpp" line="1168"/>
         <source>System default</source>
         <translation>По умолчанию в системе</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1211"/>
+        <location filename="../src/backend.cpp" line="1229"/>
         <source>Meeting link not recognized.</source>
         <translation>Ссылка на собрание не распознана.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1214"/>
+        <location filename="../src/backend.cpp" line="1232"/>
         <source>Push channel not connected: try again in a few seconds.</source>
         <translation>Push-канал не подключен: повторите попытку через несколько секунд.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1215"/>
+        <location filename="../src/backend.cpp" line="1233"/>
         <source>A call is already in progress.</source>
         <translation>Звонок уже выполняется.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1279"/>
+        <location filename="../src/backend.cpp" line="1297"/>
         <source>Download finished</source>
         <translation>Скачивание завершено</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1284"/>
+        <location filename="../src/backend.cpp" line="1302"/>
         <source>Show in folder</source>
         <translation>Показать в папке</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1293"/>
+        <location filename="../src/backend.cpp" line="1311"/>
         <source>This file has no downloadable link.</source>
         <translation>У этого файла нет ссылки для скачивания.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1313"/>
+        <location filename="../src/backend.cpp" line="1331"/>
         <source>Download failed: %1</source>
         <translation>Ошибка скачивания: %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1318"/>
+        <location filename="../src/backend.cpp" line="1336"/>
         <source>Cannot write %1</source>
         <translation>Не удалось записать %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1336"/>
+        <location filename="../src/backend.cpp" line="1354"/>
         <source>Picture not downloaded yet.</source>
         <translation>Изображение еще не скачано.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1341"/>
+        <location filename="../src/backend.cpp" line="1359"/>
         <source>Cannot save the picture.</source>
         <translation>Не удалось сохранить изображение.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1364"/>
+        <location filename="../src/backend.cpp" line="1382"/>
         <source>The camera turns on once the call is connected.</source>
         <translation>Камера включится после подключения звонка.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1371"/>
+        <location filename="../src/backend.cpp" line="1389"/>
         <source>Sharing starts once the call is connected.</source>
         <translation>Демонстрация начнется после подключения звонка.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1397"/>
+        <location filename="../src/backend.cpp" line="1415"/>
         <source>Open a chat with people to call them.</source>
         <translation>Откройте чат с людьми, чтобы позвонить им.</translation>
     </message>
@@ -223,52 +223,52 @@
         <translation>голосовая почта</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1570"/>
+        <location filename="../src/backend.cpp" line="1620"/>
         <source>Meeting: invalid title or times.</source>
         <translation>Собрание: недопустимое название или время.</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1595"/>
+        <location filename="../src/backend.cpp" line="1645"/>
         <source>Meeting not created (HTTP %1)</source>
         <translation>Собрание не создано (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1626"/>
+        <location filename="../src/backend.cpp" line="1676"/>
         <source>In %1 minutes: %2</source>
         <translation>Через %1 мин: %2</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1626"/>
+        <location filename="../src/backend.cpp" line="1676"/>
         <source>meeting</source>
         <translation>собрание</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1627"/>
+        <location filename="../src/backend.cpp" line="1677"/>
         <source>Starts at %1</source>
         <translation>Начало в %1</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1630"/>
+        <location filename="../src/backend.cpp" line="1680"/>
         <source>Join</source>
         <translation>Присоединиться</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1634"/>
+        <location filename="../src/backend.cpp" line="1684"/>
         <source>Open chat</source>
         <translation>Открыть чат</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1665"/>
+        <location filename="../src/backend.cpp" line="1715"/>
         <source>Event not found in the calendar (Graph).</source>
         <translation>Событие не найдено в календаре (Graph).</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1673"/>
+        <location filename="../src/backend.cpp" line="1723"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
         <translation>Не удалось ответить на приглашение (HTTP %1)</translation>
     </message>
     <message>
-        <location filename="../src/backend.cpp" line="1755"/>
+        <location filename="../src/backend.cpp" line="1809"/>
         <source>Saved data: %1 conversations (refreshing)</source>
         <translation>Сохраненные данные: бесед — %1 (обновление)</translation>
     </message>
@@ -276,12 +276,12 @@
 <context>
     <name>CalendarModel</name>
     <message>
-        <location filename="../src/models.cpp" line="301"/>
+        <location filename="../src/models.cpp" line="313"/>
         <source>All day</source>
         <translation>Весь день</translation>
     </message>
     <message>
-        <location filename="../src/models.cpp" line="306"/>
+        <location filename="../src/models.cpp" line="318"/>
         <source>Today, %1</source>
         <translation>Сегодня, %1</translation>
     </message>
@@ -390,17 +390,27 @@
         <translation>Предыдущие сообщения</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="161"/>
+        <location filename="../qml/ChatPage.qml" line="150"/>
+        <source>You are no longer a member of this chat.</source>
+        <translation>Вы больше не участник этого чата.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="154"/>
+        <source>Remove from the list</source>
+        <translation>Удалить из списка</translation>
+    </message>
+    <message>
+        <location filename="../qml/ChatPage.qml" line="177"/>
         <source>New post (Shift+Enter for a new line)</source>
         <translation>Новая публикация (Shift+Enter — новая строка)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="162"/>
+        <location filename="../qml/ChatPage.qml" line="178"/>
         <source>Write a message (Shift+Enter for a new line)</source>
         <translation>Напишите сообщение (Shift+Enter — новая строка)</translation>
     </message>
     <message>
-        <location filename="../qml/ChatPage.qml" line="189"/>
+        <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
         <translation>Перетащите, чтобы прикрепить</translation>
     </message>
@@ -1379,34 +1389,34 @@
 <context>
     <name>OAuth</name>
     <message>
-        <location filename="../src/oauth.cpp" line="392"/>
+        <location filename="../src/oauth.cpp" line="447"/>
         <source>Cannot save the session in the keychain: %1</source>
         <translation>Не удалось сохранить сеанс в связке ключей: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="275"/>
+        <location filename="../src/oauth.cpp" line="312"/>
         <source>Sign-in not started: %1</source>
         <translation>Вход не начат: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="298"/>
+        <location filename="../src/oauth.cpp" line="335"/>
         <source>The code has expired: try again.</source>
         <translation>Срок действия кода истек: попробуйте снова.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="213"/>
-        <location filename="../src/oauth.cpp" line="238"/>
-        <location filename="../src/oauth.cpp" line="315"/>
+        <location filename="../src/oauth.cpp" line="226"/>
+        <location filename="../src/oauth.cpp" line="256"/>
+        <location filename="../src/oauth.cpp" line="352"/>
         <source>Sign-in failed: %1</source>
         <translation>Ошибка входа: %1</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="339"/>
+        <location filename="../src/oauth.cpp" line="376"/>
         <source>No session: sign in again.</source>
         <translation>Нет сеанса: войдите снова.</translation>
     </message>
     <message>
-        <location filename="../src/oauth.cpp" line="363"/>
+        <location filename="../src/oauth.cpp" line="401"/>
         <source>Token for %1 not obtained: %2</source>
         <translation>Токен для %1 не получен: %2</translation>
     </message>

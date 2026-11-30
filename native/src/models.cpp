@@ -24,6 +24,7 @@ QVariant ConversationModel::data(const QModelIndex &index, int role) const
     case MutedRole: return it.muted;
     case UnreadRole: return it.unread;
     case PeerRole: return it.peerMri;
+    case NotMemberRole: return it.notMember;
     }
     return {};
 }
@@ -31,7 +32,7 @@ QVariant ConversationModel::data(const QModelIndex &index, int role) const
 QHash<int, QByteArray> ConversationModel::roleNames() const
 {
     return {{IdRole, "id"}, {TitleRole, "title"}, {TypeRole, "type"}, {PreviewRole, "preview"},
-            {LastActivityRole, "lastActivity"}, {UnreadRole, "unread"}, {PeerRole, "peer"}, {PinnedRole, "pinned"}, {MutedRole, "muted"}};
+            {LastActivityRole, "lastActivity"}, {UnreadRole, "unread"}, {PeerRole, "peer"}, {PinnedRole, "pinned"}, {MutedRole, "muted"}, {NotMemberRole, "notMember"}};
 }
 
 void ConversationModel::setItems(const QVector<ConversationItem> &items)
@@ -88,6 +89,17 @@ void ConversationModel::setUnread(const QString &id, bool unread)
         m_items[i].unread = unread;
         const QModelIndex idx = index(i);
         emit dataChanged(idx, idx, {UnreadRole});
+    }
+}
+
+void ConversationModel::setNotMember(const QString &id)
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items[i].id != id || (m_items[i].notMember && !m_items[i].unread)) continue;
+        m_items[i].notMember = true;
+        m_items[i].unread = false;
+        const QModelIndex idx = index(i);
+        emit dataChanged(idx, idx, {NotMemberRole, UnreadRole});
     }
 }
 

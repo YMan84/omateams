@@ -18,6 +18,7 @@
 #include "demo.h"
 #include "screencast.h"
 #include "models.h"
+#include "chatexclusions.h"
 #include "oauth.h"
 #include "teamsclient.h"
 #include "trouter.h"
@@ -46,6 +47,8 @@ private:
     Q_PROPERTY(QString currentConversationTitle READ currentConversationTitle NOTIFY currentConversationChanged)
     Q_PROPERTY(QString selfDisplayName READ selfDisplayName NOTIFY selfChanged)
     Q_PROPERTY(bool currentIsChannel READ currentIsChannel NOTIFY currentConversationChanged)
+    // The service says we are no longer a member of the open chat: its messages cannot be read.
+    Q_PROPERTY(bool currentChatRemoved READ currentChatRemoved NOTIFY currentChatRemovedChanged)
     // Search inside the open chat: the messages loaded so far, filtered by text.
     Q_PROPERTY(QSortFilterProxyModel* filteredMessages READ filteredMessages CONSTANT)
     Q_PROPERTY(QString chatFilter READ chatFilter WRITE setChatFilter NOTIFY chatFilterChanged)
@@ -106,6 +109,7 @@ public:
     QString currentConversationTitle() const { return Demo::title(m_currentConversationTitle); }
     QString selfDisplayName() const { return Demo::name(m_selfDisplayName); }
     bool currentIsChannel() const { return m_channelIds.contains(m_currentConversationId); }
+    bool currentChatRemoved() const { return m_exclusions.isNotMember(m_currentConversationId); }
     bool hasMoreHistory() const { return m_hasMoreHistory; }
     QSortFilterProxyModel *filteredMessages() { return &m_filteredMessages; }
     QString chatFilter() const { return m_chatFilter; }
@@ -260,6 +264,7 @@ signals:
     void errorMessageChanged();
     void deviceCodeChanged();
     void currentConversationChanged();
+    void currentChatRemovedChanged();
     void historyChanged();
     void currentThreadChanged();
     void calendarChanged();
@@ -291,6 +296,11 @@ private:
     void onClientError(const QString &context, int httpStatus, const QString &message);
     void onAuthFailed(const QString &message, bool sessionLost);
     void resetChatState();
+    // Chats the service will not let us use (see chatexclusions.h): hidden here, or read for good because we are not in them.
+    // false = the chat is not to be listed.
+    bool applyExclusions(ConversationItem &it);
+    void markNotMember(const QString &id);
+    void hideLocally(const QString &id);
     void handleSelf(const QJsonObject &props);
     void handleConversations(const QJsonArray &arr, bool incremental);
     void handleMessages(const QString &conversationId, const QJsonArray &arr, bool older);
@@ -324,6 +334,7 @@ private:
     void saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items);
     bool loadMessagesCache(const QString &conversationId);
     QTimer m_cacheSaveTimer;
+    ChatExclusions m_exclusions;
     bool m_messagesFromCache = false;
     void scheduleSync();
     void sync();
