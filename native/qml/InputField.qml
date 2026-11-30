@@ -21,7 +21,8 @@ QQC2.TextField {
         radius: theme.radius
         color: theme.panel
         border.width: 1
-        border.color: field.activeFocus ? theme.accent : theme.line
+        // Focused, as the message box (TextBox): three quarters of the way to the accent.
+        border.color: field.activeFocus ? theme.mix(theme.line, theme.accent, 0.75) : theme.line
         Glyph {
             visible: field.glyph !== ""
             name: field.glyph
