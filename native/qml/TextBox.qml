@@ -17,6 +17,7 @@ QQC2.TextArea {
         radius: theme.radius
         color: theme.panel
         border.width: 1
-        border.color: area.activeFocus ? theme.accent : theme.line
+        // The same thin line focused or not: an accent frame around the message box looked loud.
+        border.color: theme.line
     }
 }
