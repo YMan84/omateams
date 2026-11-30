@@ -1,7 +1,7 @@
 [Global]
-IconName=io.github.andreacimino.kollega
-Comment=Kollega
-Name=Kollega
+IconName=omateams
+Comment=OmaTeams
+Name=OmaTeams
 
 [Event/newMessage]
 Name=Nuovo messaggio

@@ -7,7 +7,7 @@
 
 class QProcess;
 
-// Runs kollega-signin: a small QtWebEngine program that opens Microsoft's sign-in page, stops at the
+// Runs omateams-signin: a small QtWebEngine program that opens Microsoft's sign-in page, stops at the
 // return address (before the page behind it loads), prints that address and exits. The app itself
 // has no browser engine; the helper runs only while signing in, and silently (no window) every few
 // hours to renew the 24-hour browser sign-in from its saved Microsoft session.
@@ -31,6 +31,10 @@ public:
     static QString helperPath();
     // Forgets the helper's Microsoft session (cookies), on sign-out.
     static void forgetSession();
+    // The helper's Microsoft session from before the rename (`<dataDir>/kollega-signin`) is moved
+    // to `<dataDir>/omateams-signin`, so the renamed app needs no new sign-in. Nothing is done when
+    // the new folder exists already. Returns whether it was moved.
+    static bool takeOverLegacySession(const QString &dataDir);
 
 private:
     void finish(const QString &returnUrl, const QString &error, bool cancelled);

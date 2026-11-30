@@ -9,7 +9,7 @@
 #include <QProcessEnvironment>
 #include <QStandardPaths>
 
-// Exit codes of kollega-signin: 0 the return address was printed, 2 the window was closed,
+// Exit codes of omateams-signin: 0 the return address was printed, 2 the window was closed,
 // 3 a silent run found no answer in time.
 namespace {
 constexpr int kExitCancelled = 2;
@@ -30,16 +30,23 @@ SignInHelper::~SignInHelper()
 
 QString SignInHelper::helperPath()
 {
-    const QString next = QCoreApplication::applicationDirPath() + QStringLiteral("/kollega-signin");
+    const QString next = QCoreApplication::applicationDirPath() + QStringLiteral("/omateams-signin");
     if (QFileInfo(next).isExecutable()) return next;
-    return QStandardPaths::findExecutable(QStringLiteral("kollega-signin"));
+    return QStandardPaths::findExecutable(QStringLiteral("omateams-signin"));
 }
 
 void SignInHelper::forgetSession()
 {
-    // The helper's application name is kollega-signin: its cookies and cache live under that name.
-    QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/kollega-signin")).removeRecursively();
-    QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/kollega-signin")).removeRecursively();
+    // The helper's application name is omateams-signin: its cookies and cache live under that name.
+    QDir(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/omateams-signin")).removeRecursively();
+    QDir(QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/omateams-signin")).removeRecursively();
+}
+
+bool SignInHelper::takeOverLegacySession(const QString &dataDir)
+{
+    const QDir dir(dataDir);
+    if (dir.exists(QStringLiteral("omateams-signin")) || !dir.exists(QStringLiteral("kollega-signin"))) return false;
+    return QDir().rename(dir.filePath(QStringLiteral("kollega-signin")), dir.filePath(QStringLiteral("omateams-signin")));
 }
 
 void SignInHelper::run(const QUrl &url, bool silent, Done done)
@@ -50,7 +57,7 @@ void SignInHelper::run(const QUrl &url, bool silent, Done done)
     }
     const QString program = helperPath();
     if (program.isEmpty()) {
-        done(QString(), tr("The sign-in helper (kollega-signin) was not found."), false);
+        done(QString(), tr("The sign-in helper (omateams-signin) was not found."), false);
         return;
     }
     m_done = std::move(done);

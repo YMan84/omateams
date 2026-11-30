@@ -1,49 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="de">
+<TS version="2.1" language="pt_BR">
 <context>
     <name>Backend</name>
     <message>
         <location filename="../src/backend.cpp" line="228"/>
         <source>Incoming call</source>
-        <translation>Eingehender Anruf</translation>
+        <translation>Chamada recebida</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <source>%1 is calling you</source>
-        <translation>%1 ruft Sie an</translation>
+        <translation>%1 está ligando para você</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
-        <translation>Jemand</translation>
+        <translation>Alguém</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="366"/>
         <source>Loading profile...</source>
-        <translation>Profil wird geladen...</translation>
+        <translation>Carregando perfil...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="422"/>
         <source>Chat session expired, renewing...</source>
-        <translation>Chatsitzung abgelaufen, wird erneuert...</translation>
+        <translation>Sessão do chat expirada, renovando...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="524"/>
         <source>Loading messages...</source>
-        <translation>Nachrichten werden geladen...</translation>
+        <translation>Carregando mensagens...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="549"/>
         <source>Loading conversations...</source>
-        <translation>Unterhaltungen werden geladen...</translation>
+        <translation>Carregando conversas...</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="105"/>
         <source>Personal notes</source>
-        <translation>Persönliche Notizen</translation>
+        <translation>Anotações pessoais</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="613"/>
@@ -55,222 +55,222 @@
         <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
-        <translation>Gruppenchat</translation>
+        <translation>Chat em grupo</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="117"/>
         <source>📷 Picture</source>
-        <translation>📷 Bild</translation>
+        <translation>📷 Imagem</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="177"/>
         <source>This message was deleted.</source>
-        <translation>Diese Nachricht wurde gelöscht.</translation>
+        <translation>Esta mensagem foi excluída.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="47"/>
         <location filename="../src/chatparser.cpp" line="63"/>
         <source>You</source>
-        <translation>Sie</translation>
+        <translation>Você</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="233"/>
         <source>Answer</source>
-        <translation>Annehmen</translation>
+        <translation>Atender</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="235"/>
         <source>Decline</source>
-        <translation>Ablehnen</translation>
+        <translation>Recusar</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="341"/>
         <source>Connecting...</source>
-        <translation>Verbindung wird hergestellt...</translation>
+        <translation>Conectando...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="476"/>
         <source>Refreshing...</source>
-        <translation>Wird aktualisiert...</translation>
+        <translation>Atualizando...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="567"/>
         <source>Conversations: %1</source>
-        <translation>Unterhaltungen: %1</translation>
+        <translation>Conversas: %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="785"/>
         <location filename="../src/backend.cpp" line="1300"/>
         <location filename="../src/backend.cpp" line="1484"/>
         <source>Open</source>
-        <translation>Öffnen</translation>
+        <translation>Abrir</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
-        <translation>%1 schreibt...</translation>
+        <translation>%1 está digitando...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1094"/>
         <location filename="../src/backend.cpp" line="1108"/>
         <source>Picture too large (20 MB at most).</source>
-        <translation>Bild zu groß (höchstens 20 MB).</translation>
+        <translation>Imagem muito grande (no máximo 20 MB).</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1104"/>
         <source>Cannot read %1</source>
-        <translation>%1 kann nicht gelesen werden</translation>
+        <translation>Não é possível ler %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1150"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
-        <translation>Unbekanntes Team für diesen Kanal: Die Datei kann nicht hochgeladen werden.</translation>
+        <translation>Equipe deste canal desconhecida: não é possível carregar o arquivo.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1168"/>
         <source>System default</source>
-        <translation>Systemstandard</translation>
+        <translation>Padrão do sistema</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1229"/>
         <source>Meeting link not recognized.</source>
-        <translation>Besprechungslink nicht erkannt.</translation>
+        <translation>Link da reunião não reconhecido.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1232"/>
         <source>Push channel not connected: try again in a few seconds.</source>
-        <translation>Push-Kanal nicht verbunden: Versuchen Sie es in ein paar Sekunden erneut.</translation>
+        <translation>Canal push não conectado: tente novamente em alguns segundos.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1233"/>
         <source>A call is already in progress.</source>
-        <translation>Es läuft bereits ein Anruf.</translation>
+        <translation>Já há uma chamada em andamento.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1297"/>
         <source>Download finished</source>
-        <translation>Download abgeschlossen</translation>
+        <translation>Download concluído</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1302"/>
         <source>Show in folder</source>
-        <translation>In Ordner anzeigen</translation>
+        <translation>Mostrar na pasta</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1311"/>
         <source>This file has no downloadable link.</source>
-        <translation>Diese Datei hat keinen Downloadlink.</translation>
+        <translation>Este arquivo não tem um link para download.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1331"/>
         <source>Download failed: %1</source>
-        <translation>Download fehlgeschlagen: %1</translation>
+        <translation>Falha no download: %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1336"/>
         <source>Cannot write %1</source>
-        <translation>%1 kann nicht geschrieben werden</translation>
+        <translation>Não é possível gravar %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1354"/>
         <source>Picture not downloaded yet.</source>
-        <translation>Bild noch nicht heruntergeladen.</translation>
+        <translation>Imagem ainda não baixada.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1359"/>
         <source>Cannot save the picture.</source>
-        <translation>Das Bild kann nicht gespeichert werden.</translation>
+        <translation>Não é possível salvar a imagem.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1382"/>
         <source>The camera turns on once the call is connected.</source>
-        <translation>Die Kamera wird eingeschaltet, sobald der Anruf verbunden ist.</translation>
+        <translation>A câmera é ligada assim que a chamada for conectada.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1389"/>
         <source>Sharing starts once the call is connected.</source>
-        <translation>Die Freigabe beginnt, sobald der Anruf verbunden ist.</translation>
+        <translation>O compartilhamento começa assim que a chamada for conectada.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1415"/>
         <source>Open a chat with people to call them.</source>
-        <translation>Öffnen Sie einen Chat mit Personen, um sie anzurufen.</translation>
+        <translation>Abra um chat com pessoas para ligar para elas.</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="271"/>
         <source>mentioned you</source>
-        <translation>hat Sie erwähnt</translation>
+        <translation>mencionou você</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="272"/>
         <source>reacted %1 to your message</source>
-        <translation>hat mit %1 auf Ihre Nachricht reagiert</translation>
+        <translation>reagiu com %1 à sua mensagem</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="273"/>
         <source>replied</source>
-        <translation>hat geantwortet</translation>
+        <translation>respondeu</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="274"/>
         <source>missed call</source>
-        <translation>verpasster Anruf</translation>
+        <translation>chamada perdida</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="275"/>
         <source>voicemail</source>
-        <translation>Voicemail</translation>
+        <translation>mensagem de voz</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1620"/>
         <source>Meeting: invalid title or times.</source>
-        <translation>Besprechung: ungültiger Titel oder ungültige Zeiten.</translation>
+        <translation>Reunião: título ou horários inválidos.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1645"/>
         <source>Meeting not created (HTTP %1)</source>
-        <translation>Besprechung nicht erstellt (HTTP %1)</translation>
+        <translation>Reunião não criada (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>In %1 minutes: %2</source>
-        <translation>In %1 Minuten: %2</translation>
+        <translation>Em %1 minutos: %2</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>meeting</source>
-        <translation>Besprechung</translation>
+        <translation>reunião</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1677"/>
         <source>Starts at %1</source>
-        <translation>Beginnt um %1</translation>
+        <translation>Começa às %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1680"/>
         <source>Join</source>
-        <translation>Teilnehmen</translation>
+        <translation>Ingressar</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1684"/>
         <source>Open chat</source>
-        <translation>Chat öffnen</translation>
+        <translation>Abrir chat</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1715"/>
         <source>Event not found in the calendar (Graph).</source>
-        <translation>Ereignis im Kalender nicht gefunden (Graph).</translation>
+        <translation>Evento não encontrado no calendário (Graph).</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1723"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
-        <translation>Antwort auf die Einladung fehlgeschlagen (HTTP %1)</translation>
+        <translation>Falha ao responder ao convite (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1809"/>
         <source>Saved data: %1 conversations (refreshing)</source>
-        <translation>Gespeicherte Daten: %1 Unterhaltungen (wird aktualisiert)</translation>
+        <translation>Dados salvos: %1 conversas (atualizando)</translation>
     </message>
 </context>
 <context>
@@ -278,12 +278,12 @@
     <message>
         <location filename="../src/models.cpp" line="313"/>
         <source>All day</source>
-        <translation>Ganztägig</translation>
+        <translation>Dia inteiro</translation>
     </message>
     <message>
         <location filename="../src/models.cpp" line="318"/>
         <source>Today, %1</source>
-        <translation>Heute, %1</translation>
+        <translation>Hoje, %1</translation>
     </message>
 </context>
 <context>
@@ -291,42 +291,42 @@
     <message>
         <location filename="../src/callengine.cpp" line="243"/>
         <source>GStreamer: could not start the audio</source>
-        <translation>GStreamer: Audio konnte nicht gestartet werden</translation>
+        <translation>GStreamer: não foi possível iniciar o áudio</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="387"/>
         <source>Camera not available</source>
-        <translation>Kamera nicht verfügbar</translation>
+        <translation>Câmera não disponível</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="412"/>
         <source>Screen sharing not started</source>
-        <translation>Bildschirmfreigabe nicht gestartet</translation>
+        <translation>Compartilhamento de tela não iniciado</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="532"/>
         <source>WebRTC offer not created</source>
-        <translation>WebRTC-Angebot nicht erstellt</translation>
+        <translation>oferta WebRTC não criada</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="654"/>
         <source>invalid SDP answer</source>
-        <translation>ungültige SDP-Antwort</translation>
+        <translation>resposta SDP inválida</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="665"/>
         <source>SDP answer not applicable: </source>
-        <translation>SDP-Antwort nicht anwendbar: </translation>
+        <translation>resposta SDP não aplicável: </translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="687"/>
         <source>invalid renegotiation offer</source>
-        <translation>ungültiges Neuverhandlungsangebot</translation>
+        <translation>oferta de renegociação inválida</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="723"/>
         <source>renegotiation answer not created</source>
-        <translation>Neuverhandlungsantwort nicht erstellt</translation>
+        <translation>resposta de renegociação não criada</translation>
     </message>
 </context>
 <context>
@@ -334,7 +334,7 @@
     <message>
         <location filename="../qml/CallPage.qml" line="50"/>
         <source>The other person is not sending video</source>
-        <translation>Die andere Person sendet kein Video</translation>
+        <translation>A outra pessoa não está enviando vídeo</translation>
     </message>
 </context>
 <context>
@@ -347,76 +347,76 @@
     <message>
         <location filename="../qml/ChatPage.qml" line="19"/>
         <source>Search in chat</source>
-        <translation>Im Chat suchen</translation>
+        <translation>Pesquisar no chat</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="26"/>
         <source>Call</source>
-        <translation>Anrufen</translation>
+        <translation>Ligar</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="33"/>
         <source>Video call</source>
-        <translation>Videoanruf</translation>
+        <translation>Chamada de vídeo</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="40"/>
         <source>Add people…</source>
-        <translation>Personen hinzufügen…</translation>
+        <translation>Adicionar pessoas…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="47"/>
         <source>Rename chat…</source>
-        <translation>Chat umbenennen…</translation>
+        <translation>Renomear chat…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="54"/>
         <source>Leave chat</source>
-        <translation>Chat verlassen</translation>
+        <translation>Sair do chat</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="72"/>
         <source>Search in this chat</source>
-        <translation>In diesem Chat suchen</translation>
+        <translation>Pesquisar neste chat</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="79"/>
         <source>%1 found</source>
-        <translation>%1 gefunden</translation>
+        <translation>%1 encontrados</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="87"/>
         <source>Older messages</source>
-        <translation>Ältere Nachrichten</translation>
+        <translation>Mensagens anteriores</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="150"/>
         <source>You are no longer a member of this chat.</source>
-        <translation>Sie sind kein Mitglied dieses Chats mehr.</translation>
+        <translation>Você não é mais membro deste chat.</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="154"/>
         <source>Remove from the list</source>
-        <translation>Aus der Liste entfernen</translation>
+        <translation>Remover da lista</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="177"/>
         <source>New post (Shift+Enter for a new line)</source>
-        <translation>Neuer Beitrag (Umschalt+Eingabe für eine neue Zeile)</translation>
+        <translation>Nova postagem (Shift+Enter para uma nova linha)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="178"/>
         <source>Write a message (Shift+Enter for a new line)</source>
-        <translation>Nachricht schreiben (Umschalt+Eingabe für eine neue Zeile)</translation>
+        <translation>Escreva uma mensagem (Shift+Enter para uma nova linha)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
-        <translation>Zum Anhängen hier ablegen</translation>
+        <translation>Solte para anexar</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">Zum Senden hier ablegen</translation>
+        <translation type="vanished">Solte para enviar</translation>
     </message>
 </context>
 <context>
@@ -424,17 +424,17 @@
     <message>
         <location filename="../qml/Composer.qml" line="112"/>
         <source>Choose a picture</source>
-        <translation>Bild auswählen</translation>
+        <translation>Escolher uma imagem</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="114"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</source>
-        <translation>Bilder (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
+        <translation>Imagens (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="120"/>
         <source>Choose a file to share</source>
-        <translation>Datei zum Teilen auswählen</translation>
+        <translation>Escolher um arquivo para compartilhar</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="130"/>
@@ -444,22 +444,22 @@
     <message>
         <location filename="../qml/Composer.qml" line="160"/>
         <source>Attach (pictures can also be pasted with Ctrl+V)</source>
-        <translation>Anhängen (Bilder können auch mit Strg+V eingefügt werden)</translation>
+        <translation>Anexar (imagens também podem ser coladas com Ctrl+V)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="164"/>
         <source>Picture…</source>
-        <translation>Bild…</translation>
+        <translation>Imagem…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="165"/>
         <source>File (OneDrive/SharePoint)…</source>
-        <translation>Datei (OneDrive/SharePoint)…</translation>
+        <translation>Arquivo (OneDrive/SharePoint)…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="239"/>
         <source>Send</source>
-        <translation>Senden</translation>
+        <translation>Enviar</translation>
     </message>
 </context>
 <context>
@@ -468,19 +468,19 @@
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity</source>
-        <translation>Aktivität</translation>
+        <translation>Atividade</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="133"/>
         <source>Calendar</source>
-        <translation>Kalender</translation>
+        <translation>Calendário</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="132"/>
         <source>Teams</source>
-        <translation>Teams</translation>
+        <translation>Equipes</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
@@ -491,94 +491,94 @@
     <message>
         <location filename="../qml/ConversationsPage.qml" line="32"/>
         <source>New chat</source>
-        <translation>Neuer Chat</translation>
+        <translation>Novo chat</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="38"/>
         <source>Refresh</source>
-        <translation>Aktualisieren</translation>
+        <translation>Atualizar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="44"/>
         <source>Test call</source>
-        <translation>Testanruf</translation>
+        <translation>Chamada de teste</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="51"/>
         <source>Start at login</source>
-        <translation>Bei der Anmeldung starten</translation>
+        <translation>Iniciar ao entrar no sistema</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="59"/>
         <source>Settings…</source>
-        <translation>Einstellungen…</translation>
+        <translation>Configurações…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="65"/>
         <source>Sign out</source>
-        <translation>Abmelden</translation>
+        <translation>Sair</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Available</source>
-        <translation>Verfügbar</translation>
+        <translation>Disponível</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Busy</source>
-        <translation>Beschäftigt</translation>
+        <translation>Ocupado</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Do not disturb</source>
-        <translation>Nicht stören</translation>
+        <translation>Não incomodar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>Presenting</source>
-        <translation>Präsentiert</translation>
+        <translation>Apresentando</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>In a call</source>
-        <translation>In einem Anruf</translation>
+        <translation>Em uma chamada</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <source>In a meeting</source>
-        <translation>In einer Besprechung</translation>
+        <translation>Em uma reunião</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Be right back</source>
-        <translation>Bin gleich zurück</translation>
+        <translation>Volto logo</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Away</source>
-        <translation>Abwesend</translation>
+        <translation>Ausente</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="100"/>
         <source>Set status</source>
-        <translation>Status festlegen</translation>
+        <translation>Definir status</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Appear offline</source>
-        <translation>Als offline anzeigen</translation>
+        <translation>Aparecer offline</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="123"/>
         <source>Status message…</source>
-        <translation>Statusmeldung…</translation>
+        <translation>Mensagem de status…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="131"/>
@@ -588,17 +588,17 @@
     <message>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity (%1)</source>
-        <translation>Aktivität (%1)</translation>
+        <translation>Atividade (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="144"/>
         <source>Search chats and messages</source>
-        <translation>Chats und Nachrichten durchsuchen</translation>
+        <translation>Pesquisar chats e mensagens</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="158"/>
         <source>Unread only</source>
-        <translation>Nur ungelesene</translation>
+        <translation>Somente não lidos</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="165"/>
@@ -608,142 +608,142 @@
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages (%1)</source>
-        <translation>Nachrichten (%1)</translation>
+        <translation>Mensagens (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages</source>
-        <translation>Nachrichten</translation>
+        <translation>Mensagens</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="171"/>
         <source>reading the other chats…</source>
-        <translation>die anderen Chats werden gelesen…</translation>
+        <translation>lendo os outros chats…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="176"/>
         <source>All</source>
-        <translation>Alle</translation>
+        <translation>Tudo</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="177"/>
         <source>Mentions</source>
-        <translation>Erwähnungen</translation>
+        <translation>Menções</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="178"/>
         <source>Replies</source>
-        <translation>Antworten</translation>
+        <translation>Respostas</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="179"/>
         <source>Reactions</source>
-        <translation>Reaktionen</translation>
+        <translation>Reações</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="185"/>
         <source>Mark all as read</source>
-        <translation>Alle als gelesen markieren</translation>
+        <translation>Marcar tudo como lido</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="195"/>
         <source>New meeting</source>
-        <translation>Neue Besprechung</translation>
+        <translation>Nova reunião</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="201"/>
         <source>Previous week</source>
-        <translation>Vorherige Woche</translation>
+        <translation>Semana anterior</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="211"/>
         <source>Today</source>
-        <translation>Heute</translation>
+        <translation>Hoje</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="218"/>
         <source>Next week</source>
-        <translation>Nächste Woche</translation>
+        <translation>Próxima semana</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="240"/>
         <source>Error</source>
-        <translation>Fehler</translation>
+        <translation>Erro</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No messages found</source>
-        <translation>Keine Nachrichten gefunden</translation>
+        <translation>Nenhuma mensagem encontrada</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No activity</source>
-        <translation>Keine Aktivität</translation>
+        <translation>Nenhuma atividade</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No events this week</source>
-        <translation>Keine Termine diese Woche</translation>
+        <translation>Nenhum evento nesta semana</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No teams</source>
-        <translation>Keine Teams</translation>
+        <translation>Nenhuma equipe</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No chats</source>
-        <translation>Keine Chats</translation>
+        <translation>Nenhum chat</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="388"/>
         <source>(no title)</source>
-        <translation>(ohne Titel)</translation>
+        <translation>(sem título)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="403"/>
         <source>Join</source>
-        <translation>Teilnehmen</translation>
+        <translation>Ingressar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Unpin</source>
-        <translation>Lösen</translation>
+        <translation>Desafixar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Pin</source>
-        <translation>Anheften</translation>
+        <translation>Fixar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Unmute</source>
-        <translation>Stummschaltung aufheben</translation>
+        <translation>Ativar som</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Mute</source>
-        <translation>Stummschalten</translation>
+        <translation>Silenciar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="478"/>
         <source>Hide</source>
-        <translation>Ausblenden</translation>
+        <translation>Ocultar</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="480"/>
         <source>Rename…</source>
-        <translation>Umbenennen…</translation>
+        <translation>Renomear…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="481"/>
         <source>Add people…</source>
-        <translation>Personen hinzufügen…</translation>
+        <translation>Adicionar pessoas…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="482"/>
         <source>Leave</source>
-        <translation>Verlassen</translation>
+        <translation>Sair</translation>
     </message>
 </context>
 <context>
@@ -757,36 +757,36 @@
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Available</source>
-        <translation>Verfügbar</translation>
+        <translation>Disponível</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Busy</source>
-        <translation>Beschäftigt</translation>
+        <translation>Ocupado</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Do not disturb</source>
-        <translation>Nicht stören</translation>
+        <translation>Não incomodar</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Be right back</source>
-        <translation>Bin gleich zurück</translation>
+        <translation>Volto logo</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Away</source>
-        <translation>Abwesend</translation>
+        <translation>Ausente</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <source>Appear offline</source>
-        <translation>Als offline anzeigen</translation>
+        <translation>Aparecer offline</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="32"/>
@@ -796,27 +796,27 @@
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a call</source>
-        <translation>In einem Anruf</translation>
+        <translation>Em uma chamada</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a meeting</source>
-        <translation>In einer Besprechung</translation>
+        <translation>Em uma reunião</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="34"/>
         <source>Presenting</source>
-        <translation>Präsentiert</translation>
+        <translation>Apresentando</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>1 unread chat</source>
-        <translation>1 ungelesener Chat</translation>
+        <translation>1 chat não lido</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>%1 unread chats</source>
-        <translation>%1 ungelesene Chats</translation>
+        <translation>%1 chats não lidos</translation>
     </message>
 </context>
 <context>
@@ -824,42 +824,42 @@
     <message>
         <location filename="../src/fileuploader.cpp" line="45"/>
         <source>Another file is being uploaded.</source>
-        <translation>Es wird bereits eine andere Datei hochgeladen.</translation>
+        <translation>Outro arquivo está sendo carregado.</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="47"/>
         <source>Cannot read %1</source>
-        <translation>%1 kann nicht gelesen werden</translation>
+        <translation>Não é possível ler %1</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="71"/>
         <source>Channel folder not found: </source>
-        <translation>Kanalordner nicht gefunden: </translation>
+        <translation>Pasta do canal não encontrada: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="90"/>
         <source>Upload not started: </source>
-        <translation>Upload nicht gestartet: </translation>
+        <translation>Carregamento não iniciado: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="111"/>
         <source>Upload interrupted: </source>
-        <translation>Upload unterbrochen: </translation>
+        <translation>Carregamento interrompido: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="124"/>
         <source>Unexpected upload response.</source>
-        <translation>Unerwartete Upload-Antwort.</translation>
+        <translation>Resposta de carregamento inesperada.</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="131"/>
         <source>File uploaded but not readable: </source>
-        <translation>Datei hochgeladen, aber nicht lesbar: </translation>
+        <translation>Arquivo carregado, mas não legível: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="144"/>
         <source>File uploaded but not shared: </source>
-        <translation>Datei hochgeladen, aber nicht geteilt: </translation>
+        <translation>Arquivo carregado, mas não compartilhado: </translation>
     </message>
 </context>
 <context>
@@ -867,27 +867,27 @@
     <message>
         <location filename="../qml/ImageViewer.qml" line="96"/>
         <source>Zoom out</source>
-        <translation>Verkleinern</translation>
+        <translation>Diminuir zoom</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="102"/>
         <source>Zoom in</source>
-        <translation>Vergrößern</translation>
+        <translation>Aumentar zoom</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="107"/>
         <source>Fit to window</source>
-        <translation>An Fenster anpassen</translation>
+        <translation>Ajustar à janela</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="113"/>
         <source>Save image</source>
-        <translation>Bild speichern</translation>
+        <translation>Salvar imagem</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="118"/>
         <source>Close</source>
-        <translation>Schließen</translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
@@ -895,59 +895,59 @@
     <message>
         <location filename="../qml/LoginPage.qml" line="50"/>
         <source>Sign in to Microsoft Teams</source>
-        <translation>Bei Microsoft Teams anmelden</translation>
+        <translation>Entrar no Microsoft Teams</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="51"/>
         <source>Use your work account. The sign-in happens on the Microsoft page, in your browser.</source>
-        <translation>Verwenden Sie Ihr Geschäftskonto. Die Anmeldung erfolgt auf der Microsoft-Seite in Ihrem Browser.</translation>
+        <translation>Use sua conta corporativa. O login acontece na página da Microsoft, no seu navegador.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="54"/>
         <source>Sign in</source>
-        <translation>Anmelden</translation>
+        <translation>Entrar</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="70"/>
         <source>Sign in in the window that opened</source>
-        <translation>Melden Sie sich im geöffneten Fenster an</translation>
+        <translation>Entre na janela que foi aberta</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="77"/>
         <source>It closes by itself when you are signed in.</source>
-        <translation>Es schließt sich von selbst, sobald Sie angemeldet sind.</translation>
+        <translation>Ela se fecha sozinha quando você entrar.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="102"/>
         <source>Enter this code</source>
-        <translation>Geben Sie diesen Code</translation>
+        <translation>Digite este código</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="116"/>
         <source>on %1 and sign in as usual.</source>
-        <translation>auf %1 ein und melden Sie sich wie gewohnt an.</translation>
+        <translation>em %1 e entre como de costume.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="123"/>
         <source>Copy the code and open the page</source>
-        <translation>Code kopieren und Seite öffnen</translation>
+        <translation>Copiar o código e abrir a página</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="87"/>
         <location filename="../qml/LoginPage.qml" line="132"/>
         <source>Cancel</source>
-        <translation>Abbrechen</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="40"/>
         <source>Starting...</source>
-        <translation>Wird gestartet...</translation>
+        <translation>Iniciando...</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="82"/>
         <location filename="../qml/LoginPage.qml" line="139"/>
         <source>Waiting for the sign-in...</source>
-        <translation>Warten auf die Anmeldung...</translation>
+        <translation>Aguardando o login...</translation>
     </message>
 </context>
 <context>
@@ -955,107 +955,107 @@
     <message>
         <location filename="../qml/Main.qml" line="63"/>
         <source>Edit message</source>
-        <translation>Nachricht bearbeiten</translation>
+        <translation>Editar mensagem</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="76"/>
         <source>Delete the message?</source>
-        <translation>Nachricht löschen?</translation>
+        <translation>Excluir a mensagem?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="77"/>
         <source>It will be deleted for everyone.</source>
-        <translation>Sie wird für alle gelöscht.</translation>
+        <translation>Ela será excluída para todos.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="84"/>
         <source>Status message</source>
-        <translation>Statusmeldung</translation>
+        <translation>Mensagem de status</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="85"/>
         <source>Others see it next to your name. Empty to remove it.</source>
-        <translation>Andere sehen sie neben Ihrem Namen. Leer lassen, um sie zu entfernen.</translation>
+        <translation>Os outros a veem ao lado do seu nome. Deixe em branco para removê-la.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="87"/>
         <source>E.g. On holiday until Monday</source>
-        <translation>Z. B. Im Urlaub bis Montag</translation>
+        <translation>Ex.: De férias até segunda-feira</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="94"/>
         <source>Rename chat</source>
-        <translation>Chat umbenennen</translation>
+        <translation>Renomear chat</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="96"/>
         <source>Chat name</source>
-        <translation>Chatname</translation>
+        <translation>Nome do chat</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="102"/>
         <source>Leave the chat?</source>
-        <translation>Chat verlassen?</translation>
+        <translation>Sair do chat?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="103"/>
         <source>You will no longer receive this chat&apos;s messages.</source>
-        <translation>Sie erhalten keine Nachrichten aus diesem Chat mehr.</translation>
+        <translation>Você não receberá mais as mensagens deste chat.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="109"/>
         <source>Leave &quot;%1&quot;?</source>
-        <translation>„%1“ verlassen?</translation>
+        <translation>Sair de &quot;%1&quot;?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="181"/>
         <source>Reply</source>
-        <translation>Antworten</translation>
+        <translation>Responder</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="188"/>
         <source>Decline</source>
-        <translation>Ablehnen</translation>
+        <translation>Recusar</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Unmute</source>
-        <translation>Stummschaltung aufheben</translation>
+        <translation>Ativar som</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Mute</source>
-        <translation>Stummschalten</translation>
+        <translation>Silenciar</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera off</source>
-        <translation>Kamera aus</translation>
+        <translation>Desligar câmera</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera</source>
-        <translation>Kamera</translation>
+        <translation>Câmera</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Stop sharing</source>
-        <translation>Teilen beenden</translation>
+        <translation>Parar de compartilhar</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Share screen</source>
-        <translation>Bildschirm teilen</translation>
+        <translation>Compartilhar tela</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Back to chat</source>
-        <translation>Zurück zum Chat</translation>
+        <translation>Voltar ao chat</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Video</source>
-        <translation>Video</translation>
+        <translation>Vídeo</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="220"/>
@@ -1065,7 +1065,7 @@
     <message>
         <location filename="../qml/Main.qml" line="230"/>
         <source>Hang up</source>
-        <translation>Auflegen</translation>
+        <translation>Desligar</translation>
     </message>
 </context>
 <context>
@@ -1073,89 +1073,89 @@
     <message>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>👁 Seen by %1 of %2</source>
-        <translation>👁 Gelesen: %1 von %2</translation>
+        <translation>👁 Visto por %1 de %2</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>✓ Sent</source>
-        <translation>✓ Gesendet</translation>
+        <translation>✓ Enviada</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <source>👁 Seen</source>
-        <translation>👁 Gelesen</translation>
+        <translation>👁 Visto</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="65"/>
         <source>React</source>
-        <translation>Reagieren</translation>
+        <translation>Reagir</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="77"/>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>Reply</source>
-        <translation>Antworten</translation>
+        <translation>Responder</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="78"/>
         <source>Copy text</source>
-        <translation>Text kopieren</translation>
+        <translation>Copiar texto</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="80"/>
         <source>Edit</source>
-        <translation>Bearbeiten</translation>
+        <translation>Editar</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="81"/>
         <source>Delete</source>
-        <translation>Löschen</translation>
+        <translation>Excluir</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="166"/>
         <source>edited</source>
-        <translation>bearbeitet</translation>
+        <translation>editada</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="219"/>
         <source>Save image</source>
-        <translation>Bild speichern</translation>
+        <translation>Salvar imagem</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="220"/>
         <source>Open</source>
-        <translation>Öffnen</translation>
+        <translation>Abrir</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="279"/>
         <source>Download</source>
-        <translation>Herunterladen</translation>
+        <translation>Baixar</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="285"/>
         <source>Open in browser</source>
-        <translation>Im Browser öffnen</translation>
+        <translation>Abrir no navegador</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="312"/>
         <source>Download to Downloads</source>
-        <translation>Nach „Downloads“ herunterladen</translation>
+        <translation>Baixar para a pasta Downloads</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="316"/>
         <source>Download or open in browser</source>
-        <translation>Herunterladen oder im Browser öffnen</translation>
+        <translation>Baixar ou abrir no navegador</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>1 reply</source>
-        <translation>1 Antwort</translation>
+        <translation>1 resposta</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>%1 replies</source>
-        <translation>%1 Antworten</translation>
+        <translation>%1 respostas</translation>
     </message>
 </context>
 <context>
@@ -1164,130 +1164,130 @@
         <location filename="../src/nativecall.cpp" line="66"/>
         <location filename="../src/nativecall.cpp" line="625"/>
         <source>Connecting audio…</source>
-        <translation>Audio wird verbunden…</translation>
+        <translation>Conectando áudio…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="82"/>
         <source>Audio error: </source>
-        <translation>Audiofehler: </translation>
+        <translation>Erro de áudio: </translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="110"/>
         <source>In a call</source>
-        <translation>In einem Anruf</translation>
+        <translation>Em uma chamada</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="112"/>
         <source>Media connection failed</source>
-        <translation>Medienverbindung fehlgeschlagen</translation>
+        <translation>Falha na conexão de mídia</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="263"/>
         <source>meeting</source>
-        <translation>Besprechung</translation>
+        <translation>reunião</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="296"/>
         <source>Trouter not connected: the answer could not be received</source>
-        <translation>Trouter nicht verbunden: Die Antwort konnte nicht empfangen werden</translation>
+        <translation>Trouter não conectado: não foi possível receber a resposta</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="308"/>
         <source>Preparing…</source>
-        <translation>Vorbereitung…</translation>
+        <translation>Preparando…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="312"/>
         <source>Starting audio…</source>
-        <translation>Audio wird gestartet…</translation>
+        <translation>Iniciando áudio…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="313"/>
         <location filename="../src/nativecall.cpp" line="487"/>
         <source>Audio not started</source>
-        <translation>Audio nicht gestartet</translation>
+        <translation>Áudio não iniciado</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="328"/>
         <source>TURN credentials not obtained: %1</source>
-        <translation>TURN-Anmeldedaten nicht erhalten: %1</translation>
+        <translation>Credenciais TURN não obtidas: %1</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="387"/>
         <source>Incoming call from %1</source>
-        <translation>Eingehender Anruf von %1</translation>
+        <translation>Chamada recebida de %1</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="425"/>
         <source>Incoming call lost (attach HTTP %1)</source>
-        <translation>Eingehender Anruf verloren (Attach HTTP %1)</translation>
+        <translation>Chamada recebida perdida (attach HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="440"/>
         <source>Incoming call without a media offer</source>
-        <translation>Eingehender Anruf ohne Medienangebot</translation>
+        <translation>Chamada recebida sem oferta de mídia</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="455"/>
         <source>Connecting…</source>
-        <translation>Verbindung wird hergestellt…</translation>
+        <translation>Conectando…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="122"/>
         <location filename="../src/nativecall.cpp" line="502"/>
         <source>Call declined</source>
-        <translation>Anruf abgelehnt</translation>
+        <translation>Chamada recusada</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="508"/>
         <source>Calling…</source>
-        <translation>Anruf läuft…</translation>
+        <translation>Chamando…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="597"/>
         <source>Call refused by the server (HTTP %1)</source>
-        <translation>Anruf vom Server abgelehnt (HTTP %1)</translation>
+        <translation>Chamada recusada pelo servidor (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="602"/>
         <source>Waiting for the answer…</source>
-        <translation>Warten auf Antwort…</translation>
+        <translation>Aguardando a resposta…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Joining %1…</source>
-        <translation>Beitritt zu %1…</translation>
+        <translation>Ingressando em %1…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Calling %1…</source>
-        <translation>%1 wird angerufen…</translation>
+        <translation>Chamando %1…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="672"/>
         <source>Ringing…</source>
-        <translation>Es klingelt…</translation>
+        <translation>Tocando…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="127"/>
         <location filename="../src/nativecall.cpp" line="703"/>
         <source>Call ended</source>
-        <translation>Anruf beendet</translation>
+        <translation>Chamada encerrada</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="123"/>
         <source>Busy</source>
-        <translation>Beschäftigt</translation>
+        <translation>Ocupado</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="124"/>
         <source>No answer</source>
-        <translation>Keine Antwort</translation>
+        <translation>Sem resposta</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="126"/>
         <source>Call failed (%1)</source>
-        <translation>Anruf fehlgeschlagen (%1)</translation>
+        <translation>Falha na chamada (%1)</translation>
     </message>
 </context>
 <context>
@@ -1295,27 +1295,27 @@
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>Add people</source>
-        <translation>Personen hinzufügen</translation>
+        <translation>Adicionar pessoas</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>New chat</source>
-        <translation>Neuer Chat</translation>
+        <translation>Novo chat</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="31"/>
         <source>Search people by name or email</source>
-        <translation>Personen nach Name oder E-Mail suchen</translation>
+        <translation>Pesquisar pessoas por nome ou email</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Type a name</source>
-        <translation>Namen eingeben</translation>
+        <translation>Digite um nome</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Nobody found</source>
-        <translation>Niemand gefunden</translation>
+        <translation>Ninguém encontrado</translation>
     </message>
 </context>
 <context>
@@ -1323,67 +1323,67 @@
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="10"/>
         <source>New meeting</source>
-        <translation>Neue Besprechung</translation>
+        <translation>Nova reunião</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Today</source>
-        <translation>Heute</translation>
+        <translation>Hoje</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Tomorrow</source>
-        <translation>Morgen</translation>
+        <translation>Amanhã</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Meeting subject</source>
-        <translation>Besprechungsthema</translation>
+        <translation>Assunto da reunião</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Title:</source>
-        <translation>Titel:</translation>
+        <translation>Título:</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="63"/>
         <source>When:</source>
-        <translation>Wann:</translation>
+        <translation>Quando:</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>30 minutes</source>
-        <translation>30 Minuten</translation>
+        <translation>30 minutos</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1 hour</source>
-        <translation>1 Stunde</translation>
+        <translation>1 hora</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1.5 hours</source>
-        <translation>1,5 Stunden</translation>
+        <translation>1 hora e meia</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>2 hours</source>
-        <translation>2 Stunden</translation>
+        <translation>2 horas</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="78"/>
         <source>Invited</source>
-        <translation>Eingeladen</translation>
+        <translation>Convidados</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="93"/>
         <source>Nobody yet: search people below</source>
-        <translation>Noch niemand: Suchen Sie unten nach Personen</translation>
+        <translation>Ninguém ainda: pesquise pessoas abaixo</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="99"/>
         <source>Search people by name or email</source>
-        <translation>Personen nach Name oder E-Mail suchen</translation>
+        <translation>Pesquisar pessoas por nome ou email</translation>
     </message>
 </context>
 <context>
@@ -1391,34 +1391,34 @@
     <message>
         <location filename="../src/oauth.cpp" line="447"/>
         <source>Cannot save the session in the keychain: %1</source>
-        <translation>Die Sitzung kann nicht im Schlüsselbund gespeichert werden: %1</translation>
+        <translation>Não é possível salvar a sessão no chaveiro: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="312"/>
         <source>Sign-in not started: %1</source>
-        <translation>Anmeldung nicht gestartet: %1</translation>
+        <translation>Login não iniciado: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="335"/>
         <source>The code has expired: try again.</source>
-        <translation>Der Code ist abgelaufen: Versuchen Sie es erneut.</translation>
+        <translation>O código expirou: tente novamente.</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="226"/>
         <location filename="../src/oauth.cpp" line="256"/>
         <location filename="../src/oauth.cpp" line="352"/>
         <source>Sign-in failed: %1</source>
-        <translation>Anmeldung fehlgeschlagen: %1</translation>
+        <translation>Falha no login: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="376"/>
         <source>No session: sign in again.</source>
-        <translation>Keine Sitzung: Melden Sie sich erneut an.</translation>
+        <translation>Nenhuma sessão: entre novamente.</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="401"/>
         <source>Token for %1 not obtained: %2</source>
-        <translation>Token für %1 nicht erhalten: %2</translation>
+        <translation>Token para %1 não obtido: %2</translation>
     </message>
 </context>
 <context>
@@ -1426,7 +1426,7 @@
     <message>
         <location filename="../qml/PersonCard.qml" line="11"/>
         <source>Person</source>
-        <translation>Person</translation>
+        <translation>Pessoa</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="44"/>
@@ -1436,12 +1436,12 @@
     <message>
         <location filename="../qml/PersonCard.qml" line="50"/>
         <source>Email</source>
-        <translation>E-Mail</translation>
+        <translation>Email</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="54"/>
         <source>Close</source>
-        <translation>Schließen</translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
@@ -1450,27 +1450,27 @@
         <location filename="../src/screencast.cpp" line="81"/>
         <location filename="../src/screencast.cpp" line="118"/>
         <source>Screen portal: %1</source>
-        <translation>Bildschirmportal: %1</translation>
+        <translation>Portal de tela: %1</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Sharing cancelled</source>
-        <translation>Freigabe abgebrochen</translation>
+        <translation>Compartilhamento cancelado</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Screen portal: error</source>
-        <translation>Bildschirmportal: Fehler</translation>
+        <translation>Portal de tela: erro</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="105"/>
         <source>Screen portal: no session</source>
-        <translation>Bildschirmportal: keine Sitzung</translation>
+        <translation>Portal de tela: nenhuma sessão</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="113"/>
         <source>Screen portal: no stream</source>
-        <translation>Bildschirmportal: kein Stream</translation>
+        <translation>Portal de tela: nenhum stream</translation>
     </message>
 </context>
 <context>
@@ -1478,27 +1478,27 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="11"/>
         <source>Settings</source>
-        <translation>Einstellungen</translation>
+        <translation>Configurações</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="31"/>
         <source>Microphone:</source>
-        <translation>Mikrofon:</translation>
+        <translation>Microfone:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="35"/>
         <source>Speakers:</source>
-        <translation>Lautsprecher:</translation>
+        <translation>Alto-falantes:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="39"/>
         <source>Camera:</source>
-        <translation>Kamera:</translation>
+        <translation>Câmera:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="47"/>
         <source>The choice applies from the next call (the camera, the next time it is turned on).</source>
-        <translation>Die Auswahl gilt ab dem nächsten Anruf (die Kamera, sobald Sie sie das nächste Mal einschalten).</translation>
+        <translation>A escolha vale a partir da próxima chamada (a câmera, na próxima vez que você a ligar).</translation>
     </message>
 </context>
 <context>
@@ -1506,32 +1506,32 @@
     <message>
         <location filename="../src/signinhelper.cpp" line="48"/>
         <source>A sign-in is already open.</source>
-        <translation>Eine Anmeldung ist bereits geöffnet.</translation>
+        <translation>Já existe um login aberto.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="53"/>
-        <source>The sign-in helper (kollega-signin) was not found.</source>
-        <translation>Das Anmeldehilfsprogramm (kollega-signin) wurde nicht gefunden.</translation>
+        <source>The sign-in helper (omateams-signin) was not found.</source>
+        <translation>O auxiliar de login (omateams-signin) não foi encontrado.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="67"/>
         <source>The sign-in helper could not be started.</source>
-        <translation>Das Anmeldehilfsprogramm konnte nicht gestartet werden.</translation>
+        <translation>Não foi possível iniciar o auxiliar de login.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="77"/>
         <source>The sign-in was cancelled.</source>
-        <translation>Die Anmeldung wurde abgebrochen.</translation>
+        <translation>O login foi cancelado.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="79"/>
         <source>No answer from the sign-in page.</source>
-        <translation>Keine Antwort von der Anmeldeseite.</translation>
+        <translation>A página de login não respondeu.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="83"/>
         <source>The sign-in window ended without an answer (exit %1).</source>
-        <translation>Das Anmeldefenster wurde ohne Antwort beendet (Exitcode %1).</translation>
+        <translation>A janela de login terminou sem resposta (código de saída %1).</translation>
     </message>
 </context>
 <context>
@@ -1539,26 +1539,26 @@
     <message>
         <location filename="../qml/ThreadPage.qml" line="9"/>
         <source>Thread</source>
-        <translation>Thread</translation>
+        <translation>Conversa</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="15"/>
         <source>Close</source>
-        <translation>Schließen</translation>
+        <translation>Fechar</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="55"/>
         <source>Reply (Shift+Enter for a new line)</source>
-        <translation>Antworten (Umschalt+Eingabe für eine neue Zeile)</translation>
+        <translation>Responder (Shift+Enter para uma nova linha)</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="83"/>
         <source>Drop to attach</source>
-        <translation>Zum Anhängen hier ablegen</translation>
+        <translation>Solte para anexar</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">Zum Senden hier ablegen</translation>
+        <translation type="vanished">Solte para enviar</translation>
     </message>
 </context>
 </TS>

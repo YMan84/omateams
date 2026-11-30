@@ -1,8 +1,12 @@
-<p align="center"><img src="native/data/io.github.andreacimino.kollega.svg" width="128" alt="Kollega logo"></p>
+<p align="center"><img src="native/data/omateams.svg" width="128" alt="OmaTeams logo"></p>
 
-# Kollega
+# OmaTeams
 
-A **native** Microsoft Teams client for KDE Plasma (work / school accounts), written in
+OmaTeams is a personal fork of [Kollega](https://github.com/andreacimino/kollega) by Andrea
+Cimino, renamed and adapted for Omarchy (Arch Linux with Hyprland). Everything below that
+describes the client itself comes from Kollega.
+
+A **native** Microsoft Teams client (work / school accounts), written in
 Qt 6 / Kirigami. No embedded browser: it talks to the Teams services directly, as the
 official client does, and uses about 120 MB of memory against ~1 GB for Teams web.
 
@@ -25,7 +29,8 @@ The calendar week, with meetings to join:
 
 **Works, used every day**
 
-- Sign-in with the normal Microsoft login (device code), session kept in the system wallet.
+- Sign-in with Teams on the web's browser sign-in (the small `omateams-signin` helper window), or
+  the device code (`OMATEAMS_SIGNIN=device`); session kept in the system wallet.
 - Chats (one-to-one and groups) and teams/channels with threads: text with formatting,
   pictures, files (dropped, picked or pasted files wait above the message box until Enter; download), reactions, mentions, edit and delete,
   pictures open in a viewer with zoom, reply quotes, "seen by", "is typing", read state and unread counts.
@@ -36,7 +41,7 @@ The calendar week, with meetings to join:
   echo cancellation and noise suppression; mute, hang up.
 - Presence (own and others'), status message, Do not disturb.
 - Settings: microphone, speakers and camera of the calls (menu, Settings…); the default is the
-  system one, and `KOLLEGA_CAMERA` still wins for the camera.
+  system one, and `OMATEAMS_CAMERA` still wins for the camera.
 - A Chat button in the call bar opens the chat of the call or meeting.
 - Calendar: week view, reminders, accept/decline, join; new meeting (through Microsoft Graph).
 - Activity feed (mentions, replies, reactions) with filters and mark-all-read.
@@ -64,8 +69,6 @@ The calendar week, with meetings to join:
 - Meeting lobby, hand raising, in-meeting chat; hold and transfer; call keep-alive on very
   long calls.
 - Sounds in the settings page (only the microphone, speakers and camera are there).
-- Flatpak on Flathub (the Flatpak is built by GitHub Actions, see `packaging/README.md`);
-  AppImage.
 
 **Known limits**
 
@@ -75,11 +78,8 @@ The calendar week, with meetings to join:
 
 ## Install
 
-Arch / CachyOS / Manjaro: `yay -S kollega-git` (AUR), or `makepkg -si` in
-`packaging/arch/kollega-git/`. Dependencies come from pacman; details in `packaging/README.md`.
-
-Any distribution: the Flatpak bundle (`kollega.flatpak`) built by GitHub Actions, from the
-latest run or from a release: `flatpak install --user kollega.flatpak`.
+Arch Linux (Omarchy, x86_64 and aarch64): `cd packaging/arch && makepkg -fsi` builds the
+working copy and installs it. Details in `packaging/README.md`.
 
 From source (any distribution with Qt 6.5+, KF6, GStreamer 1.22+ with webrtcbin):
 
@@ -87,12 +87,12 @@ From source (any distribution with Qt 6.5+, KF6, GStreamer 1.22+ with webrtcbin)
     cmake --build native/build
     cmake --install native/build     # menu entry, icon, notification sounds
 
-Then "Kollega" from the menu, or `kollega`.
+Then "OmaTeams" from the menu, or `omateams`.
 
 ## When something goes wrong
 
-- Logs are in `~/.cache/kollega/kollega/kollega.log` (no tokens or secrets in
-  them). Live: `QT_FORCE_STDERR_LOGGING=1 kollega`.
+- Logs are in `~/.cache/omateams/omateams/omateams.log` (no tokens or secrets in
+  them). Live: `QT_FORCE_STDERR_LOGGING=1 omateams`.
 - During calls the log prints a `stats:` line every 5 seconds with the packets sent and
   received: "received" stuck at 0 means a network (TURN) or negotiation problem.
 - "Sign out" in the tray menu really quits; closing the window keeps the app in the tray.
@@ -106,17 +106,16 @@ Then "Kollega" from the menu, or `kollega`.
   `cmake --build native/build --target update_translations`, then fill every `.ts`).
 - Tests: Qt Test suites in `native/tests/` (message content, models, cache, demo mode),
   built by default and run with `ctest --test-dir native/build --output-on-failure`;
-  coverage with `-DKOLLEGA_COVERAGE=ON` and the `coverage` target (gcovr). GitHub Actions runs
-  them on every push (`.github/workflows/tests.yml`), next to the Flatpak build.
+  coverage with `-DOMATEAMS_COVERAGE=ON` and the `coverage` target (gcovr).
 - `native/docs/calling-protocol.md`: the Teams calling protocol as we understand it
   (Microsoft's SDP dialect, video source requests, meetings).
-- `native/tests/offer_dump.cpp` → `kollega-offer-test`: prints the SDP offer, turns the
+- `native/tests/offer_dump.cpp` → `omateams-offer-test`: prints the SDP offer, turns the
   camera on, and with `loop` runs a call between two engines in one process, without calling
-  anyone. `cmake --build native/build --target kollega-offer-test`.
-- Screenshots: `KOLLEGA_DEMO=1` replaces every name, title and message with made-up ones;
-  `KOLLEGA_SCREENSHOT=file.png` (with `KOLLEGA_START_TAB=0..3`) saves the window after
-  `KOLLEGA_SCREENSHOT_DELAY` seconds and quits. `docs/screenshots/` was made that way.
-- `native/call/`: `kollega-capture`, Teams web in a QtWebEngine window, a developer tool only
+  anyone. `cmake --build native/build --target omateams-offer-test`.
+- Screenshots: `OMATEAMS_DEMO=1` replaces every name, title and message with made-up ones;
+  `OMATEAMS_SCREENSHOT=file.png` (with `OMATEAMS_START_TAB=0..3`) saves the window after
+  `OMATEAMS_SCREENSHOT_DELAY` seconds and quits. `docs/screenshots/` was made that way.
+- `native/call/`: `omateams-capture`, Teams web in a QtWebEngine window, a developer tool only
   (`-DBUILD_CALL_HELPER=ON`): with `--capture` it records the protocol traffic, secrets
   masked. The app does not use it.
 - The chat protocol comes from purple-teams; the calling one from captures and Teams web's
@@ -124,11 +123,11 @@ Then "Kollega" from the menu, or `kollega`.
 
 ## License and disclaimer
 
-Kollega is free software, released under the **GNU General Public License, version 3 or
-later** (see `LICENSE`). It is written and maintained by Andrea Cimino with the help of
-AI assistants.
+OmaTeams is free software, released under the **GNU General Public License, version 3 or
+later** (see `LICENSE`). Kollega, which it is a fork of, is written and maintained by Andrea
+Cimino with the help of AI assistants.
 
-Kollega is an **unofficial** client. It is not affiliated with, endorsed by or supported by
+OmaTeams is an **unofficial** client. It is not affiliated with, endorsed by or supported by
 Microsoft. "Microsoft Teams" and "Microsoft" are trademarks of Microsoft Corporation. The
 program talks to Teams through the same services the official clients use; those services
 are not publicly documented and may change at any time, which can stop the program from

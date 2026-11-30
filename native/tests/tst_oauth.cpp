@@ -333,6 +333,13 @@ private slots:
     }
     // --- session kept under an earlier app name -----------------------------------------
 
+    void keychainServiceNamesFollowTheRename()
+    {
+        // Written by hand: dropping an earlier name would sign the user out after an update.
+        QCOMPARE(OAuth::keychainService(), QStringLiteral("omateams"));
+        QCOMPARE(OAuth::legacyKeychainServices(), (QStringList{QStringLiteral("kollega"), QStringLiteral("ac-teams-native")}));
+    }
+
     void currentTokenIsReadWithoutTouchingTheLegacyOnes()
     {
         Migrating m = migrating();
@@ -749,7 +756,7 @@ private slots:
     {
         serveAnExpiredSession();
         Helper h;
-        h.error = "The sign-in helper (kollega-signin) was not found.";
+        h.error = "The sign-in helper (omateams-signin) was not found.";
         useHelper(h);
         signedInWith(webToken(25 * 3600, "rt-old"));
         QSignalSpy failed(oauth.get(), &OAuth::failed);

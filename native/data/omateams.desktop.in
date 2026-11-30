@@ -1,12 +1,12 @@
 [Desktop Entry]
-Name=Kollega
+Name=OmaTeams
 GenericName=Microsoft Teams client
 Comment=Native Microsoft Teams client for KDE (work account)
-Exec=@CMAKE_INSTALL_FULL_BINDIR@/kollega
-Icon=io.github.andreacimino.kollega
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/omateams
+Icon=omateams
 Terminal=false
 Type=Application
 Categories=Network;InstantMessaging;Chat;Qt;KDE;
 Keywords=teams;microsoft;chat;office;
-StartupWMClass=kollega
+StartupWMClass=omateams
 X-KDE-StartupNotify=true

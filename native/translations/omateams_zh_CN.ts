@@ -1510,8 +1510,8 @@
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="53"/>
-        <source>The sign-in helper (kollega-signin) was not found.</source>
-        <translation>未找到登录辅助程序 (kollega-signin)。</translation>
+        <source>The sign-in helper (omateams-signin) was not found.</source>
+        <translation>未找到登录辅助程序 (omateams-signin)。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="67"/>

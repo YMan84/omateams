@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <QStringList>
 #include <QTimer>
 #include <functional>
 #include <memory>
@@ -47,7 +48,7 @@ private:
 // resource from the stored refresh token:
 //  - the OAuth device code flow (no browser at all; the Teams desktop app's client id), the
 //    default of the upstream project, which tenants can block by policy;
-//  - the browser sign-in of Teams on the web (websignin.h), through the kollega-signin helper
+//  - the browser sign-in of Teams on the web (websignin.h), through the omateams-signin helper
 //    window, which a tenant cannot block without blocking Teams on the web. Its refresh token
 //    lasts 24 hours, so it is renewed silently every few hours (renewWebSessionIfDue).
 // Client id, endpoints and parameters follow purple-teams (teams_login.c, work build) and Teams on
@@ -62,12 +63,16 @@ public:
     using HelperRunner = std::function<void(const QUrl &url, bool silent, SignInHelper::Done done)>;
     // A browser sign-in is renewed when it is this old (its token dies at 24 hours).
     static constexpr int kWebRenewAfterSecs = 12 * 3600;
+    // The keychain service the refresh token is kept under, and the earlier ones a session is
+    // taken over from (newest first).
+    static QString keychainService();
+    static QStringList legacyKeychainServices();
 
     explicit OAuth(QObject *parent = nullptr);
     // For the tests: another token store, and another login server than Microsoft's.
     void setTokenStore(std::unique_ptr<TokenStore> store);
     void setAuthority(const QString &authority);
-    // For the tests: another way to open the sign-in page than the kollega-signin helper.
+    // For the tests: another way to open the sign-in page than the omateams-signin helper.
     void setHelperRunner(HelperRunner run, std::function<void()> cancel = {});
 
     // Reads the refresh token from the keychain; emits ready(hasSession).

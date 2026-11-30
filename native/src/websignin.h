@@ -8,7 +8,7 @@
 //
 // The identity is Teams on the web's (client id 5e3ce6c0-...), whose only return address is
 // https://teams.cloud.microsoft/v2/authv2. A normal browser would load the real Teams page there, so
-// the answer is caught by an embedded browser (the kollega-signin helper) before the page loads.
+// the answer is caught by an embedded browser (the omateams-signin helper) before the page loads.
 // Microsoft redeems a single-page app's codes and refresh tokens only from the Teams origin, so the
 // token requests carry `Origin: https://teams.cloud.microsoft`. Such a refresh token lasts 24 hours
 // from the sign-in; after that the sign-in has to be repeated (silently, with the helper's session).

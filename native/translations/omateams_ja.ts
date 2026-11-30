@@ -1,276 +1,276 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="es">
+<TS version="2.1" language="ja">
 <context>
     <name>Backend</name>
     <message>
         <location filename="../src/backend.cpp" line="228"/>
         <source>Incoming call</source>
-        <translation>Llamada entrante</translation>
+        <translation>着信</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <source>%1 is calling you</source>
-        <translation>%1 te está llamando</translation>
+        <translation>%1 から着信しています</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
-        <translation>Alguien</translation>
+        <translation>誰か</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="366"/>
         <source>Loading profile...</source>
-        <translation>Cargando el perfil...</translation>
+        <translation>プロファイルを読み込んでいます…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="422"/>
         <source>Chat session expired, renewing...</source>
-        <translation>Sesión de chat caducada, renovando...</translation>
+        <translation>チャット セッションの期限が切れました。更新しています…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="524"/>
         <source>Loading messages...</source>
-        <translation>Cargando mensajes...</translation>
+        <translation>メッセージを読み込んでいます…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="549"/>
         <source>Loading conversations...</source>
-        <translation>Cargando conversaciones...</translation>
+        <translation>会話を読み込んでいます…</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="105"/>
         <source>Personal notes</source>
-        <translation>Notas personales</translation>
+        <translation>個人用メモ</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
-        <translation>Chat</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
-        <translation>Chat de grupo</translation>
+        <translation>グループ チャット</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="117"/>
         <source>📷 Picture</source>
-        <translation>📷 Imagen</translation>
+        <translation>📷 画像</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="177"/>
         <source>This message was deleted.</source>
-        <translation>Este mensaje se ha eliminado.</translation>
+        <translation>このメッセージは削除されました。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="47"/>
         <location filename="../src/chatparser.cpp" line="63"/>
         <source>You</source>
-        <translation>Tú</translation>
+        <translation>あなた</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="233"/>
         <source>Answer</source>
-        <translation>Contestar</translation>
+        <translation>応答</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="235"/>
         <source>Decline</source>
-        <translation>Rechazar</translation>
+        <translation>拒否</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="341"/>
         <source>Connecting...</source>
-        <translation>Conectando...</translation>
+        <translation>接続しています…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="476"/>
         <source>Refreshing...</source>
-        <translation>Actualizando...</translation>
+        <translation>更新しています…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="567"/>
         <source>Conversations: %1</source>
-        <translation>Conversaciones: %1</translation>
+        <translation>会話：%1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="785"/>
         <location filename="../src/backend.cpp" line="1300"/>
         <location filename="../src/backend.cpp" line="1484"/>
         <source>Open</source>
-        <translation>Abrir</translation>
+        <translation>開く</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
-        <translation>%1 está escribiendo...</translation>
+        <translation>%1 が入力しています…</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1094"/>
         <location filename="../src/backend.cpp" line="1108"/>
         <source>Picture too large (20 MB at most).</source>
-        <translation>Imagen demasiado grande (máximo 20 MB).</translation>
+        <translation>画像が大きすぎます (最大 20 MB)。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1104"/>
         <source>Cannot read %1</source>
-        <translation>No se puede leer %1</translation>
+        <translation>%1 を読み取れません</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1150"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
-        <translation>Equipo del canal desconocido: no se puede cargar el archivo.</translation>
+        <translation>このチャネルのチームが不明です：ファイルをアップロードできません。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1168"/>
         <source>System default</source>
-        <translation>Predeterminado del sistema</translation>
+        <translation>システムの既定</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1229"/>
         <source>Meeting link not recognized.</source>
-        <translation>Vínculo de la reunión no reconocido.</translation>
+        <translation>会議のリンクを認識できません。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1232"/>
         <source>Push channel not connected: try again in a few seconds.</source>
-        <translation>Canal push no conectado: inténtalo de nuevo en unos segundos.</translation>
+        <translation>プッシュ チャネルが接続されていません：数秒後にもう一度お試しください。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1233"/>
         <source>A call is already in progress.</source>
-        <translation>Ya hay una llamada en curso.</translation>
+        <translation>既に通話中です。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1297"/>
         <source>Download finished</source>
-        <translation>Descarga completada</translation>
+        <translation>ダウンロードが完了しました</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1302"/>
         <source>Show in folder</source>
-        <translation>Mostrar en la carpeta</translation>
+        <translation>フォルダーで表示</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1311"/>
         <source>This file has no downloadable link.</source>
-        <translation>Este archivo no tiene un vínculo de descarga.</translation>
+        <translation>このファイルにはダウンロード リンクがありません。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1331"/>
         <source>Download failed: %1</source>
-        <translation>Error al descargar: %1</translation>
+        <translation>ダウンロードに失敗しました：%1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1336"/>
         <source>Cannot write %1</source>
-        <translation>No se puede escribir %1</translation>
+        <translation>%1 に書き込めません</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1354"/>
         <source>Picture not downloaded yet.</source>
-        <translation>Imagen aún no descargada.</translation>
+        <translation>画像はまだダウンロードされていません。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1359"/>
         <source>Cannot save the picture.</source>
-        <translation>No se puede guardar la imagen.</translation>
+        <translation>画像を保存できません。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1382"/>
         <source>The camera turns on once the call is connected.</source>
-        <translation>La cámara se enciende cuando la llamada está conectada.</translation>
+        <translation>カメラは通話が接続されるとオンになります。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1389"/>
         <source>Sharing starts once the call is connected.</source>
-        <translation>El uso compartido empieza cuando la llamada está conectada.</translation>
+        <translation>共有は通話が接続されると開始されます。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1415"/>
         <source>Open a chat with people to call them.</source>
-        <translation>Abre un chat con personas para llamarlas.</translation>
+        <translation>通話するには、相手とのチャットを開いてください。</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="271"/>
         <source>mentioned you</source>
-        <translation>te ha mencionado</translation>
+        <translation>あなたをメンションしました</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="272"/>
         <source>reacted %1 to your message</source>
-        <translation>ha reaccionado %1 a tu mensaje</translation>
+        <translation>あなたのメッセージに %1 とリアクションしました</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="273"/>
         <source>replied</source>
-        <translation>ha respondido</translation>
+        <translation>返信しました</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="274"/>
         <source>missed call</source>
-        <translation>llamada perdida</translation>
+        <translation>不在着信</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="275"/>
         <source>voicemail</source>
-        <translation>correo de voz</translation>
+        <translation>ボイスメール</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1620"/>
         <source>Meeting: invalid title or times.</source>
-        <translation>Reunión: título u horas no válidos.</translation>
+        <translation>会議：タイトルまたは時刻が無効です。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1645"/>
         <source>Meeting not created (HTTP %1)</source>
-        <translation>Reunión no creada (HTTP %1)</translation>
+        <translation>会議を作成できませんでした (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>In %1 minutes: %2</source>
-        <translation>En %1 minutos: %2</translation>
+        <translation>%1 分後：%2</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>meeting</source>
-        <translation>reunión</translation>
+        <translation>会議</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1677"/>
         <source>Starts at %1</source>
-        <translation>Empieza a las %1</translation>
+        <translation>%1 に開始</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1680"/>
         <source>Join</source>
-        <translation>Unirse</translation>
+        <translation>参加</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1684"/>
         <source>Open chat</source>
-        <translation>Abrir el chat</translation>
+        <translation>チャットを開く</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1715"/>
         <source>Event not found in the calendar (Graph).</source>
-        <translation>Evento no encontrado en el calendario (Graph).</translation>
+        <translation>予定表にイベントが見つかりません (Graph)。</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1723"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
-        <translation>Error al responder a la invitación (HTTP %1)</translation>
+        <translation>招待への返信に失敗しました (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1809"/>
         <source>Saved data: %1 conversations (refreshing)</source>
-        <translation>Datos guardados: %1 conversaciones (actualizando)</translation>
+        <translation>保存済みデータ：%1 件の会話 (更新中)</translation>
     </message>
 </context>
 <context>
@@ -278,12 +278,12 @@
     <message>
         <location filename="../src/models.cpp" line="313"/>
         <source>All day</source>
-        <translation>Todo el día</translation>
+        <translation>終日</translation>
     </message>
     <message>
         <location filename="../src/models.cpp" line="318"/>
         <source>Today, %1</source>
-        <translation>Hoy, %1</translation>
+        <translation>今日、%1</translation>
     </message>
 </context>
 <context>
@@ -291,42 +291,42 @@
     <message>
         <location filename="../src/callengine.cpp" line="243"/>
         <source>GStreamer: could not start the audio</source>
-        <translation>GStreamer: no se pudo iniciar el audio</translation>
+        <translation>GStreamer：音声を開始できませんでした</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="387"/>
         <source>Camera not available</source>
-        <translation>Cámara no disponible</translation>
+        <translation>カメラを使用できません</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="412"/>
         <source>Screen sharing not started</source>
-        <translation>Uso compartido de pantalla no iniciado</translation>
+        <translation>画面共有を開始できませんでした</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="532"/>
         <source>WebRTC offer not created</source>
-        <translation>oferta WebRTC no creada</translation>
+        <translation>WebRTC オファーを作成できませんでした</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="654"/>
         <source>invalid SDP answer</source>
-        <translation>respuesta SDP no válida</translation>
+        <translation>無効な SDP アンサー</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="665"/>
         <source>SDP answer not applicable: </source>
-        <translation>respuesta SDP no aplicable: </translation>
+        <translation>SDP アンサーを適用できません：</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="687"/>
         <source>invalid renegotiation offer</source>
-        <translation>oferta de renegociación no válida</translation>
+        <translation>無効な再ネゴシエーション オファー</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="723"/>
         <source>renegotiation answer not created</source>
-        <translation>respuesta de renegociación no creada</translation>
+        <translation>再ネゴシエーション アンサーを作成できませんでした</translation>
     </message>
 </context>
 <context>
@@ -334,7 +334,7 @@
     <message>
         <location filename="../qml/CallPage.qml" line="50"/>
         <source>The other person is not sending video</source>
-        <translation>La otra persona no está enviando vídeo</translation>
+        <translation>相手はビデオを送信していません</translation>
     </message>
 </context>
 <context>
@@ -342,81 +342,81 @@
     <message>
         <location filename="../qml/ChatPage.qml" line="8"/>
         <source>Chat</source>
-        <translation>Chat</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="19"/>
         <source>Search in chat</source>
-        <translation>Buscar en el chat</translation>
+        <translation>チャット内を検索</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="26"/>
         <source>Call</source>
-        <translation>Llamar</translation>
+        <translation>音声通話</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="33"/>
         <source>Video call</source>
-        <translation>Videollamada</translation>
+        <translation>ビデオ通話</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="40"/>
         <source>Add people…</source>
-        <translation>Agregar personas…</translation>
+        <translation>ユーザーを追加…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="47"/>
         <source>Rename chat…</source>
-        <translation>Cambiar nombre del chat…</translation>
+        <translation>チャット名の変更…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="54"/>
         <source>Leave chat</source>
-        <translation>Abandonar el chat</translation>
+        <translation>チャットから退出</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="72"/>
         <source>Search in this chat</source>
-        <translation>Buscar en este chat</translation>
+        <translation>このチャット内を検索</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="79"/>
         <source>%1 found</source>
-        <translation>%1 resultados</translation>
+        <translation>%1 件見つかりました</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="87"/>
         <source>Older messages</source>
-        <translation>Mensajes anteriores</translation>
+        <translation>以前のメッセージ</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="150"/>
         <source>You are no longer a member of this chat.</source>
-        <translation>Ya no eres miembro de este chat.</translation>
+        <translation>このチャットのメンバーではなくなりました。</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="154"/>
         <source>Remove from the list</source>
-        <translation>Quitar de la lista</translation>
+        <translation>リストから削除</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="177"/>
         <source>New post (Shift+Enter for a new line)</source>
-        <translation>Nueva publicación (Mayús+Entrar para una nueva línea)</translation>
+        <translation>新しい投稿 (Shift+Enter で改行)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="178"/>
         <source>Write a message (Shift+Enter for a new line)</source>
-        <translation>Escribe un mensaje (Mayús+Entrar para una nueva línea)</translation>
+        <translation>メッセージを入力 (Shift+Enter で改行)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
-        <translation>Suelta para adjuntar</translation>
+        <translation>ドロップして添付</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">Suelta para enviar</translation>
+        <translation type="vanished">ドロップして送信</translation>
     </message>
 </context>
 <context>
@@ -424,42 +424,42 @@
     <message>
         <location filename="../qml/Composer.qml" line="112"/>
         <source>Choose a picture</source>
-        <translation>Elige una imagen</translation>
+        <translation>画像を選択</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="114"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</source>
-        <translation>Imágenes (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
+        <translation>画像 (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="120"/>
         <source>Choose a file to share</source>
-        <translation>Elige un archivo para compartir</translation>
+        <translation>共有するファイルを選択</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="130"/>
         <source>Emoji</source>
-        <translation>Emoji</translation>
+        <translation>絵文字</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="160"/>
         <source>Attach (pictures can also be pasted with Ctrl+V)</source>
-        <translation>Adjuntar (las imágenes también se pueden pegar con Ctrl+V)</translation>
+        <translation>添付 (画像は Ctrl+V で貼り付けることもできます)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="164"/>
         <source>Picture…</source>
-        <translation>Imagen…</translation>
+        <translation>画像…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="165"/>
         <source>File (OneDrive/SharePoint)…</source>
-        <translation>Archivo (OneDrive/SharePoint)…</translation>
+        <translation>ファイル (OneDrive/SharePoint)…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="239"/>
         <source>Send</source>
-        <translation>Enviar</translation>
+        <translation>送信</translation>
     </message>
 </context>
 <context>
@@ -468,282 +468,282 @@
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity</source>
-        <translation>Actividad</translation>
+        <translation>アクティビティ</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="133"/>
         <source>Calendar</source>
-        <translation>Calendario</translation>
+        <translation>予定表</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="132"/>
         <source>Teams</source>
-        <translation>Equipos</translation>
+        <translation>チーム</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="131"/>
         <source>Chat</source>
-        <translation>Chat</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="32"/>
         <source>New chat</source>
-        <translation>Nuevo chat</translation>
+        <translation>新しいチャット</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="38"/>
         <source>Refresh</source>
-        <translation>Actualizar</translation>
+        <translation>更新</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="44"/>
         <source>Test call</source>
-        <translation>Llamada de prueba</translation>
+        <translation>テスト通話</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="51"/>
         <source>Start at login</source>
-        <translation>Abrir al iniciar sesión</translation>
+        <translation>ログイン時に起動</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="59"/>
         <source>Settings…</source>
-        <translation>Configuración…</translation>
+        <translation>設定…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="65"/>
         <source>Sign out</source>
-        <translation>Cerrar sesión</translation>
+        <translation>サインアウト</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Available</source>
-        <translation>Disponible</translation>
+        <translation>連絡可能</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Busy</source>
-        <translation>Ocupado</translation>
+        <translation>取り込み中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Do not disturb</source>
-        <translation>No molestar</translation>
+        <translation>応答不可</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>Presenting</source>
-        <translation>Presentando</translation>
+        <translation>発表中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>In a call</source>
-        <translation>En una llamada</translation>
+        <translation>通話中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <source>In a meeting</source>
-        <translation>En una reunión</translation>
+        <translation>会議中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Be right back</source>
-        <translation>Vuelvo enseguida</translation>
+        <translation>一時退席中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Away</source>
-        <translation>Ausente</translation>
+        <translation>退席中</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="100"/>
         <source>Set status</source>
-        <translation>Establecer estado</translation>
+        <translation>ステータスを設定</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Appear offline</source>
-        <translation>Aparecer sin conexión</translation>
+        <translation>オフラインで表示</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="123"/>
         <source>Status message…</source>
-        <translation>Mensaje de estado…</translation>
+        <translation>ステータス メッセージ…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="131"/>
         <source>Chat (%1)</source>
-        <translation>Chat (%1)</translation>
+        <translation>チャット (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity (%1)</source>
-        <translation>Actividad (%1)</translation>
+        <translation>アクティビティ (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="144"/>
         <source>Search chats and messages</source>
-        <translation>Buscar chats y mensajes</translation>
+        <translation>チャットとメッセージを検索</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="158"/>
         <source>Unread only</source>
-        <translation>Solo no leídos</translation>
+        <translation>未読のみ</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="165"/>
         <source>Chats</source>
-        <translation>Chats</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages (%1)</source>
-        <translation>Mensajes (%1)</translation>
+        <translation>メッセージ (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages</source>
-        <translation>Mensajes</translation>
+        <translation>メッセージ</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="171"/>
         <source>reading the other chats…</source>
-        <translation>leyendo los otros chats…</translation>
+        <translation>他のチャットを読み込んでいます…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="176"/>
         <source>All</source>
-        <translation>Todo</translation>
+        <translation>すべて</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="177"/>
         <source>Mentions</source>
-        <translation>Menciones</translation>
+        <translation>メンション</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="178"/>
         <source>Replies</source>
-        <translation>Respuestas</translation>
+        <translation>返信</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="179"/>
         <source>Reactions</source>
-        <translation>Reacciones</translation>
+        <translation>リアクション</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="185"/>
         <source>Mark all as read</source>
-        <translation>Marcar todo como leído</translation>
+        <translation>すべて既読にする</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="195"/>
         <source>New meeting</source>
-        <translation>Nueva reunión</translation>
+        <translation>新しい会議</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="201"/>
         <source>Previous week</source>
-        <translation>Semana anterior</translation>
+        <translation>前の週</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="211"/>
         <source>Today</source>
-        <translation>Hoy</translation>
+        <translation>今日</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="218"/>
         <source>Next week</source>
-        <translation>Semana siguiente</translation>
+        <translation>次の週</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="240"/>
         <source>Error</source>
-        <translation>Error</translation>
+        <translation>エラー</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No messages found</source>
-        <translation>No se encontraron mensajes</translation>
+        <translation>メッセージが見つかりません</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No activity</source>
-        <translation>Sin actividad</translation>
+        <translation>アクティビティはありません</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No events this week</source>
-        <translation>No hay eventos esta semana</translation>
+        <translation>今週の予定はありません</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No teams</source>
-        <translation>No hay equipos</translation>
+        <translation>チームはありません</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No chats</source>
-        <translation>No hay chats</translation>
+        <translation>チャットはありません</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="388"/>
         <source>(no title)</source>
-        <translation>(sin título)</translation>
+        <translation>(タイトルなし)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="403"/>
         <source>Join</source>
-        <translation>Unirse</translation>
+        <translation>参加</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Unpin</source>
-        <translation>Desanclar</translation>
+        <translation>ピン留めを解除</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Pin</source>
-        <translation>Anclar</translation>
+        <translation>ピン留め</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Unmute</source>
-        <translation>Reactivar</translation>
+        <translation>ミュート解除</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Mute</source>
-        <translation>Silenciar</translation>
+        <translation>ミュート</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="478"/>
         <source>Hide</source>
-        <translation>Ocultar</translation>
+        <translation>非表示</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="480"/>
         <source>Rename…</source>
-        <translation>Cambiar nombre…</translation>
+        <translation>名前の変更…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="481"/>
         <source>Add people…</source>
-        <translation>Agregar personas…</translation>
+        <translation>ユーザーを追加…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="482"/>
         <source>Leave</source>
-        <translation>Abandonar</translation>
+        <translation>退出</translation>
     </message>
 </context>
 <context>
@@ -751,72 +751,72 @@
     <message>
         <location filename="../src/desktopintegration.cpp" line="55"/>
         <source>Status</source>
-        <translation>Estado</translation>
+        <translation>ステータス</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Available</source>
-        <translation>Disponible</translation>
+        <translation>連絡可能</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Busy</source>
-        <translation>Ocupado</translation>
+        <translation>取り込み中</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Do not disturb</source>
-        <translation>No molestar</translation>
+        <translation>応答不可</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Be right back</source>
-        <translation>Vuelvo enseguida</translation>
+        <translation>一時退席中</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Away</source>
-        <translation>Ausente</translation>
+        <translation>退席中</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <source>Appear offline</source>
-        <translation>Aparecer sin conexión</translation>
+        <translation>オフラインで表示</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Offline</source>
-        <translation>Desconectado</translation>
+        <translation>オフライン</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a call</source>
-        <translation>En una llamada</translation>
+        <translation>通話中</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a meeting</source>
-        <translation>En una reunión</translation>
+        <translation>会議中</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="34"/>
         <source>Presenting</source>
-        <translation>Presentando</translation>
+        <translation>発表中</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>1 unread chat</source>
-        <translation>1 chat sin leer</translation>
+        <translation>未読のチャット 1 件</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>%1 unread chats</source>
-        <translation>%1 chats sin leer</translation>
+        <translation>未読のチャット %1 件</translation>
     </message>
 </context>
 <context>
@@ -824,42 +824,42 @@
     <message>
         <location filename="../src/fileuploader.cpp" line="45"/>
         <source>Another file is being uploaded.</source>
-        <translation>Ya se está cargando otro archivo.</translation>
+        <translation>別のファイルをアップロードしています。</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="47"/>
         <source>Cannot read %1</source>
-        <translation>No se puede leer %1</translation>
+        <translation>%1 を読み取れません</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="71"/>
         <source>Channel folder not found: </source>
-        <translation>Carpeta del canal no encontrada: </translation>
+        <translation>チャネルのフォルダーが見つかりません：</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="90"/>
         <source>Upload not started: </source>
-        <translation>Carga no iniciada: </translation>
+        <translation>アップロードを開始できませんでした：</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="111"/>
         <source>Upload interrupted: </source>
-        <translation>Carga interrumpida: </translation>
+        <translation>アップロードが中断されました：</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="124"/>
         <source>Unexpected upload response.</source>
-        <translation>Respuesta de carga inesperada.</translation>
+        <translation>予期しないアップロード応答です。</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="131"/>
         <source>File uploaded but not readable: </source>
-        <translation>Archivo cargado pero no legible: </translation>
+        <translation>ファイルはアップロードされましたが読み取れません：</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="144"/>
         <source>File uploaded but not shared: </source>
-        <translation>Archivo cargado pero no compartido: </translation>
+        <translation>ファイルはアップロードされましたが共有されていません：</translation>
     </message>
 </context>
 <context>
@@ -867,27 +867,27 @@
     <message>
         <location filename="../qml/ImageViewer.qml" line="96"/>
         <source>Zoom out</source>
-        <translation>Alejar</translation>
+        <translation>縮小</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="102"/>
         <source>Zoom in</source>
-        <translation>Acercar</translation>
+        <translation>拡大</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="107"/>
         <source>Fit to window</source>
-        <translation>Ajustar a la ventana</translation>
+        <translation>ウィンドウに合わせる</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="113"/>
         <source>Save image</source>
-        <translation>Guardar imagen</translation>
+        <translation>画像を保存</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="118"/>
         <source>Close</source>
-        <translation>Cerrar</translation>
+        <translation>閉じる</translation>
     </message>
 </context>
 <context>
@@ -895,59 +895,59 @@
     <message>
         <location filename="../qml/LoginPage.qml" line="50"/>
         <source>Sign in to Microsoft Teams</source>
-        <translation>Iniciar sesión en Microsoft Teams</translation>
+        <translation>Microsoft Teams にサインイン</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="51"/>
         <source>Use your work account. The sign-in happens on the Microsoft page, in your browser.</source>
-        <translation>Usa tu cuenta profesional. El inicio de sesión se realiza en la página de Microsoft, en tu navegador.</translation>
+        <translation>職場のアカウントを使用してください。サインインはブラウザーの Microsoft のページで行います。</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="54"/>
         <source>Sign in</source>
-        <translation>Iniciar sesión</translation>
+        <translation>サインイン</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="70"/>
         <source>Sign in in the window that opened</source>
-        <translation>Inicia sesión en la ventana que se ha abierto</translation>
+        <translation>開いたウィンドウでサインインしてください</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="77"/>
         <source>It closes by itself when you are signed in.</source>
-        <translation>Se cierra sola cuando hayas iniciado sesión.</translation>
+        <translation>サインインが完了すると、自動的に閉じます。</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="102"/>
         <source>Enter this code</source>
-        <translation>Introduce este código</translation>
+        <translation>このコードを</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="116"/>
         <source>on %1 and sign in as usual.</source>
-        <translation>en %1 e inicia sesión como siempre.</translation>
+        <translation>%1 で入力し、いつもどおりサインインしてください。</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="123"/>
         <source>Copy the code and open the page</source>
-        <translation>Copiar el código y abrir la página</translation>
+        <translation>コードをコピーしてページを開く</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="87"/>
         <location filename="../qml/LoginPage.qml" line="132"/>
         <source>Cancel</source>
-        <translation>Cancelar</translation>
+        <translation>キャンセル</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="40"/>
         <source>Starting...</source>
-        <translation>Iniciando...</translation>
+        <translation>起動しています…</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="82"/>
         <location filename="../qml/LoginPage.qml" line="139"/>
         <source>Waiting for the sign-in...</source>
-        <translation>Esperando el inicio de sesión...</translation>
+        <translation>サインインを待っています…</translation>
     </message>
 </context>
 <context>
@@ -955,117 +955,117 @@
     <message>
         <location filename="../qml/Main.qml" line="63"/>
         <source>Edit message</source>
-        <translation>Editar mensaje</translation>
+        <translation>メッセージを編集</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="76"/>
         <source>Delete the message?</source>
-        <translation>¿Eliminar el mensaje?</translation>
+        <translation>メッセージを削除しますか？</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="77"/>
         <source>It will be deleted for everyone.</source>
-        <translation>Se eliminará para todos.</translation>
+        <translation>全員に対して削除されます。</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="84"/>
         <source>Status message</source>
-        <translation>Mensaje de estado</translation>
+        <translation>ステータス メッセージ</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="85"/>
         <source>Others see it next to your name. Empty to remove it.</source>
-        <translation>Los demás lo ven junto a tu nombre. Déjalo vacío para quitarlo.</translation>
+        <translation>他のユーザーには、あなたの名前の横に表示されます。空にすると削除されます。</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="87"/>
         <source>E.g. On holiday until Monday</source>
-        <translation>P. ej. De vacaciones hasta el lunes</translation>
+        <translation>例：月曜日まで休暇中</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="94"/>
         <source>Rename chat</source>
-        <translation>Cambiar nombre del chat</translation>
+        <translation>チャット名の変更</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="96"/>
         <source>Chat name</source>
-        <translation>Nombre del chat</translation>
+        <translation>チャット名</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="102"/>
         <source>Leave the chat?</source>
-        <translation>¿Abandonar el chat?</translation>
+        <translation>チャットから退出しますか？</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="103"/>
         <source>You will no longer receive this chat&apos;s messages.</source>
-        <translation>Ya no recibirás los mensajes de este chat.</translation>
+        <translation>このチャットのメッセージは今後受信されなくなります。</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="109"/>
         <source>Leave &quot;%1&quot;?</source>
-        <translation>¿Abandonar &quot;%1&quot;?</translation>
+        <translation>「%1」から退出しますか？</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="181"/>
         <source>Reply</source>
-        <translation>Responder</translation>
+        <translation>返信</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="188"/>
         <source>Decline</source>
-        <translation>Rechazar</translation>
+        <translation>拒否</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Unmute</source>
-        <translation>Reactivar</translation>
+        <translation>ミュート解除</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Mute</source>
-        <translation>Silenciar</translation>
+        <translation>ミュート</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera off</source>
-        <translation>Apagar cámara</translation>
+        <translation>カメラをオフ</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera</source>
-        <translation>Cámara</translation>
+        <translation>カメラ</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Stop sharing</source>
-        <translation>Dejar de compartir</translation>
+        <translation>共有を停止</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Share screen</source>
-        <translation>Compartir pantalla</translation>
+        <translation>画面を共有</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Back to chat</source>
-        <translation>Volver al chat</translation>
+        <translation>チャットに戻る</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Video</source>
-        <translation>Vídeo</translation>
+        <translation>ビデオ</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="220"/>
         <source>Chat</source>
-        <translation>Chat</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="230"/>
         <source>Hang up</source>
-        <translation>Colgar</translation>
+        <translation>退出</translation>
     </message>
 </context>
 <context>
@@ -1073,89 +1073,89 @@
     <message>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>👁 Seen by %1 of %2</source>
-        <translation>👁 Visto por %1 de %2</translation>
+        <translation>👁 %2 人中 %1 人が既読</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>✓ Sent</source>
-        <translation>✓ Enviado</translation>
+        <translation>✓ 送信済み</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <source>👁 Seen</source>
-        <translation>👁 Visto</translation>
+        <translation>👁 既読</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="65"/>
         <source>React</source>
-        <translation>Reaccionar</translation>
+        <translation>リアクション</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="77"/>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>Reply</source>
-        <translation>Responder</translation>
+        <translation>返信</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="78"/>
         <source>Copy text</source>
-        <translation>Copiar texto</translation>
+        <translation>テキストをコピー</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="80"/>
         <source>Edit</source>
-        <translation>Editar</translation>
+        <translation>編集</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="81"/>
         <source>Delete</source>
-        <translation>Eliminar</translation>
+        <translation>削除</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="166"/>
         <source>edited</source>
-        <translation>editado</translation>
+        <translation>編集済み</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="219"/>
         <source>Save image</source>
-        <translation>Guardar imagen</translation>
+        <translation>画像を保存</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="220"/>
         <source>Open</source>
-        <translation>Abrir</translation>
+        <translation>開く</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="279"/>
         <source>Download</source>
-        <translation>Descargar</translation>
+        <translation>ダウンロード</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="285"/>
         <source>Open in browser</source>
-        <translation>Abrir en el navegador</translation>
+        <translation>ブラウザーで開く</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="312"/>
         <source>Download to Downloads</source>
-        <translation>Descargar en Descargas</translation>
+        <translation>ダウンロード フォルダーに保存</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="316"/>
         <source>Download or open in browser</source>
-        <translation>Descargar o abrir en el navegador</translation>
+        <translation>ダウンロードまたはブラウザーで開く</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>1 reply</source>
-        <translation>1 respuesta</translation>
+        <translation>1 件の返信</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>%1 replies</source>
-        <translation>%1 respuestas</translation>
+        <translation>%1 件の返信</translation>
     </message>
 </context>
 <context>
@@ -1164,130 +1164,130 @@
         <location filename="../src/nativecall.cpp" line="66"/>
         <location filename="../src/nativecall.cpp" line="625"/>
         <source>Connecting audio…</source>
-        <translation>Conectando el audio…</translation>
+        <translation>音声を接続しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="82"/>
         <source>Audio error: </source>
-        <translation>Error de audio: </translation>
+        <translation>音声エラー：</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="110"/>
         <source>In a call</source>
-        <translation>En una llamada</translation>
+        <translation>通話中</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="112"/>
         <source>Media connection failed</source>
-        <translation>Error en la conexión multimedia</translation>
+        <translation>メディア接続に失敗しました</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="263"/>
         <source>meeting</source>
-        <translation>reunión</translation>
+        <translation>会議</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="296"/>
         <source>Trouter not connected: the answer could not be received</source>
-        <translation>Trouter no conectado: no se pudo recibir la respuesta</translation>
+        <translation>Trouter が接続されていません：応答を受信できませんでした</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="308"/>
         <source>Preparing…</source>
-        <translation>Preparando…</translation>
+        <translation>準備しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="312"/>
         <source>Starting audio…</source>
-        <translation>Iniciando el audio…</translation>
+        <translation>音声を開始しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="313"/>
         <location filename="../src/nativecall.cpp" line="487"/>
         <source>Audio not started</source>
-        <translation>Audio no iniciado</translation>
+        <translation>音声を開始できませんでした</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="328"/>
         <source>TURN credentials not obtained: %1</source>
-        <translation>Credenciales TURN no obtenidas: %1</translation>
+        <translation>TURN 資格情報を取得できませんでした：%1</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="387"/>
         <source>Incoming call from %1</source>
-        <translation>Llamada entrante de %1</translation>
+        <translation>%1 からの着信</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="425"/>
         <source>Incoming call lost (attach HTTP %1)</source>
-        <translation>Llamada entrante perdida (attach HTTP %1)</translation>
+        <translation>着信を受けられませんでした (attach HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="440"/>
         <source>Incoming call without a media offer</source>
-        <translation>Llamada entrante sin oferta multimedia</translation>
+        <translation>メディア オファーのない着信</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="455"/>
         <source>Connecting…</source>
-        <translation>Conectando…</translation>
+        <translation>接続しています…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="122"/>
         <location filename="../src/nativecall.cpp" line="502"/>
         <source>Call declined</source>
-        <translation>Llamada rechazada</translation>
+        <translation>通話が拒否されました</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="508"/>
         <source>Calling…</source>
-        <translation>Llamando…</translation>
+        <translation>発信しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="597"/>
         <source>Call refused by the server (HTTP %1)</source>
-        <translation>Llamada rechazada por el servidor (HTTP %1)</translation>
+        <translation>サーバーが通話を拒否しました (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="602"/>
         <source>Waiting for the answer…</source>
-        <translation>Esperando la respuesta…</translation>
+        <translation>応答を待っています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Joining %1…</source>
-        <translation>Uniéndose a %1…</translation>
+        <translation>%1 に参加しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Calling %1…</source>
-        <translation>Llamando a %1…</translation>
+        <translation>%1 に発信しています…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="672"/>
         <source>Ringing…</source>
-        <translation>Sonando…</translation>
+        <translation>呼び出し中…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="127"/>
         <location filename="../src/nativecall.cpp" line="703"/>
         <source>Call ended</source>
-        <translation>Llamada finalizada</translation>
+        <translation>通話が終了しました</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="123"/>
         <source>Busy</source>
-        <translation>Ocupado</translation>
+        <translation>取り込み中</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="124"/>
         <source>No answer</source>
-        <translation>Sin respuesta</translation>
+        <translation>応答なし</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="126"/>
         <source>Call failed (%1)</source>
-        <translation>Error en la llamada (%1)</translation>
+        <translation>通話に失敗しました (%1)</translation>
     </message>
 </context>
 <context>
@@ -1295,27 +1295,27 @@
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>Add people</source>
-        <translation>Agregar personas</translation>
+        <translation>ユーザーを追加</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>New chat</source>
-        <translation>Nuevo chat</translation>
+        <translation>新しいチャット</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="31"/>
         <source>Search people by name or email</source>
-        <translation>Buscar personas por nombre o correo electrónico</translation>
+        <translation>名前またはメール アドレスでユーザーを検索</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Type a name</source>
-        <translation>Escribe un nombre</translation>
+        <translation>名前を入力</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Nobody found</source>
-        <translation>No se encontró a nadie</translation>
+        <translation>見つかりませんでした</translation>
     </message>
 </context>
 <context>
@@ -1323,67 +1323,67 @@
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="10"/>
         <source>New meeting</source>
-        <translation>Nueva reunión</translation>
+        <translation>新しい会議</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Today</source>
-        <translation>Hoy</translation>
+        <translation>今日</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Tomorrow</source>
-        <translation>Mañana</translation>
+        <translation>明日</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Meeting subject</source>
-        <translation>Asunto de la reunión</translation>
+        <translation>会議のタイトル</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Title:</source>
-        <translation>Título:</translation>
+        <translation>タイトル：</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="63"/>
         <source>When:</source>
-        <translation>Cuándo:</translation>
+        <translation>日時：</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>30 minutes</source>
-        <translation>30 minutos</translation>
+        <translation>30 分</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1 hour</source>
-        <translation>1 hora</translation>
+        <translation>1 時間</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1.5 hours</source>
-        <translation>1 hora y media</translation>
+        <translation>1 時間 30 分</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>2 hours</source>
-        <translation>2 horas</translation>
+        <translation>2 時間</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="78"/>
         <source>Invited</source>
-        <translation>Invitados</translation>
+        <translation>招待済み</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="93"/>
         <source>Nobody yet: search people below</source>
-        <translation>Nadie todavía: busca personas más abajo</translation>
+        <translation>まだ誰もいません：下でユーザーを検索してください</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="99"/>
         <source>Search people by name or email</source>
-        <translation>Buscar personas por nombre o correo electrónico</translation>
+        <translation>名前またはメール アドレスでユーザーを検索</translation>
     </message>
 </context>
 <context>
@@ -1391,34 +1391,34 @@
     <message>
         <location filename="../src/oauth.cpp" line="447"/>
         <source>Cannot save the session in the keychain: %1</source>
-        <translation>No se puede guardar la sesión en el llavero: %1</translation>
+        <translation>セッションをキーチェーンに保存できません：%1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="312"/>
         <source>Sign-in not started: %1</source>
-        <translation>Inicio de sesión no iniciado: %1</translation>
+        <translation>サインインを開始できませんでした：%1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="335"/>
         <source>The code has expired: try again.</source>
-        <translation>El código ha caducado: inténtalo de nuevo.</translation>
+        <translation>コードの有効期限が切れました：もう一度お試しください。</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="226"/>
         <location filename="../src/oauth.cpp" line="256"/>
         <location filename="../src/oauth.cpp" line="352"/>
         <source>Sign-in failed: %1</source>
-        <translation>Error de inicio de sesión: %1</translation>
+        <translation>サインインに失敗しました：%1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="376"/>
         <source>No session: sign in again.</source>
-        <translation>No hay sesión: inicia sesión de nuevo.</translation>
+        <translation>セッションがありません：もう一度サインインしてください。</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="401"/>
         <source>Token for %1 not obtained: %2</source>
-        <translation>Token para %1 no obtenido: %2</translation>
+        <translation>%1 のトークンを取得できませんでした：%2</translation>
     </message>
 </context>
 <context>
@@ -1426,22 +1426,22 @@
     <message>
         <location filename="../qml/PersonCard.qml" line="11"/>
         <source>Person</source>
-        <translation>Persona</translation>
+        <translation>ユーザー</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="44"/>
         <source>Chat</source>
-        <translation>Chat</translation>
+        <translation>チャット</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="50"/>
         <source>Email</source>
-        <translation>Correo electrónico</translation>
+        <translation>メール</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="54"/>
         <source>Close</source>
-        <translation>Cerrar</translation>
+        <translation>閉じる</translation>
     </message>
 </context>
 <context>
@@ -1450,27 +1450,27 @@
         <location filename="../src/screencast.cpp" line="81"/>
         <location filename="../src/screencast.cpp" line="118"/>
         <source>Screen portal: %1</source>
-        <translation>Portal de pantalla: %1</translation>
+        <translation>画面ポータル：%1</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Sharing cancelled</source>
-        <translation>Uso compartido cancelado</translation>
+        <translation>共有がキャンセルされました</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Screen portal: error</source>
-        <translation>Portal de pantalla: error</translation>
+        <translation>画面ポータル：エラー</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="105"/>
         <source>Screen portal: no session</source>
-        <translation>Portal de pantalla: sin sesión</translation>
+        <translation>画面ポータル：セッションがありません</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="113"/>
         <source>Screen portal: no stream</source>
-        <translation>Portal de pantalla: sin transmisión</translation>
+        <translation>画面ポータル：ストリームがありません</translation>
     </message>
 </context>
 <context>
@@ -1478,27 +1478,27 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="11"/>
         <source>Settings</source>
-        <translation>Configuración</translation>
+        <translation>設定</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="31"/>
         <source>Microphone:</source>
-        <translation>Micrófono:</translation>
+        <translation>マイク：</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="35"/>
         <source>Speakers:</source>
-        <translation>Altavoces:</translation>
+        <translation>スピーカー：</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="39"/>
         <source>Camera:</source>
-        <translation>Cámara:</translation>
+        <translation>カメラ：</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="47"/>
         <source>The choice applies from the next call (the camera, the next time it is turned on).</source>
-        <translation>La elección se aplica a partir de la próxima llamada (la cámara, la próxima vez que la actives).</translation>
+        <translation>選択は次の通話から有効になります（カメラは、次にオンにしたときから）。</translation>
     </message>
 </context>
 <context>
@@ -1506,32 +1506,32 @@
     <message>
         <location filename="../src/signinhelper.cpp" line="48"/>
         <source>A sign-in is already open.</source>
-        <translation>Ya hay un inicio de sesión abierto.</translation>
+        <translation>サインインはすでに開いています。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="53"/>
-        <source>The sign-in helper (kollega-signin) was not found.</source>
-        <translation>No se ha encontrado el asistente de inicio de sesión (kollega-signin).</translation>
+        <source>The sign-in helper (omateams-signin) was not found.</source>
+        <translation>サインイン用ヘルパー (omateams-signin) が見つかりません。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="67"/>
         <source>The sign-in helper could not be started.</source>
-        <translation>No se ha podido iniciar el asistente de inicio de sesión.</translation>
+        <translation>サインイン用ヘルパーを起動できませんでした。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="77"/>
         <source>The sign-in was cancelled.</source>
-        <translation>Se ha cancelado el inicio de sesión.</translation>
+        <translation>サインインがキャンセルされました。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="79"/>
         <source>No answer from the sign-in page.</source>
-        <translation>La página de inicio de sesión no ha respondido.</translation>
+        <translation>サインイン ページから応答がありません。</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="83"/>
         <source>The sign-in window ended without an answer (exit %1).</source>
-        <translation>La ventana de inicio de sesión terminó sin respuesta (código de salida %1).</translation>
+        <translation>サインイン ウィンドウが応答なしで終了しました (終了コード %1)。</translation>
     </message>
 </context>
 <context>
@@ -1539,26 +1539,26 @@
     <message>
         <location filename="../qml/ThreadPage.qml" line="9"/>
         <source>Thread</source>
-        <translation>Hilo</translation>
+        <translation>スレッド</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="15"/>
         <source>Close</source>
-        <translation>Cerrar</translation>
+        <translation>閉じる</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="55"/>
         <source>Reply (Shift+Enter for a new line)</source>
-        <translation>Responder (Mayús+Entrar para una nueva línea)</translation>
+        <translation>返信 (Shift+Enter で改行)</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="83"/>
         <source>Drop to attach</source>
-        <translation>Suelta para adjuntar</translation>
+        <translation>ドロップして添付</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">Suelta para enviar</translation>
+        <translation type="vanished">ドロップして送信</translation>
     </message>
 </context>
 </TS>

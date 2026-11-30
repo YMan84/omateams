@@ -1,13 +1,13 @@
-// kollega-signin: Microsoft's sign-in page in a small window, only to catch the answer.
+// omateams-signin: Microsoft's sign-in page in a small window, only to catch the answer.
 //
 // Teams on the web's sign-in returns to https://teams.cloud.microsoft/v2/authv2, an address no
 // other program can listen on. This helper opens the sign-in page in QtWebEngine, stops the browser
 // when it is about to go to that address (before the page loads), prints the address (it carries
-// the code) on one line of stdout and exits. Kollega itself has no browser engine: it starts this
+// the code) on one line of stdout and exits. OmaTeams itself has no browser engine: it starts this
 // helper to sign in, and silently (--silent: no window, prompt=none) every few hours to renew the
 // 24-hour sign-in from the Microsoft session kept in this helper's own web profile.
 //
-//   kollega-signin --url <sign-in page> --redirect <return address> [--silent]
+//   omateams-signin --url <sign-in page> --redirect <return address> [--silent]
 //
 // Exit status: 0 the return address was printed, 2 the window was closed, 3 a silent run got no
 // answer in time, 64 bad arguments, 1 anything else.
@@ -60,8 +60,8 @@ int main(int argc, char *argv[])
 {
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
-    // The web profile (cookies: the Microsoft session) is kept under this name, apart from Kollega's.
-    QCoreApplication::setApplicationName(QStringLiteral("kollega-signin"));
+    // The web profile (cookies: the Microsoft session) is kept under this name, apart from OmaTeams's.
+    QCoreApplication::setApplicationName(QStringLiteral("omateams-signin"));
 
     Bridge bridge;
     const QStringList args = app.arguments();
@@ -71,7 +71,7 @@ int main(int argc, char *argv[])
         else if (args[i] == QLatin1String("--silent")) bridge.m_silent = true;
     }
     if (bridge.m_url.isEmpty() || bridge.m_redirect.isEmpty()) {
-        std::fprintf(stderr, "usage: kollega-signin --url <sign-in page> --redirect <return address> [--silent]\n");
+        std::fprintf(stderr, "usage: omateams-signin --url <sign-in page> --redirect <return address> [--silent]\n");
         return 64;
     }
 

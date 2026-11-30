@@ -1,276 +1,276 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="ko">
+<TS version="2.1" language="ru">
 <context>
     <name>Backend</name>
     <message>
         <location filename="../src/backend.cpp" line="228"/>
         <source>Incoming call</source>
-        <translation>수신 통화</translation>
+        <translation>Входящий звонок</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <source>%1 is calling you</source>
-        <translation>%1님이 전화를 걸고 있습니다</translation>
+        <translation>%1 звонит вам</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="229"/>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/chatparser.cpp" line="65"/>
         <source>Someone</source>
-        <translation>누군가</translation>
+        <translation>Кто-то</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="366"/>
         <source>Loading profile...</source>
-        <translation>프로필 불러오는 중...</translation>
+        <translation>Загрузка профиля...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="422"/>
         <source>Chat session expired, renewing...</source>
-        <translation>채팅 세션이 만료되어 갱신하는 중...</translation>
+        <translation>Сеанс чата истек, обновление...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="524"/>
         <source>Loading messages...</source>
-        <translation>메시지 불러오는 중...</translation>
+        <translation>Загрузка сообщений...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="549"/>
         <source>Loading conversations...</source>
-        <translation>대화 불러오는 중...</translation>
+        <translation>Загрузка бесед...</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="105"/>
         <source>Personal notes</source>
-        <translation>개인 메모</translation>
+        <translation>Личные заметки</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Chat</source>
-        <translation>채팅</translation>
+        <translation>Чат</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="613"/>
         <location filename="../src/chatparser.cpp" line="109"/>
         <source>Group chat</source>
-        <translation>그룹 채팅</translation>
+        <translation>Групповой чат</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="117"/>
         <source>📷 Picture</source>
-        <translation>📷 사진</translation>
+        <translation>📷 Изображение</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="177"/>
         <source>This message was deleted.</source>
-        <translation>이 메시지는 삭제되었습니다.</translation>
+        <translation>Это сообщение удалено.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="47"/>
         <location filename="../src/chatparser.cpp" line="63"/>
         <source>You</source>
-        <translation>나</translation>
+        <translation>Вы</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="233"/>
         <source>Answer</source>
-        <translation>수락</translation>
+        <translation>Ответить</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="235"/>
         <source>Decline</source>
-        <translation>거절</translation>
+        <translation>Отклонить</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="341"/>
         <source>Connecting...</source>
-        <translation>연결하는 중...</translation>
+        <translation>Подключение...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="476"/>
         <source>Refreshing...</source>
-        <translation>새로 고치는 중...</translation>
+        <translation>Обновление...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="567"/>
         <source>Conversations: %1</source>
-        <translation>대화: %1</translation>
+        <translation>Беседы: %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="785"/>
         <location filename="../src/backend.cpp" line="1300"/>
         <location filename="../src/backend.cpp" line="1484"/>
         <source>Open</source>
-        <translation>열기</translation>
+        <translation>Открыть</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1062"/>
         <location filename="../src/backend.h" line="123"/>
         <source>%1 is typing...</source>
-        <translation>%1님이 입력 중...</translation>
+        <translation>%1 печатает...</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1094"/>
         <location filename="../src/backend.cpp" line="1108"/>
         <source>Picture too large (20 MB at most).</source>
-        <translation>사진이 너무 큽니다(최대 20MB).</translation>
+        <translation>Изображение слишком большое (не более 20 МБ).</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1104"/>
         <source>Cannot read %1</source>
-        <translation>%1을(를) 읽을 수 없습니다</translation>
+        <translation>Не удалось прочитать %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1150"/>
         <source>Unknown team for this channel: cannot upload the file.</source>
-        <translation>이 채널의 팀을 알 수 없어 파일을 업로드할 수 없습니다.</translation>
+        <translation>Неизвестная команда для этого канала: не удалось отправить файл.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1168"/>
         <source>System default</source>
-        <translation>시스템 기본값</translation>
+        <translation>По умолчанию в системе</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1229"/>
         <source>Meeting link not recognized.</source>
-        <translation>모임 링크를 인식할 수 없습니다.</translation>
+        <translation>Ссылка на собрание не распознана.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1232"/>
         <source>Push channel not connected: try again in a few seconds.</source>
-        <translation>푸시 채널이 연결되지 않았습니다. 몇 초 후에 다시 시도하세요.</translation>
+        <translation>Push-канал не подключен: повторите попытку через несколько секунд.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1233"/>
         <source>A call is already in progress.</source>
-        <translation>이미 통화가 진행 중입니다.</translation>
+        <translation>Звонок уже выполняется.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1297"/>
         <source>Download finished</source>
-        <translation>다운로드 완료</translation>
+        <translation>Скачивание завершено</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1302"/>
         <source>Show in folder</source>
-        <translation>폴더에서 보기</translation>
+        <translation>Показать в папке</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1311"/>
         <source>This file has no downloadable link.</source>
-        <translation>이 파일에는 다운로드 링크가 없습니다.</translation>
+        <translation>У этого файла нет ссылки для скачивания.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1331"/>
         <source>Download failed: %1</source>
-        <translation>다운로드 실패: %1</translation>
+        <translation>Ошибка скачивания: %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1336"/>
         <source>Cannot write %1</source>
-        <translation>%1을(를) 쓸 수 없습니다</translation>
+        <translation>Не удалось записать %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1354"/>
         <source>Picture not downloaded yet.</source>
-        <translation>사진이 아직 다운로드되지 않았습니다.</translation>
+        <translation>Изображение еще не скачано.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1359"/>
         <source>Cannot save the picture.</source>
-        <translation>사진을 저장할 수 없습니다.</translation>
+        <translation>Не удалось сохранить изображение.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1382"/>
         <source>The camera turns on once the call is connected.</source>
-        <translation>통화가 연결되면 카메라가 켜집니다.</translation>
+        <translation>Камера включится после подключения звонка.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1389"/>
         <source>Sharing starts once the call is connected.</source>
-        <translation>통화가 연결되면 공유가 시작됩니다.</translation>
+        <translation>Демонстрация начнется после подключения звонка.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1415"/>
         <source>Open a chat with people to call them.</source>
-        <translation>전화를 걸려면 상대방과의 채팅을 여세요.</translation>
+        <translation>Откройте чат с людьми, чтобы позвонить им.</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="271"/>
         <source>mentioned you</source>
-        <translation>회원님을 멘션했습니다</translation>
+        <translation>упомянул(а) вас</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="272"/>
         <source>reacted %1 to your message</source>
-        <translation>회원님의 메시지에 %1 반응을 남겼습니다</translation>
+        <translation>отреагировал(а) %1 на ваше сообщение</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="273"/>
         <source>replied</source>
-        <translation>회신했습니다</translation>
+        <translation>ответил(а)</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="274"/>
         <source>missed call</source>
-        <translation>부재중 전화</translation>
+        <translation>пропущенный звонок</translation>
     </message>
     <message>
         <location filename="../src/chatparser.cpp" line="275"/>
         <source>voicemail</source>
-        <translation>음성 메일</translation>
+        <translation>голосовая почта</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1620"/>
         <source>Meeting: invalid title or times.</source>
-        <translation>모임: 제목 또는 시간이 잘못되었습니다.</translation>
+        <translation>Собрание: недопустимое название или время.</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1645"/>
         <source>Meeting not created (HTTP %1)</source>
-        <translation>모임을 만들지 못했습니다(HTTP %1)</translation>
+        <translation>Собрание не создано (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>In %1 minutes: %2</source>
-        <translation>%1분 후: %2</translation>
+        <translation>Через %1 мин: %2</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1676"/>
         <source>meeting</source>
-        <translation>모임</translation>
+        <translation>собрание</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1677"/>
         <source>Starts at %1</source>
-        <translation>%1에 시작</translation>
+        <translation>Начало в %1</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1680"/>
         <source>Join</source>
-        <translation>참가</translation>
+        <translation>Присоединиться</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1684"/>
         <source>Open chat</source>
-        <translation>채팅 열기</translation>
+        <translation>Открыть чат</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1715"/>
         <source>Event not found in the calendar (Graph).</source>
-        <translation>일정에서 이벤트를 찾을 수 없습니다(Graph).</translation>
+        <translation>Событие не найдено в календаре (Graph).</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1723"/>
         <source>Replying to the invitation failed (HTTP %1)</source>
-        <translation>초대 회신에 실패했습니다(HTTP %1)</translation>
+        <translation>Не удалось ответить на приглашение (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/backend.cpp" line="1809"/>
         <source>Saved data: %1 conversations (refreshing)</source>
-        <translation>저장된 데이터: 대화 %1개(새로 고치는 중)</translation>
+        <translation>Сохраненные данные: бесед — %1 (обновление)</translation>
     </message>
 </context>
 <context>
@@ -278,12 +278,12 @@
     <message>
         <location filename="../src/models.cpp" line="313"/>
         <source>All day</source>
-        <translation>종일</translation>
+        <translation>Весь день</translation>
     </message>
     <message>
         <location filename="../src/models.cpp" line="318"/>
         <source>Today, %1</source>
-        <translation>오늘, %1</translation>
+        <translation>Сегодня, %1</translation>
     </message>
 </context>
 <context>
@@ -291,42 +291,42 @@
     <message>
         <location filename="../src/callengine.cpp" line="243"/>
         <source>GStreamer: could not start the audio</source>
-        <translation>GStreamer: 오디오를 시작할 수 없습니다</translation>
+        <translation>GStreamer: не удалось запустить звук</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="387"/>
         <source>Camera not available</source>
-        <translation>카메라를 사용할 수 없습니다</translation>
+        <translation>Камера недоступна</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="412"/>
         <source>Screen sharing not started</source>
-        <translation>화면 공유가 시작되지 않았습니다</translation>
+        <translation>Демонстрация экрана не запущена</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="532"/>
         <source>WebRTC offer not created</source>
-        <translation>WebRTC 오퍼를 만들지 못했습니다</translation>
+        <translation>предложение WebRTC не создано</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="654"/>
         <source>invalid SDP answer</source>
-        <translation>잘못된 SDP 응답</translation>
+        <translation>недопустимый ответ SDP</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="665"/>
         <source>SDP answer not applicable: </source>
-        <translation>SDP 응답을 적용할 수 없음: </translation>
+        <translation>ответ SDP неприменим: </translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="687"/>
         <source>invalid renegotiation offer</source>
-        <translation>잘못된 재협상 오퍼</translation>
+        <translation>недопустимое предложение повторного согласования</translation>
     </message>
     <message>
         <location filename="../src/callengine.cpp" line="723"/>
         <source>renegotiation answer not created</source>
-        <translation>재협상 응답을 만들지 못했습니다</translation>
+        <translation>ответ на повторное согласование не создан</translation>
     </message>
 </context>
 <context>
@@ -334,7 +334,7 @@
     <message>
         <location filename="../qml/CallPage.qml" line="50"/>
         <source>The other person is not sending video</source>
-        <translation>상대방이 비디오를 보내고 있지 않습니다</translation>
+        <translation>Собеседник не отправляет видео</translation>
     </message>
 </context>
 <context>
@@ -342,81 +342,81 @@
     <message>
         <location filename="../qml/ChatPage.qml" line="8"/>
         <source>Chat</source>
-        <translation>채팅</translation>
+        <translation>Чат</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="19"/>
         <source>Search in chat</source>
-        <translation>채팅에서 검색</translation>
+        <translation>Поиск в чате</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="26"/>
         <source>Call</source>
-        <translation>통화</translation>
+        <translation>Позвонить</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="33"/>
         <source>Video call</source>
-        <translation>영상 통화</translation>
+        <translation>Видеозвонок</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="40"/>
         <source>Add people…</source>
-        <translation>사용자 추가…</translation>
+        <translation>Добавить людей…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="47"/>
         <source>Rename chat…</source>
-        <translation>채팅 이름 바꾸기…</translation>
+        <translation>Переименовать чат…</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="54"/>
         <source>Leave chat</source>
-        <translation>채팅 나가기</translation>
+        <translation>Покинуть чат</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="72"/>
         <source>Search in this chat</source>
-        <translation>이 채팅에서 검색</translation>
+        <translation>Поиск в этом чате</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="79"/>
         <source>%1 found</source>
-        <translation>%1개 찾음</translation>
+        <translation>Найдено: %1</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="87"/>
         <source>Older messages</source>
-        <translation>이전 메시지</translation>
+        <translation>Предыдущие сообщения</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="150"/>
         <source>You are no longer a member of this chat.</source>
-        <translation>더 이상 이 채팅의 구성원이 아닙니다.</translation>
+        <translation>Вы больше не участник этого чата.</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="154"/>
         <source>Remove from the list</source>
-        <translation>목록에서 제거</translation>
+        <translation>Удалить из списка</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="177"/>
         <source>New post (Shift+Enter for a new line)</source>
-        <translation>새 게시물(줄 바꿈은 Shift+Enter)</translation>
+        <translation>Новая публикация (Shift+Enter — новая строка)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="178"/>
         <source>Write a message (Shift+Enter for a new line)</source>
-        <translation>메시지 입력(줄 바꿈은 Shift+Enter)</translation>
+        <translation>Напишите сообщение (Shift+Enter — новая строка)</translation>
     </message>
     <message>
         <location filename="../qml/ChatPage.qml" line="205"/>
         <source>Drop to attach</source>
-        <translation>여기에 놓아 첨부</translation>
+        <translation>Перетащите, чтобы прикрепить</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">놓아서 보내기</translation>
+        <translation type="vanished">Отпустите, чтобы отправить</translation>
     </message>
 </context>
 <context>
@@ -424,42 +424,42 @@
     <message>
         <location filename="../qml/Composer.qml" line="112"/>
         <source>Choose a picture</source>
-        <translation>사진 선택</translation>
+        <translation>Выберите изображение</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="114"/>
         <source>Images (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</source>
-        <translation>사진 (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
+        <translation>Изображения (*.png *.jpg *.jpeg *.gif *.webp *.bmp)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="120"/>
         <source>Choose a file to share</source>
-        <translation>공유할 파일 선택</translation>
+        <translation>Выберите файл для отправки</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="130"/>
         <source>Emoji</source>
-        <translation>이모지</translation>
+        <translation>Эмодзи</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="160"/>
         <source>Attach (pictures can also be pasted with Ctrl+V)</source>
-        <translation>첨부(사진은 Ctrl+V로 붙여넣을 수도 있습니다)</translation>
+        <translation>Вложить (изображения можно также вставить через Ctrl+V)</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="164"/>
         <source>Picture…</source>
-        <translation>사진…</translation>
+        <translation>Изображение…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="165"/>
         <source>File (OneDrive/SharePoint)…</source>
-        <translation>파일(OneDrive/SharePoint)…</translation>
+        <translation>Файл (OneDrive/SharePoint)…</translation>
     </message>
     <message>
         <location filename="../qml/Composer.qml" line="239"/>
         <source>Send</source>
-        <translation>보내기</translation>
+        <translation>Отправить</translation>
     </message>
 </context>
 <context>
@@ -468,282 +468,282 @@
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity</source>
-        <translation>활동</translation>
+        <translation>Активность</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="133"/>
         <source>Calendar</source>
-        <translation>일정</translation>
+        <translation>Календарь</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="132"/>
         <source>Teams</source>
-        <translation>팀</translation>
+        <translation>Команды</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="11"/>
         <location filename="../qml/ConversationsPage.qml" line="131"/>
         <source>Chat</source>
-        <translation>채팅</translation>
+        <translation>Чат</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="32"/>
         <source>New chat</source>
-        <translation>새 채팅</translation>
+        <translation>Новый чат</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="38"/>
         <source>Refresh</source>
-        <translation>새로 고침</translation>
+        <translation>Обновить</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="44"/>
         <source>Test call</source>
-        <translation>테스트 통화</translation>
+        <translation>Тестовый звонок</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="51"/>
         <source>Start at login</source>
-        <translation>로그인 시 시작</translation>
+        <translation>Запускать при входе в систему</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="59"/>
         <source>Settings…</source>
-        <translation>설정…</translation>
+        <translation>Параметры…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="65"/>
         <source>Sign out</source>
-        <translation>로그아웃</translation>
+        <translation>Выйти</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Available</source>
-        <translation>대화 가능</translation>
+        <translation>Доступен</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="81"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Busy</source>
-        <translation>다른 용무 중</translation>
+        <translation>Занят</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <location filename="../qml/ConversationsPage.qml" line="110"/>
         <source>Do not disturb</source>
-        <translation>방해 금지</translation>
+        <translation>Не беспокоить</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>Presenting</source>
-        <translation>프레젠테이션 중</translation>
+        <translation>Выступает</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="82"/>
         <source>In a call</source>
-        <translation>통화 중</translation>
+        <translation>В разговоре</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <source>In a meeting</source>
-        <translation>모임 중</translation>
+        <translation>На собрании</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Be right back</source>
-        <translation>곧 돌아오겠음</translation>
+        <translation>Скоро вернусь</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="83"/>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Away</source>
-        <translation>자리 비움</translation>
+        <translation>Нет на месте</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="100"/>
         <source>Set status</source>
-        <translation>상태 설정</translation>
+        <translation>Задать состояние</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="111"/>
         <source>Appear offline</source>
-        <translation>오프라인으로 표시</translation>
+        <translation>Показывать как не в сети</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="123"/>
         <source>Status message…</source>
-        <translation>상태 메시지…</translation>
+        <translation>Сообщение о состоянии…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="131"/>
         <source>Chat (%1)</source>
-        <translation>채팅 (%1)</translation>
+        <translation>Чат (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="134"/>
         <source>Activity (%1)</source>
-        <translation>활동 (%1)</translation>
+        <translation>Активность (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="144"/>
         <source>Search chats and messages</source>
-        <translation>채팅 및 메시지 검색</translation>
+        <translation>Поиск чатов и сообщений</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="158"/>
         <source>Unread only</source>
-        <translation>읽지 않은 항목만</translation>
+        <translation>Только непрочитанные</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="165"/>
         <source>Chats</source>
-        <translation>채팅</translation>
+        <translation>Чаты</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages (%1)</source>
-        <translation>메시지 (%1)</translation>
+        <translation>Сообщения (%1)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="167"/>
         <source>Messages</source>
-        <translation>메시지</translation>
+        <translation>Сообщения</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="171"/>
         <source>reading the other chats…</source>
-        <translation>다른 채팅 읽는 중…</translation>
+        <translation>чтение остальных чатов…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="176"/>
         <source>All</source>
-        <translation>모두</translation>
+        <translation>Все</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="177"/>
         <source>Mentions</source>
-        <translation>멘션</translation>
+        <translation>Упоминания</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="178"/>
         <source>Replies</source>
-        <translation>회신</translation>
+        <translation>Ответы</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="179"/>
         <source>Reactions</source>
-        <translation>반응</translation>
+        <translation>Реакции</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="185"/>
         <source>Mark all as read</source>
-        <translation>모두 읽음으로 표시</translation>
+        <translation>Отметить все как прочитанные</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="195"/>
         <source>New meeting</source>
-        <translation>새 모임</translation>
+        <translation>Новое собрание</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="201"/>
         <source>Previous week</source>
-        <translation>이전 주</translation>
+        <translation>Предыдущая неделя</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="211"/>
         <source>Today</source>
-        <translation>오늘</translation>
+        <translation>Сегодня</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="218"/>
         <source>Next week</source>
-        <translation>다음 주</translation>
+        <translation>Следующая неделя</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="240"/>
         <source>Error</source>
-        <translation>오류</translation>
+        <translation>Ошибка</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No messages found</source>
-        <translation>메시지를 찾을 수 없음</translation>
+        <translation>Сообщения не найдены</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No activity</source>
-        <translation>활동 없음</translation>
+        <translation>Нет активности</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No events this week</source>
-        <translation>이번 주에는 일정이 없음</translation>
+        <translation>На этой неделе событий нет</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No teams</source>
-        <translation>팀 없음</translation>
+        <translation>Нет команд</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="241"/>
         <source>No chats</source>
-        <translation>채팅 없음</translation>
+        <translation>Нет чатов</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="388"/>
         <source>(no title)</source>
-        <translation>(제목 없음)</translation>
+        <translation>(без названия)</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="403"/>
         <source>Join</source>
-        <translation>참가</translation>
+        <translation>Присоединиться</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Unpin</source>
-        <translation>고정 해제</translation>
+        <translation>Открепить</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="476"/>
         <source>Pin</source>
-        <translation>고정</translation>
+        <translation>Закрепить</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Unmute</source>
-        <translation>음소거 해제</translation>
+        <translation>Включить звук</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="477"/>
         <source>Mute</source>
-        <translation>음소거</translation>
+        <translation>Выключить звук</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="478"/>
         <source>Hide</source>
-        <translation>숨기기</translation>
+        <translation>Скрыть</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="480"/>
         <source>Rename…</source>
-        <translation>이름 바꾸기…</translation>
+        <translation>Переименовать…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="481"/>
         <source>Add people…</source>
-        <translation>사용자 추가…</translation>
+        <translation>Добавить людей…</translation>
     </message>
     <message>
         <location filename="../qml/ConversationsPage.qml" line="482"/>
         <source>Leave</source>
-        <translation>나가기</translation>
+        <translation>Покинуть</translation>
     </message>
 </context>
 <context>
@@ -751,72 +751,72 @@
     <message>
         <location filename="../src/desktopintegration.cpp" line="55"/>
         <source>Status</source>
-        <translation>상태</translation>
+        <translation>Состояние</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Available</source>
-        <translation>대화 가능</translation>
+        <translation>Доступен</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="58"/>
         <location filename="../src/presenceinfo.cpp" line="30"/>
         <source>Busy</source>
-        <translation>다른 용무 중</translation>
+        <translation>Занят</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Do not disturb</source>
-        <translation>방해 금지</translation>
+        <translation>Не беспокоить</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="59"/>
         <location filename="../src/presenceinfo.cpp" line="31"/>
         <source>Be right back</source>
-        <translation>곧 돌아오겠음</translation>
+        <translation>Скоро вернусь</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Away</source>
-        <translation>자리 비움</translation>
+        <translation>Нет на месте</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="60"/>
         <source>Appear offline</source>
-        <translation>오프라인으로 표시</translation>
+        <translation>Показывать как не в сети</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="32"/>
         <source>Offline</source>
-        <translation>오프라인</translation>
+        <translation>Не в сети</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a call</source>
-        <translation>통화 중</translation>
+        <translation>В разговоре</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="33"/>
         <source>In a meeting</source>
-        <translation>모임 중</translation>
+        <translation>На собрании</translation>
     </message>
     <message>
         <location filename="../src/presenceinfo.cpp" line="34"/>
         <source>Presenting</source>
-        <translation>프레젠테이션 중</translation>
+        <translation>Выступает</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>1 unread chat</source>
-        <translation>읽지 않은 채팅 1개</translation>
+        <translation>1 непрочитанный чат</translation>
     </message>
     <message>
         <location filename="../src/desktopintegration.cpp" line="89"/>
         <source>%1 unread chats</source>
-        <translation>읽지 않은 채팅 %1개</translation>
+        <translation>Непрочитанных чатов: %1</translation>
     </message>
 </context>
 <context>
@@ -824,42 +824,42 @@
     <message>
         <location filename="../src/fileuploader.cpp" line="45"/>
         <source>Another file is being uploaded.</source>
-        <translation>다른 파일을 업로드하는 중입니다.</translation>
+        <translation>Другой файл еще отправляется.</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="47"/>
         <source>Cannot read %1</source>
-        <translation>%1을(를) 읽을 수 없습니다</translation>
+        <translation>Не удалось прочитать %1</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="71"/>
         <source>Channel folder not found: </source>
-        <translation>채널 폴더를 찾을 수 없음: </translation>
+        <translation>Папка канала не найдена: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="90"/>
         <source>Upload not started: </source>
-        <translation>업로드가 시작되지 않음: </translation>
+        <translation>Отправка не начата: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="111"/>
         <source>Upload interrupted: </source>
-        <translation>업로드가 중단됨: </translation>
+        <translation>Отправка прервана: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="124"/>
         <source>Unexpected upload response.</source>
-        <translation>예기치 않은 업로드 응답입니다.</translation>
+        <translation>Неожиданный ответ при отправке.</translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="131"/>
         <source>File uploaded but not readable: </source>
-        <translation>파일을 업로드했지만 읽을 수 없음: </translation>
+        <translation>Файл отправлен, но не читается: </translation>
     </message>
     <message>
         <location filename="../src/fileuploader.cpp" line="144"/>
         <source>File uploaded but not shared: </source>
-        <translation>파일을 업로드했지만 공유하지 못함: </translation>
+        <translation>Файл отправлен, но не открыт для общего доступа: </translation>
     </message>
 </context>
 <context>
@@ -867,27 +867,27 @@
     <message>
         <location filename="../qml/ImageViewer.qml" line="96"/>
         <source>Zoom out</source>
-        <translation>축소</translation>
+        <translation>Уменьшить</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="102"/>
         <source>Zoom in</source>
-        <translation>확대</translation>
+        <translation>Увеличить</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="107"/>
         <source>Fit to window</source>
-        <translation>창에 맞추기</translation>
+        <translation>По размеру окна</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="113"/>
         <source>Save image</source>
-        <translation>이미지 저장</translation>
+        <translation>Сохранить изображение</translation>
     </message>
     <message>
         <location filename="../qml/ImageViewer.qml" line="118"/>
         <source>Close</source>
-        <translation>닫기</translation>
+        <translation>Закрыть</translation>
     </message>
 </context>
 <context>
@@ -895,59 +895,59 @@
     <message>
         <location filename="../qml/LoginPage.qml" line="50"/>
         <source>Sign in to Microsoft Teams</source>
-        <translation>Microsoft Teams에 로그인</translation>
+        <translation>Вход в Microsoft Teams</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="51"/>
         <source>Use your work account. The sign-in happens on the Microsoft page, in your browser.</source>
-        <translation>회사 계정을 사용하세요. 로그인은 브라우저의 Microsoft 페이지에서 진행됩니다.</translation>
+        <translation>Используйте рабочую учетную запись. Вход выполняется на странице Microsoft в вашем браузере.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="54"/>
         <source>Sign in</source>
-        <translation>로그인</translation>
+        <translation>Войти</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="70"/>
         <source>Sign in in the window that opened</source>
-        <translation>열린 창에서 로그인하세요</translation>
+        <translation>Войдите в открывшемся окне</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="77"/>
         <source>It closes by itself when you are signed in.</source>
-        <translation>로그인하면 창이 자동으로 닫힙니다.</translation>
+        <translation>Окно закроется само, когда вы войдете.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="102"/>
         <source>Enter this code</source>
-        <translation>이 코드를 입력하세요</translation>
+        <translation>Введите этот код</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="116"/>
         <source>on %1 and sign in as usual.</source>
-        <translation>%1에서 평소처럼 로그인하세요.</translation>
+        <translation>на странице %1 и войдите как обычно.</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="123"/>
         <source>Copy the code and open the page</source>
-        <translation>코드 복사 후 페이지 열기</translation>
+        <translation>Скопировать код и открыть страницу</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="87"/>
         <location filename="../qml/LoginPage.qml" line="132"/>
         <source>Cancel</source>
-        <translation>취소</translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="40"/>
         <source>Starting...</source>
-        <translation>시작하는 중...</translation>
+        <translation>Запуск...</translation>
     </message>
     <message>
         <location filename="../qml/LoginPage.qml" line="82"/>
         <location filename="../qml/LoginPage.qml" line="139"/>
         <source>Waiting for the sign-in...</source>
-        <translation>로그인을 기다리는 중...</translation>
+        <translation>Ожидание входа...</translation>
     </message>
 </context>
 <context>
@@ -955,117 +955,117 @@
     <message>
         <location filename="../qml/Main.qml" line="63"/>
         <source>Edit message</source>
-        <translation>메시지 편집</translation>
+        <translation>Изменить сообщение</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="76"/>
         <source>Delete the message?</source>
-        <translation>메시지를 삭제할까요?</translation>
+        <translation>Удалить сообщение?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="77"/>
         <source>It will be deleted for everyone.</source>
-        <translation>모든 사람에게서 삭제됩니다.</translation>
+        <translation>Оно будет удалено для всех.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="84"/>
         <source>Status message</source>
-        <translation>상태 메시지</translation>
+        <translation>Сообщение о состоянии</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="85"/>
         <source>Others see it next to your name. Empty to remove it.</source>
-        <translation>다른 사람에게는 이름 옆에 표시됩니다. 비워 두면 제거됩니다.</translation>
+        <translation>Другие видят его рядом с вашим именем. Оставьте пустым, чтобы удалить.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="87"/>
         <source>E.g. On holiday until Monday</source>
-        <translation>예: 월요일까지 휴가</translation>
+        <translation>Например: В отпуске до понедельника</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="94"/>
         <source>Rename chat</source>
-        <translation>채팅 이름 바꾸기</translation>
+        <translation>Переименовать чат</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="96"/>
         <source>Chat name</source>
-        <translation>채팅 이름</translation>
+        <translation>Название чата</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="102"/>
         <source>Leave the chat?</source>
-        <translation>채팅에서 나갈까요?</translation>
+        <translation>Покинуть чат?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="103"/>
         <source>You will no longer receive this chat&apos;s messages.</source>
-        <translation>이 채팅의 메시지를 더 이상 받지 않습니다.</translation>
+        <translation>Вы больше не будете получать сообщения этого чата.</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="109"/>
         <source>Leave &quot;%1&quot;?</source>
-        <translation>&quot;%1&quot;에서 나갈까요?</translation>
+        <translation>Покинуть «%1»?</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="181"/>
         <source>Reply</source>
-        <translation>회신</translation>
+        <translation>Ответить</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="188"/>
         <source>Decline</source>
-        <translation>거절</translation>
+        <translation>Отклонить</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Unmute</source>
-        <translation>음소거 해제</translation>
+        <translation>Включить звук</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="196"/>
         <source>Mute</source>
-        <translation>음소거</translation>
+        <translation>Выключить звук</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera off</source>
-        <translation>카메라 끄기</translation>
+        <translation>Выключить камеру</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="202"/>
         <source>Camera</source>
-        <translation>카메라</translation>
+        <translation>Камера</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Stop sharing</source>
-        <translation>공유 중지</translation>
+        <translation>Остановить демонстрацию</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="208"/>
         <source>Share screen</source>
-        <translation>화면 공유</translation>
+        <translation>Поделиться экраном</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Back to chat</source>
-        <translation>채팅으로 돌아가기</translation>
+        <translation>Вернуться к чату</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="214"/>
         <source>Video</source>
-        <translation>비디오</translation>
+        <translation>Видео</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="220"/>
         <source>Chat</source>
-        <translation>채팅</translation>
+        <translation>Чат</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="230"/>
         <source>Hang up</source>
-        <translation>통화 종료</translation>
+        <translation>Завершить звонок</translation>
     </message>
 </context>
 <context>
@@ -1073,89 +1073,89 @@
     <message>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>👁 Seen by %1 of %2</source>
-        <translation>👁 %2명 중 %1명 읽음</translation>
+        <translation>👁 Просмотрено %1 из %2</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <location filename="../qml/MessageBubble.qml" line="52"/>
         <source>✓ Sent</source>
-        <translation>✓ 보냄</translation>
+        <translation>✓ Отправлено</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="51"/>
         <source>👁 Seen</source>
-        <translation>👁 읽음</translation>
+        <translation>👁 Просмотрено</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="65"/>
         <source>React</source>
-        <translation>반응</translation>
+        <translation>Реакция</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="77"/>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>Reply</source>
-        <translation>회신</translation>
+        <translation>Ответить</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="78"/>
         <source>Copy text</source>
-        <translation>텍스트 복사</translation>
+        <translation>Копировать текст</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="80"/>
         <source>Edit</source>
-        <translation>편집</translation>
+        <translation>Изменить</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="81"/>
         <source>Delete</source>
-        <translation>삭제</translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="166"/>
         <source>edited</source>
-        <translation>편집됨</translation>
+        <translation>изменено</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="219"/>
         <source>Save image</source>
-        <translation>이미지 저장</translation>
+        <translation>Сохранить изображение</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="220"/>
         <source>Open</source>
-        <translation>열기</translation>
+        <translation>Открыть</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="279"/>
         <source>Download</source>
-        <translation>다운로드</translation>
+        <translation>Скачать</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="285"/>
         <source>Open in browser</source>
-        <translation>브라우저에서 열기</translation>
+        <translation>Открыть в браузере</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="312"/>
         <source>Download to Downloads</source>
-        <translation>다운로드 폴더에 다운로드</translation>
+        <translation>Скачать в папку «Загрузки»</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="316"/>
         <source>Download or open in browser</source>
-        <translation>다운로드하거나 브라우저에서 열기</translation>
+        <translation>Скачать или открыть в браузере</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>1 reply</source>
-        <translation>회신 1개</translation>
+        <translation>1 ответ</translation>
     </message>
     <message>
         <location filename="../qml/MessageBubble.qml" line="324"/>
         <source>%1 replies</source>
-        <translation>회신 %1개</translation>
+        <translation>Ответов: %1</translation>
     </message>
 </context>
 <context>
@@ -1164,130 +1164,130 @@
         <location filename="../src/nativecall.cpp" line="66"/>
         <location filename="../src/nativecall.cpp" line="625"/>
         <source>Connecting audio…</source>
-        <translation>오디오 연결 중…</translation>
+        <translation>Подключение звука…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="82"/>
         <source>Audio error: </source>
-        <translation>오디오 오류: </translation>
+        <translation>Ошибка звука: </translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="110"/>
         <source>In a call</source>
-        <translation>통화 중</translation>
+        <translation>В разговоре</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="112"/>
         <source>Media connection failed</source>
-        <translation>미디어 연결 실패</translation>
+        <translation>Сбой медиасоединения</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="263"/>
         <source>meeting</source>
-        <translation>모임</translation>
+        <translation>собрание</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="296"/>
         <source>Trouter not connected: the answer could not be received</source>
-        <translation>Trouter가 연결되지 않아 응답을 받을 수 없습니다</translation>
+        <translation>Trouter не подключен: не удалось получить ответ</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="308"/>
         <source>Preparing…</source>
-        <translation>준비 중…</translation>
+        <translation>Подготовка…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="312"/>
         <source>Starting audio…</source>
-        <translation>오디오 시작 중…</translation>
+        <translation>Запуск звука…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="313"/>
         <location filename="../src/nativecall.cpp" line="487"/>
         <source>Audio not started</source>
-        <translation>오디오가 시작되지 않았습니다</translation>
+        <translation>Звук не запущен</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="328"/>
         <source>TURN credentials not obtained: %1</source>
-        <translation>TURN 자격 증명을 가져오지 못했습니다: %1</translation>
+        <translation>Учетные данные TURN не получены: %1</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="387"/>
         <source>Incoming call from %1</source>
-        <translation>%1님의 수신 통화</translation>
+        <translation>Входящий звонок от %1</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="425"/>
         <source>Incoming call lost (attach HTTP %1)</source>
-        <translation>수신 통화를 놓쳤습니다(attach HTTP %1)</translation>
+        <translation>Входящий звонок потерян (attach HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="440"/>
         <source>Incoming call without a media offer</source>
-        <translation>미디어 오퍼가 없는 수신 통화</translation>
+        <translation>Входящий звонок без медиапредложения</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="455"/>
         <source>Connecting…</source>
-        <translation>연결 중…</translation>
+        <translation>Подключение…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="122"/>
         <location filename="../src/nativecall.cpp" line="502"/>
         <source>Call declined</source>
-        <translation>통화 거절됨</translation>
+        <translation>Звонок отклонен</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="508"/>
         <source>Calling…</source>
-        <translation>전화 거는 중…</translation>
+        <translation>Звоним…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="597"/>
         <source>Call refused by the server (HTTP %1)</source>
-        <translation>서버가 통화를 거부했습니다(HTTP %1)</translation>
+        <translation>Сервер отклонил звонок (HTTP %1)</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="602"/>
         <source>Waiting for the answer…</source>
-        <translation>응답 대기 중…</translation>
+        <translation>Ожидание ответа…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Joining %1…</source>
-        <translation>%1에 참가하는 중…</translation>
+        <translation>Присоединение к %1…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="603"/>
         <source>Calling %1…</source>
-        <translation>%1님에게 전화 거는 중…</translation>
+        <translation>Звоним %1…</translation>
     </message>
     <message>
         <location filename="../src/nativecall.cpp" line="672"/>
         <source>Ringing…</source>
-        <translation>벨 울리는 중…</translation>
+        <translation>Идет вызов…</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="127"/>
         <location filename="../src/nativecall.cpp" line="703"/>
         <source>Call ended</source>
-        <translation>통화 종료됨</translation>
+        <translation>Звонок завершен</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="123"/>
         <source>Busy</source>
-        <translation>다른 용무 중</translation>
+        <translation>Занят</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="124"/>
         <source>No answer</source>
-        <translation>응답 없음</translation>
+        <translation>Нет ответа</translation>
     </message>
     <message>
         <location filename="../src/calljson.cpp" line="126"/>
         <source>Call failed (%1)</source>
-        <translation>통화 실패(%1)</translation>
+        <translation>Ошибка звонка (%1)</translation>
     </message>
 </context>
 <context>
@@ -1295,27 +1295,27 @@
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>Add people</source>
-        <translation>사용자 추가</translation>
+        <translation>Добавить людей</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="11"/>
         <source>New chat</source>
-        <translation>새 채팅</translation>
+        <translation>Новый чат</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="31"/>
         <source>Search people by name or email</source>
-        <translation>이름 또는 이메일로 사용자 검색</translation>
+        <translation>Поиск людей по имени или эл. почте</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Type a name</source>
-        <translation>이름을 입력하세요</translation>
+        <translation>Введите имя</translation>
     </message>
     <message>
         <location filename="../qml/NewChatDialog.qml" line="47"/>
         <source>Nobody found</source>
-        <translation>사용자를 찾을 수 없음</translation>
+        <translation>Никто не найден</translation>
     </message>
 </context>
 <context>
@@ -1323,67 +1323,67 @@
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="10"/>
         <source>New meeting</source>
-        <translation>새 모임</translation>
+        <translation>Новое собрание</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Today</source>
-        <translation>오늘</translation>
+        <translation>Сегодня</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="26"/>
         <source>Tomorrow</source>
-        <translation>내일</translation>
+        <translation>Завтра</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Meeting subject</source>
-        <translation>모임 제목</translation>
+        <translation>Тема собрания</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="61"/>
         <source>Title:</source>
-        <translation>제목:</translation>
+        <translation>Название:</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="63"/>
         <source>When:</source>
-        <translation>시간:</translation>
+        <translation>Когда:</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>30 minutes</source>
-        <translation>30분</translation>
+        <translation>30 минут</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1 hour</source>
-        <translation>1시간</translation>
+        <translation>1 час</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>1.5 hours</source>
-        <translation>1시간 30분</translation>
+        <translation>1,5 часа</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="70"/>
         <source>2 hours</source>
-        <translation>2시간</translation>
+        <translation>2 часа</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="78"/>
         <source>Invited</source>
-        <translation>초대된 사용자</translation>
+        <translation>Приглашенные</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="93"/>
         <source>Nobody yet: search people below</source>
-        <translation>아직 없음: 아래에서 사용자를 검색하세요</translation>
+        <translation>Пока никого: найдите людей ниже</translation>
     </message>
     <message>
         <location filename="../qml/NewMeetingDialog.qml" line="99"/>
         <source>Search people by name or email</source>
-        <translation>이름 또는 이메일로 사용자 검색</translation>
+        <translation>Поиск людей по имени или эл. почте</translation>
     </message>
 </context>
 <context>
@@ -1391,34 +1391,34 @@
     <message>
         <location filename="../src/oauth.cpp" line="447"/>
         <source>Cannot save the session in the keychain: %1</source>
-        <translation>키체인에 세션을 저장할 수 없습니다: %1</translation>
+        <translation>Не удалось сохранить сеанс в связке ключей: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="312"/>
         <source>Sign-in not started: %1</source>
-        <translation>로그인이 시작되지 않았습니다: %1</translation>
+        <translation>Вход не начат: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="335"/>
         <source>The code has expired: try again.</source>
-        <translation>코드가 만료되었습니다. 다시 시도하세요.</translation>
+        <translation>Срок действия кода истек: попробуйте снова.</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="226"/>
         <location filename="../src/oauth.cpp" line="256"/>
         <location filename="../src/oauth.cpp" line="352"/>
         <source>Sign-in failed: %1</source>
-        <translation>로그인 실패: %1</translation>
+        <translation>Ошибка входа: %1</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="376"/>
         <source>No session: sign in again.</source>
-        <translation>세션이 없습니다. 다시 로그인하세요.</translation>
+        <translation>Нет сеанса: войдите снова.</translation>
     </message>
     <message>
         <location filename="../src/oauth.cpp" line="401"/>
         <source>Token for %1 not obtained: %2</source>
-        <translation>%1용 토큰을 가져오지 못했습니다: %2</translation>
+        <translation>Токен для %1 не получен: %2</translation>
     </message>
 </context>
 <context>
@@ -1426,22 +1426,22 @@
     <message>
         <location filename="../qml/PersonCard.qml" line="11"/>
         <source>Person</source>
-        <translation>사용자</translation>
+        <translation>Пользователь</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="44"/>
         <source>Chat</source>
-        <translation>채팅</translation>
+        <translation>Чат</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="50"/>
         <source>Email</source>
-        <translation>이메일</translation>
+        <translation>Эл. почта</translation>
     </message>
     <message>
         <location filename="../qml/PersonCard.qml" line="54"/>
         <source>Close</source>
-        <translation>닫기</translation>
+        <translation>Закрыть</translation>
     </message>
 </context>
 <context>
@@ -1450,27 +1450,27 @@
         <location filename="../src/screencast.cpp" line="81"/>
         <location filename="../src/screencast.cpp" line="118"/>
         <source>Screen portal: %1</source>
-        <translation>화면 포털: %1</translation>
+        <translation>Портал экрана: %1</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Sharing cancelled</source>
-        <translation>공유 취소됨</translation>
+        <translation>Демонстрация отменена</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="93"/>
         <source>Screen portal: error</source>
-        <translation>화면 포털: 오류</translation>
+        <translation>Портал экрана: ошибка</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="105"/>
         <source>Screen portal: no session</source>
-        <translation>화면 포털: 세션 없음</translation>
+        <translation>Портал экрана: нет сеанса</translation>
     </message>
     <message>
         <location filename="../src/screencast.cpp" line="113"/>
         <source>Screen portal: no stream</source>
-        <translation>화면 포털: 스트림 없음</translation>
+        <translation>Портал экрана: нет потока</translation>
     </message>
 </context>
 <context>
@@ -1478,27 +1478,27 @@
     <message>
         <location filename="../qml/SettingsPage.qml" line="11"/>
         <source>Settings</source>
-        <translation>설정</translation>
+        <translation>Параметры</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="31"/>
         <source>Microphone:</source>
-        <translation>마이크:</translation>
+        <translation>Микрофон:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="35"/>
         <source>Speakers:</source>
-        <translation>스피커:</translation>
+        <translation>Динамики:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="39"/>
         <source>Camera:</source>
-        <translation>카메라:</translation>
+        <translation>Камера:</translation>
     </message>
     <message>
         <location filename="../qml/SettingsPage.qml" line="47"/>
         <source>The choice applies from the next call (the camera, the next time it is turned on).</source>
-        <translation>선택한 항목은 다음 통화부터 적용됩니다(카메라는 다음에 켤 때부터).</translation>
+        <translation>Выбор вступит в силу со следующего звонка (для камеры — при следующем включении).</translation>
     </message>
 </context>
 <context>
@@ -1506,32 +1506,32 @@
     <message>
         <location filename="../src/signinhelper.cpp" line="48"/>
         <source>A sign-in is already open.</source>
-        <translation>이미 로그인 창이 열려 있습니다.</translation>
+        <translation>Вход уже открыт.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="53"/>
-        <source>The sign-in helper (kollega-signin) was not found.</source>
-        <translation>로그인 도우미(kollega-signin)를 찾을 수 없습니다.</translation>
+        <source>The sign-in helper (omateams-signin) was not found.</source>
+        <translation>Не найден помощник входа (omateams-signin).</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="67"/>
         <source>The sign-in helper could not be started.</source>
-        <translation>로그인 도우미를 시작할 수 없습니다.</translation>
+        <translation>Не удалось запустить помощник входа.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="77"/>
         <source>The sign-in was cancelled.</source>
-        <translation>로그인이 취소되었습니다.</translation>
+        <translation>Вход отменен.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="79"/>
         <source>No answer from the sign-in page.</source>
-        <translation>로그인 페이지에서 응답이 없습니다.</translation>
+        <translation>Страница входа не ответила.</translation>
     </message>
     <message>
         <location filename="../src/signinhelper.cpp" line="83"/>
         <source>The sign-in window ended without an answer (exit %1).</source>
-        <translation>로그인 창이 응답 없이 종료되었습니다(종료 코드 %1).</translation>
+        <translation>Окно входа закрылось без ответа (код выхода %1).</translation>
     </message>
 </context>
 <context>
@@ -1539,26 +1539,26 @@
     <message>
         <location filename="../qml/ThreadPage.qml" line="9"/>
         <source>Thread</source>
-        <translation>스레드</translation>
+        <translation>Ветка</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="15"/>
         <source>Close</source>
-        <translation>닫기</translation>
+        <translation>Закрыть</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="55"/>
         <source>Reply (Shift+Enter for a new line)</source>
-        <translation>회신(줄 바꿈은 Shift+Enter)</translation>
+        <translation>Ответить (Shift+Enter — новая строка)</translation>
     </message>
     <message>
         <location filename="../qml/ThreadPage.qml" line="83"/>
         <source>Drop to attach</source>
-        <translation>여기에 놓아 첨부</translation>
+        <translation>Перетащите, чтобы прикрепить</translation>
     </message>
     <message>
         <source>Drop to send</source>
-        <translation type="vanished">놓아서 보내기</translation>
+        <translation type="vanished">Отпустите, чтобы отправить</translation>
     </message>
 </context>
 </TS>

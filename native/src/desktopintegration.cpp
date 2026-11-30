@@ -22,8 +22,8 @@ DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
     // .notifyrc must be where KNotifications looks; keep the user's copy up to date.
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/knotifications6");
     QDir().mkpath(dir);
-    QFile bundled(QStringLiteral(":/Kollega/kollega.notifyrc"));
-    QFile installed(dir + QStringLiteral("/kollega.notifyrc"));
+    QFile bundled(QStringLiteral(":/OmaTeams/omateams.notifyrc"));
+    QFile installed(dir + QStringLiteral("/omateams.notifyrc"));
     if (bundled.open(QIODevice::ReadOnly)) {
         const QByteArray wanted = bundled.readAll();
         QByteArray current;
@@ -31,10 +31,9 @@ DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
         if (current != wanted && installed.open(QIODevice::WriteOnly | QIODevice::Truncate)) { installed.write(wanted); installed.close(); }
     }
 
-    // Leftovers of the app's previous name (ac-teams-native): its autostart entry would
-    // point at a binary that no longer exists.
+    // Leftovers of the app's earlier name (ac-teams-native).
     QFile::remove(dir + QStringLiteral("/ac-teams-native.notifyrc"));
-    // Autostart entries written under the app's earlier id (ac-teams-native): replaced by
+    // Autostart entries written under the app's earlier ids (Kollega, ac-teams-native): replaced by
     // one under the current id, so the setting keeps working and switching it off removes
     // the right file.
     for (const char *legacyId : kLegacyDesktopIds) {
@@ -45,9 +44,9 @@ DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
 
     m_tray = new KStatusNotifierItem(QString::fromLatin1(kDesktopId), this);
     m_tray->setCategory(KStatusNotifierItem::Communications);
-    m_tray->setTitle(QStringLiteral("Kollega"));
-    m_tray->setIconByPixmap(QIcon(QStringLiteral(":/Kollega/icon.svg")));
-    m_tray->setToolTip(QIcon(QStringLiteral(":/Kollega/icon.svg")), QStringLiteral("Kollega"), QString());
+    m_tray->setTitle(QStringLiteral("OmaTeams"));
+    m_tray->setIconByPixmap(QIcon(QStringLiteral(":/OmaTeams/icon.svg")));
+    m_tray->setToolTip(QIcon(QStringLiteral(":/OmaTeams/icon.svg")), QStringLiteral("OmaTeams"), QString());
     m_tray->setStatus(KStatusNotifierItem::Active);
     // The standard menu brings "Quit"; clicking the icon shows/hides the associated window.
     m_tray->setStandardActionsEnabled(true);
@@ -74,7 +73,7 @@ void DesktopIntegration::setPresence(const QString &availability)
 {
     if (availability == m_presence) return;
     m_presence = availability;
-    const QIcon icon = PresenceInfo::iconWithPresence(QIcon(QStringLiteral(":/Kollega/icon.svg")), availability);
+    const QIcon icon = PresenceInfo::iconWithPresence(QIcon(QStringLiteral(":/OmaTeams/icon.svg")), availability);
     m_tray->setIconByPixmap(icon);
     m_tray->setAttentionIconByPixmap(icon);
     m_tray->setToolTipIconByPixmap(icon);
@@ -106,7 +105,7 @@ void DesktopIntegration::setUnreadCount(int count)
 
     // Task manager badge: the Unity LauncherEntry signal, which Plasma's task manager reads.
     // It matches the installed desktop file by id.
-    QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/io/github/andreacimino/kollega"),
+    QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/omateams"),
                                                      QStringLiteral("com.canonical.Unity.LauncherEntry"), QStringLiteral("Update"));
     signal << QStringLiteral("application://%1.desktop").arg(QString::fromLatin1(kDesktopId))
            << QVariantMap{{QStringLiteral("count"), qint64(count)}, {QStringLiteral("count-visible"), count > 0}};
@@ -132,7 +131,7 @@ void DesktopIntegration::setStartAtLogin(bool enabled)
         QFile f(autostartPath());
         if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
             // Absolute path: works also when the app is run from its build folder.
-            f.write(QStringLiteral("[Desktop Entry]\nName=Kollega\nExec=\"%1\"\nIcon=%2\nType=Application\n"
+            f.write(QStringLiteral("[Desktop Entry]\nName=OmaTeams\nExec=\"%1\"\nIcon=%2\nType=Application\n"
                                    "X-GNOME-Autostart-enabled=true\n")
                         .arg(QCoreApplication::applicationFilePath(), QString::fromLatin1(kDesktopId))
                         .toUtf8());

@@ -18,9 +18,9 @@ class DesktopIntegration : public QObject
     Q_PROPERTY(bool trayAvailable READ trayAvailable CONSTANT)
 
 public:
-    static constexpr auto kDesktopId = "io.github.andreacimino.kollega";
+    static constexpr auto kDesktopId = "omateams";
     // Ids the app had before; their autostart entries are moved to kDesktopId.
-    static constexpr const char *kLegacyDesktopIds[] = {"org.ac.teams.native"};
+    static constexpr const char *kLegacyDesktopIds[] = {"io.github.andreacimino.kollega", "org.ac.teams.native"};
 
     explicit DesktopIntegration(QObject *parent = nullptr);
 

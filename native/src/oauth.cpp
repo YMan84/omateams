@@ -10,7 +10,7 @@
 #include <qt6keychain/keychain.h>
 #include <utility>
 
-Q_LOGGING_CATEGORY(lcOAuth, "kollega.oauth", QtInfoMsg)
+Q_LOGGING_CATEGORY(lcOAuth, "omateams.oauth", QtInfoMsg)
 
 namespace {
 // A browser sign-in is stored as "web1|<sign-in time, epoch seconds>|<refresh token>"; a device code
@@ -20,9 +20,6 @@ constexpr auto kWebPrefix = "web1|";
 constexpr auto kClientId = "1fec8e78-bce4-4aaf-ab1b-5451cc387264";
 constexpr auto kLoginResource = "https://api.spaces.skype.com";
 constexpr auto kAuthority = "https://login.microsoftonline.com/organizations";
-constexpr auto kKeychainService = "kollega";
-// Where earlier versions kept the refresh token (the app's previous name, ac-teams-native).
-constexpr const char *kLegacyKeychainServices[] = {"ac-teams-native"};
 constexpr auto kKeychainKey = "refresh_token";
 // Renew access tokens a little before they expire.
 constexpr int kExpirySlackSecs = 120;
@@ -113,12 +110,18 @@ void MigratingTokenStore::write(const QString &token, std::function<void(const Q
 
 void MigratingTokenStore::remove() { m_current->remove(); }
 
+QString OAuth::keychainService() { return QStringLiteral("omateams"); }
+
+// Where earlier versions kept the refresh token, newest first: the app's previous names, Kollega and
+// ac-teams-native.
+QStringList OAuth::legacyKeychainServices() { return {QStringLiteral("kollega"), QStringLiteral("ac-teams-native")}; }
+
 namespace {
 std::unique_ptr<TokenStore> keychainStore(QObject *owner)
 {
     std::vector<std::unique_ptr<TokenStore>> legacy;
-    for (const char *service : kLegacyKeychainServices) legacy.push_back(std::make_unique<KeychainTokenStore>(owner, QString::fromLatin1(service)));
-    return std::make_unique<MigratingTokenStore>(std::make_unique<KeychainTokenStore>(owner, QString::fromLatin1(kKeychainService)), std::move(legacy));
+    for (const QString &service : OAuth::legacyKeychainServices()) legacy.push_back(std::make_unique<KeychainTokenStore>(owner, service));
+    return std::make_unique<MigratingTokenStore>(std::make_unique<KeychainTokenStore>(owner, OAuth::keychainService()), std::move(legacy));
 }
 }
 

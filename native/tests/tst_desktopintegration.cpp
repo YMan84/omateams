@@ -36,13 +36,14 @@ private slots:
         QTest::addColumn<QString>("legacyId");
         // Written by hand, not taken from kLegacyDesktopIds: dropping an id there must fail here.
         QTest::newRow("ac-teams-native") << QStringLiteral("org.ac.teams.native");
+        QTest::newRow("kollega") << QStringLiteral("io.github.andreacimino.kollega");
     }
     void legacyAutostartEntryIsMovedToTheCurrentId()
     {
         QFETCH(QString, legacyId);
         QFile legacy(entryPath(legacyId));
         QVERIFY(legacy.open(QIODevice::WriteOnly));
-        legacy.write("[Desktop Entry]\nName=Kollega\nType=Application\n");
+        legacy.write("[Desktop Entry]\nName=OmaTeams\nType=Application\n");
         legacy.close();
 
         DesktopIntegration integration;
@@ -51,7 +52,7 @@ private slots:
         QVERIFY(integration.startAtLogin());
         QFile current(currentEntry());
         QVERIFY(current.open(QIODevice::ReadOnly));
-        QVERIFY(current.readAll().contains("Icon=io.github.andreacimino.kollega\n"));
+        QVERIFY(current.readAll().contains("Icon=omateams\n"));
     }
 
     void noEntryIsCreatedWithoutALegacyOne()

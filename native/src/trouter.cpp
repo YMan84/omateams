@@ -11,8 +11,8 @@
 #include <QLoggingCategory>
 #include <zlib.h>
 
-// Protocol details: QT_LOGGING_RULES="kollega.trouter.debug=true"
-Q_LOGGING_CATEGORY(lcTrouter, "kollega.trouter", QtInfoMsg)
+// Protocol details: QT_LOGGING_RULES="omateams.trouter.debug=true"
+Q_LOGGING_CATEGORY(lcTrouter, "omateams.trouter", QtInfoMsg)
 
 namespace {
 // Values purple-teams sends (teams_trouter.c, libteams.h).
