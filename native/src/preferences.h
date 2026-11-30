@@ -13,6 +13,8 @@ class Preferences : public QObject
     // touchpad's movement on one to one, as the compositor scaled it; GTK apps and browsers multiply it
     // by their own factor, so one to one feels several times slower than the rest of the desktop.
     Q_PROPERTY(double scrollSpeed READ scrollSpeed WRITE setScrollSpeed NOTIFY changed)
+    // The thread column's width as last dragged, in pixels; 0 when never dragged (the window's default).
+    Q_PROPERTY(int threadWidth READ threadWidth WRITE setThreadWidth NOTIFY changed)
 
 public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
@@ -22,6 +24,8 @@ public:
     double scrollSpeed() const { return m_scrollSpeed; }
     // Kept within 0.5 to 20.
     void setScrollSpeed(double speed);
+    int threadWidth() const { return m_threadWidth; }
+    void setThreadWidth(double width);
 
 signals:
     void changed();
@@ -29,4 +33,5 @@ signals:
 private:
     QString m_file;
     double m_scrollSpeed = defaultScrollSpeed;
+    int m_threadWidth = 0;
 };

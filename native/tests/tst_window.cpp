@@ -388,6 +388,27 @@ private slots:
         QTRY_VERIFY(shown("thread"));
         QVERIFY(shown("chat"));
         screenshot("dark-thread");
+
+        // Dragging the line between chat and thread 80 px to the left widens the thread, and the
+        // width is kept: after closing and opening the thread again it comes back as dragged.
+        QQuickItem *thread = item("thread");
+        QQuickItem *handle = item("threadHandle");
+        QTRY_VERIFY(thread->width() > 0 && handle->x() > 0); // laid out
+        const qreal before = thread->width();
+        const QPoint grab = handle->mapToScene(QPointF(0, handle->height() / 2)).toPoint();
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, grab);
+        for (int dx = 10; dx <= 80; dx += 10) QTest::mouseMove(window, grab - QPoint(dx, 0));
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, grab - QPoint(80, 0));
+        QTRY_COMPARE(thread->width(), before + 80);
+        QCOMPARE(preferences->threadWidth(), int(before + 80));
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_VERIFY(shown("thread"));
+        QTRY_COMPARE(thread->width(), before + 80);
+        preferences->setThreadWidth(0);
+        QTRY_COMPARE(thread->width(), before);
         call("closeThread");
         QTRY_VERIFY(!shown("thread"));
     }

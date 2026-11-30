@@ -29,6 +29,23 @@ private slots:
         }
         QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 6.0);
     }
+    void theThreadColumnsWidthIsRemembered()
+    {
+        QTemporaryDir dir;
+        {
+            Preferences preferences(dir.filePath("settings.ini"));
+            QCOMPARE(preferences.threadWidth(), 0); // not set: the window's default
+            QSignalSpy changed(&preferences, &Preferences::changed);
+            preferences.setThreadWidth(512.6);
+            QCOMPARE(preferences.threadWidth(), 513);
+            QCOMPARE(changed.count(), 1);
+            preferences.setThreadWidth(-20);
+            QCOMPARE(preferences.threadWidth(), 0);
+            preferences.setThreadWidth(480);
+        }
+        QCOMPARE(Preferences(dir.filePath("settings.ini")).threadWidth(), 480);
+    }
+
     void theScrollSpeedStaysWithinItsBounds()
     {
         QTemporaryDir dir;

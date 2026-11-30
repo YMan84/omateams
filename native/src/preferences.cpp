@@ -13,7 +13,18 @@ std::unique_ptr<QSettings> open(const QString &file)
 
 Preferences::Preferences(const QString &file, QObject *parent) : QObject(parent), m_file(file)
 {
-    m_scrollSpeed = qBound(0.5, open(m_file)->value(QStringLiteral("scrollSpeed"), defaultScrollSpeed).toDouble(), 20.0);
+    const auto settings = open(m_file);
+    m_scrollSpeed = qBound(0.5, settings->value(QStringLiteral("scrollSpeed"), defaultScrollSpeed).toDouble(), 20.0);
+    m_threadWidth = qBound(0, settings->value(QStringLiteral("threadWidth"), 0).toInt(), 10000);
+}
+
+void Preferences::setThreadWidth(double width)
+{
+    const int value = qBound(0, int(std::lround(width)), 10000);
+    if (value == m_threadWidth) return;
+    m_threadWidth = value;
+    open(m_file)->setValue(QStringLiteral("threadWidth"), value);
+    emit changed();
 }
 
 void Preferences::setScrollSpeed(double speed)

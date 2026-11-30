@@ -64,7 +64,16 @@ QQC2.ApplicationWindow {
     readonly property bool threadOpen: backend.currentThreadId !== ""
     readonly property real listWidth: theme.textSize * 25
     readonly property real chatMinWidth: theme.textSize * 32
-    readonly property real threadWidth: theme.textSize * 32
+    // The thread column: as last dragged (kept in the preferences, so it survives closing the thread
+    // and the app), else the default; never narrower than its minimum. While a drag runs, its width.
+    readonly property real minThreadWidth: theme.textSize * 22
+    property real draggedThreadWidth: 0
+    readonly property real threadWidth: Math.max(minThreadWidth, draggedThreadWidth > 0 ? draggedThreadWidth
+                                                 : preferences.threadWidth > 0 ? preferences.threadWidth : theme.textSize * 32)
+    // Dragging leaves the chat at least its minimum.
+    function dragThread(width) {
+        draggedThreadWidth = Math.max(minThreadWidth, Math.min(width, root.width - listWidth - chatMinWidth))
+    }
     readonly property bool twoColumns: width >= listWidth + chatMinWidth
     readonly property bool threeColumns: width >= listWidth + chatMinWidth + threadWidth
     readonly property bool showThread: threadOpen && depth >= 2
@@ -148,7 +157,28 @@ QQC2.ApplicationWindow {
                     sourceComponent: CallPage {}
                 }
             }
-            Divider { vertical: true; Layout.fillHeight: true; visible: root.showChat && root.showThread }
+            // Between the chat and the thread: drag it to make the thread wider or narrower.
+            Divider {
+                objectName: "threadHandle"
+                vertical: true
+                Layout.fillHeight: true
+                visible: root.showChat && root.showThread
+                z: 1
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.leftMargin: -4
+                    anchors.rightMargin: -4
+                    cursorShape: Qt.SplitHCursor
+                    property real startX: 0
+                    property real startWidth: 0
+                    onPressed: mouse => { startX = mapToItem(null, mouse.x, 0).x; startWidth = root.threadWidth }
+                    onPositionChanged: mouse => { if (pressed) root.dragThread(startWidth - (mapToItem(null, mouse.x, 0).x - startX)) }
+                    onReleased: {
+                        if (root.draggedThreadWidth > 0) preferences.threadWidth = root.draggedThreadWidth
+                        root.draggedThreadWidth = 0
+                    }
+                }
+            }
             ThreadPage {
                 Layout.fillHeight: true
                 Layout.fillWidth: !root.threeColumns
