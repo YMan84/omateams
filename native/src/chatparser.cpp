@@ -164,6 +164,9 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
             m.richText = parsed.richText;
             m.content = parsed.text;
             m.images = parsed.images;
+            m.quoteFrom = parsed.quoteFrom;
+            m.quoteText = parsed.quoteText;
+            m.quoteTime = parsed.quoteTime;
         }
         if (m.richText.isEmpty()) m.richText = linkify(m.content);
         m.files = parseFiles(o.value(QLatin1String("properties")).toObject());

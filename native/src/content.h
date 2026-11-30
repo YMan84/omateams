@@ -13,6 +13,11 @@ struct ParsedContent {
     QString text;        // plain text (links shown by their label)
     QString richText;    // the same, escaped, with clickable links (labelled ones too)
     QStringList images;  // remote URLs of pasted pictures / GIFs
+    // A reply's quoted message (Teams' Reply blockquote), taken out of text and richText: who
+    // wrote it, its text, and its time (ms since the epoch; its id is its time). Empty otherwise.
+    QString quoteFrom;
+    QString quoteText;
+    qint64 quoteTime = 0;
 };
 
 // Teams HTML -> plain text, rich text and the images it shows.

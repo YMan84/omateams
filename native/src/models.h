@@ -178,6 +178,10 @@ struct MessageItem {
     QString time;
     qint64 timestamp = 0;
     bool mine = false;
+    // A reply's quoted message (Content::parseContent): who wrote it, its text, its time.
+    QString quoteFrom;
+    QString quoteText;
+    qint64 quoteTime = 0;
     QString rootId;      // channels: id of the post this message belongs to (itself for a post)
     int replyCount = 0;  // channels, posts only: replies loaded so far
 };
@@ -189,7 +193,8 @@ class MessageModel : public QAbstractListModel
 public:
     enum Roles { IdRole = Qt::UserRole + 1, FromRole, ContentRole, TimeRole, TimestampRole, MineRole, ReplyCountRole, FromIdRole,
                  RichTextRole, ImagesRole, FilesRole, ReactionsRole,
-                 EditedRole, DeletedRole, MentionsMeRole, SeenCountRole, SeenTotalRole };
+                 EditedRole, DeletedRole, MentionsMeRole, SeenCountRole, SeenTotalRole,
+                 QuoteFromRole, QuoteTextRole, QuoteTimeRole };
     explicit MessageModel(QObject *parent = nullptr);
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;

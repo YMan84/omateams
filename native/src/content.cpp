@@ -131,11 +131,25 @@ constexpr char16_t kLinkMarkerBase = 0xE000;
 
 // Teams HTML -> plain text plus the images it shows. Teams emoji are <img> tags with the
 // emoji in "alt" (purple-teams does the same swap); other images are listed separately.
-ParsedContent parseContent(const QString &html)
+ParsedContent parseContent(const QString &source)
 {
+    ParsedContent result;
+    // A reply's quote (Teams' schema.skype.com/Reply blockquote): its parts, then the message without it.
+    static const QRegularExpression reply(QStringLiteral("<blockquote\\b([^>]*schema\\.skype\\.com/Reply[^>]*)>(.*?)</blockquote>"),
+                                          QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption);
+    static const QRegularExpression itemId(QStringLiteral("\\bitemid\\s*=\\s*\"(\\d+)\""));
+    static const QRegularExpression author(QStringLiteral("<strong\\b[^>]*>(.*?)</strong>"), QRegularExpression::DotMatchesEverythingOption);
+    static const QRegularExpression preview(QStringLiteral("<p\\b[^>]*itemprop=\"preview\"[^>]*>(.*?)</p>"), QRegularExpression::DotMatchesEverythingOption);
+    QString html = source;
+    if (const auto q = reply.match(html); q.hasMatch()) {
+        const QString inner = q.captured(2);
+        result.quoteFrom = htmlToText(author.match(inner).captured(1)).trimmed();
+        result.quoteText = htmlToText(preview.match(inner).captured(1)).trimmed();
+        result.quoteTime = itemId.match(q.captured(1)).captured(1).toLongLong();
+        html.remove(q.capturedStart(), q.capturedLength());
+    }
     static const QRegularExpression imgTag(QStringLiteral("<img\\b[^>]*>"), QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression attribute(QStringLiteral("\\b([a-zA-Z-]+)\\s*=\\s*\"([^\"]*)\""));
-    ParsedContent result;
     QString withoutImages;
     qsizetype last = 0;
     for (auto it = imgTag.globalMatch(html); it.hasNext();) {

@@ -23,6 +23,10 @@ Item {
     required property bool mentionsMe
     required property int seenCount   // -1: no "seen" line for this message
     required property int seenTotal
+    // A reply's quoted message: who wrote it, its text, its time ("" and 0 when it is no reply).
+    required property string quoteFrom
+    required property string quoteText
+    required property var quoteTime
     // Show the thread link (channel posts in the conversation view).
     property bool showThreadLink: false
     signal threadRequested(string postId)
@@ -35,21 +39,6 @@ Item {
     width: ListView.view ? ListView.view.width : implicitWidth
     // The reactions hang half over the bubble's bottom edge, as in Teams.
     height: bubble.height + (reactions.visible ? reactions.height / 2 + theme.smallSpacing : 0)
-            + (seenLine.visible ? seenLine.height + theme.smallSpacing : 0)
-
-    // Read receipt under my newest message, as in Teams.
-    QQC2.Label {
-        id: seenLine
-        visible: msg.mine && msg.seenCount >= 0
-        anchors.right: bubble.right
-        anchors.top: reactions.visible ? reactions.bottom : bubble.bottom
-        anchors.topMargin: theme.smallSpacing
-        font.pixelSize: theme.smallTextSize
-        color: theme.faint
-        text: msg.seenTotal <= 1
-              ? (msg.seenCount > 0 ? qsTr("👁 Seen") : qsTr("✓ Sent"))
-              : (msg.seenCount > 0 ? qsTr("👁 Seen by %1 of %2").arg(msg.seenCount).arg(msg.seenTotal) : qsTr("✓ Sent"))
-    }
 
     HoverHandler { id: hover }
 
@@ -134,6 +123,7 @@ Item {
         readonly property real padding: theme.spacing + theme.smallSpacing
         x: msg.mine ? msg.width - width - msg.gutter : msg.gutter + msg.avatarSize + theme.spacing
         width: Math.min(maxWidth, Math.max(header.implicitWidth,
+                                           quote.visible ? quote.implicitWidth : 0,
                                            body.visible ? body.implicitWidth : 0,
                                            threadLink.visible ? threadLink.implicitWidth : 0,
                                            msg.images.length > 0 ? msg.imageMaxWidth : 0,
@@ -155,12 +145,76 @@ Item {
             width: bubble.width - bubble.padding * 2
             spacing: theme.smallSpacing
 
-            QQC2.Label {
+            // The top line: who wrote it (others) or whether it was seen (my newest) at the left, the
+            // time at the right.
+            RowLayout {
                 id: header
-                text: (msg.mine ? "" : msg.from + "  ·  ") + Icons.messageTime(msg.timestamp, Qt.locale()) + (msg.edited ? "  ·  " + qsTr("edited") : "")
-                font.pixelSize: theme.smallTextSize
-                color: { theme.colors; return msg.mine ? theme.dim : theme.person(msg.from) }
-                textFormat: Text.PlainText
+                Layout.fillWidth: true
+                spacing: theme.largeSpacing
+                QQC2.Label {
+                    id: author
+                    Layout.fillWidth: true
+                    text: msg.mine ? (msg.seenCount < 0 ? ""
+                                      : msg.seenTotal <= 1 ? (msg.seenCount > 0 ? qsTr("👁 Seen") : qsTr("✓ Sent"))
+                                      : (msg.seenCount > 0 ? qsTr("👁 Seen by %1 of %2").arg(msg.seenCount).arg(msg.seenTotal) : qsTr("✓ Sent")))
+                                   : msg.from
+                    font.pixelSize: theme.smallTextSize
+                    color: { theme.colors; return msg.mine ? theme.faint : theme.person(msg.from) }
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                }
+                QQC2.Label {
+                    id: time
+                    text: Icons.messageTime(msg.timestamp, Qt.locale()) + (msg.edited ? "  ·  " + qsTr("edited") : "")
+                    font.pixelSize: theme.smallTextSize
+                    color: theme.dim
+                    textFormat: Text.PlainText
+                }
+            }
+            // The message this one replies to, as in Teams: a card with a bar at its left, the
+            // author and time over the quoted text.
+            Rectangle {
+                id: quote
+                objectName: "replyQuote"
+                visible: msg.quoteFrom !== "" || msg.quoteText !== ""
+                Layout.fillWidth: true
+                implicitWidth: quoteColumn.implicitWidth + theme.spacing * 3 + 3
+                implicitHeight: quoteColumn.implicitHeight + theme.spacing * 2
+                radius: theme.radius
+                color: theme.background
+                border.width: 1
+                border.color: theme.line
+                Rectangle {
+                    x: theme.spacing
+                    y: theme.spacing
+                    width: 3
+                    height: parent.height - theme.spacing * 2
+                    radius: 1.5
+                    color: theme.faint
+                }
+                ColumnLayout {
+                    id: quoteColumn
+                    x: theme.spacing * 2 + 3
+                    y: theme.spacing
+                    width: parent.width - x - theme.spacing
+                    spacing: 2
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: msg.quoteFrom + (msg.quoteTime > 0 ? "  " + Icons.messageTime(msg.quoteTime, Qt.locale()) : "")
+                        font.pixelSize: theme.smallTextSize
+                        color: theme.dim
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                    }
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: msg.quoteText
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 3
+                        elide: Text.ElideRight
+                    }
+                }
             }
             TextEdit {
                 id: body

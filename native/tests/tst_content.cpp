@@ -30,6 +30,29 @@ private slots:
         QVERIFY(!p.richText.contains(QLatin1String("<img")));
     }
 
+    void parseContentTakesTheQuotedReplyOutOfTheMessage()
+    {
+        // Teams' reply: the quoted message (author, its id which is its time, a preview) before the answer.
+        const ParsedContent p = parseContent(QStringLiteral(
+            "<blockquote itemscope=\"\" itemtype=\"http://schema.skype.com/Reply\" itemid=\"1764531780000\">"
+            "<strong itemprop=\"mri\" itemid=\"8:orgid:sean\">Sean Daigneault</strong>"
+            "<span itemprop=\"time\" itemid=\"1764531780000\"></span>"
+            "<p itemprop=\"preview\">dang, first code push &amp; it worked</p></blockquote>"
+            "<p>hahahha, you pushed straight to the live instance?</p>"));
+        QCOMPARE(p.quoteFrom, QStringLiteral("Sean Daigneault"));
+        QCOMPARE(p.quoteText, QStringLiteral("dang, first code push & it worked"));
+        QCOMPARE(p.quoteTime, qint64(1764531780000));
+        // The answer alone: its text, its rich text, and so its preview and "Copy text".
+        QCOMPARE(p.text, QStringLiteral("hahahha, you pushed straight to the live instance?"));
+        QVERIFY2(!p.richText.contains(QStringLiteral("dang")), qPrintable(p.richText));
+    }
+    void parseContentLeavesAnOrdinaryQuoteInPlace()
+    {
+        const ParsedContent p = parseContent(QStringLiteral("<blockquote>quoted</blockquote><p>after</p>"));
+        QVERIFY(p.quoteFrom.isEmpty());
+        QVERIFY(p.richText.contains(QStringLiteral("quoted")));
+    }
+
     void parseContentListsPictures()
     {
         const ParsedContent p = parseContent(QStringLiteral(

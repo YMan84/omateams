@@ -32,7 +32,8 @@ QJsonObject messageToJson(const MessageItem &m)
             {QStringLiteral("images"), QJsonArray::fromStringList(m.images)}, {QStringLiteral("files"), QJsonArray::fromVariantList(m.files)},
             {QStringLiteral("reactions"), QJsonArray::fromVariantList(m.reactions)}, {QStringLiteral("time"), m.time},
             {QStringLiteral("timestamp"), m.timestamp}, {QStringLiteral("mine"), m.mine}, {QStringLiteral("edited"), m.edited},
-            {QStringLiteral("deleted"), m.deleted}, {QStringLiteral("mentionsMe"), m.mentionsMe}};
+            {QStringLiteral("deleted"), m.deleted}, {QStringLiteral("mentionsMe"), m.mentionsMe},
+            {QStringLiteral("quoteFrom"), m.quoteFrom}, {QStringLiteral("quoteText"), m.quoteText}, {QStringLiteral("quoteTime"), m.quoteTime}};
 }
 MessageItem messageFromJson(const QJsonObject &o)
 {
@@ -45,6 +46,8 @@ MessageItem messageFromJson(const QJsonObject &o)
     m.time = o.value(QLatin1String("time")).toString(); m.timestamp = o.value(QLatin1String("timestamp")).toVariant().toLongLong();
     m.mine = o.value(QLatin1String("mine")).toBool(); m.edited = o.value(QLatin1String("edited")).toBool();
     m.deleted = o.value(QLatin1String("deleted")).toBool(); m.mentionsMe = o.value(QLatin1String("mentionsMe")).toBool();
+    m.quoteFrom = o.value(QLatin1String("quoteFrom")).toString(); m.quoteText = o.value(QLatin1String("quoteText")).toString();
+    m.quoteTime = o.value(QLatin1String("quoteTime")).toVariant().toLongLong();
     return m;
 }
 QString cacheFileName(const QString &conversationId)

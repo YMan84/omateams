@@ -180,6 +180,11 @@ class WindowTest : public QObject
                           QVariantMap{{"key", "cool-dodge;0-eus"}, {"emoji", ":cool-dodge:"}, {"count", 1}, {"mine", false}, {"names", "Alan"}}};
         MessageItem picture = message("m4", "Ada Lovelace", "8:orgid:ada", "Here is the diagram", 8);
         picture.images = {"https://example.com/diagram.png"};
+        // A reply, quoting an earlier message.
+        MessageItem quoted = message("m3r", "Grace Hopper", "8:orgid:grace", "hahahha, you pushed straight to the live instance?", 14);
+        quoted.quoteFrom = "Alan Turing";
+        quoted.quoteText = "dang, first code push and it worked";
+        quoted.quoteTime = minutesAgo(16);
         MessageItem file = message("m3", "Alan Turing", "8:orgid:alan", "", 15);
         file.files = {QVariantMap{{"name", "Release notes 2.0.docx"}, {"type", "docx"}, {"url", "https://example.com/notes"}, {"shareUrl", "x"}}};
         MessageItem mention2 = message("m2", "Grace Hopper", "8:orgid:grace", "@Sam can you look at the release notes?", 20);
@@ -187,7 +192,7 @@ class WindowTest : public QObject
         mention2.edited = true;
         MessageItem gone = message("m1", "Ada Lovelace", "8:orgid:ada", "This message was deleted.", 40);
         gone.deleted = true;
-        messages.setItems({seen, link, picture, file, mention2, gone});
+        messages.setItems({seen, link, picture, quoted, file, mention2, gone});
         // Two of the three others have read up to now: "Seen by 2 of 3" under my newest message.
         messages.setReadHorizons({QDateTime::currentMSecsSinceEpoch(), QDateTime::currentMSecsSinceEpoch(), minutesAgo(60)});
 
@@ -286,7 +291,7 @@ private slots:
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
         QTRY_VERIFY(shown("messageList"));
-        QTRY_COMPARE(item("messageList")->property("count").toInt(), 6);
+        QTRY_COMPARE(item("messageList")->property("count").toInt(), 7);
         screenshot("dark-chat");
     }
 

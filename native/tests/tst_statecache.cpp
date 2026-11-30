@@ -33,12 +33,14 @@ private slots:
         m.files = {QVariantMap{{"name", "a.pdf"}, {"url", "https://x/a.pdf"}}};
         m.reactions = {QVariantMap{{"key", "like"}, {"count", 2}}};
         m.time = "2026-11-13T07:00:00.000Z"; m.timestamp = 1700000000123; m.mine = true; m.edited = true; m.mentionsMe = true;
+        m.quoteFrom = "Sean"; m.quoteText = "dang, it worked"; m.quoteTime = 1699999999000;
         const MessageItem back = messageFromJson(messageToJson(m));
         QCOMPARE(back.id, m.id); QCOMPARE(back.clientMessageId, m.clientMessageId); QCOMPARE(back.from, m.from);
         QCOMPARE(back.fromId, m.fromId); QCOMPARE(back.content, m.content); QCOMPARE(back.richText, m.richText);
         QCOMPARE(back.images, m.images); QCOMPARE(back.files, m.files); QCOMPARE(back.reactions, m.reactions);
         QCOMPARE(back.time, m.time); QCOMPARE(back.timestamp, m.timestamp);
         QCOMPARE(back.mine, m.mine); QCOMPARE(back.edited, m.edited); QCOMPARE(back.deleted, false); QCOMPARE(back.mentionsMe, m.mentionsMe);
+        QCOMPARE(back.quoteFrom, m.quoteFrom); QCOMPARE(back.quoteText, m.quoteText); QCOMPARE(back.quoteTime, m.quoteTime);
     }
 
     void cacheFileNameIsStableAndFileSafe()
