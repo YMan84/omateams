@@ -11,8 +11,8 @@ Microsoft sign-in and every function the official client has, calls included, wi
 embedded browser (the only WebEngine code left is the optional protocol recorder). Memory and speed are the point: the app runs at ~120 MB where Teams web
 uses ~1 GB.
 
-Chat in Italian with the developer; code, comments, commit messages, documentation and the
-interface's source strings in English. User-visible text goes through `qsTr()` (QML) or
+Everything is in English: chat with the developer, code, comments, commit messages, documentation
+and the interface's source strings. User-visible text goes through `qsTr()` (QML) or
 `tr()` (C++). Translations live in `native/translations/omateams_<lang>.ts` (Qt Linguist):
 Italian, German, French, Spanish, Brazilian Portuguese, Simplified Chinese, Japanese,
 Russian, Korean, Dutch, Polish. After changing strings: `cmake --build native/build --target
@@ -48,7 +48,7 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
     `src/presenceinfo.*`: presence icon, colour, words and the tray icon with the dot;
     `src/mediadevices.*`: microphones, speakers, cameras and the choice kept in QSettings.
     Everything but `main.cpp` is the static library `omateams_core`, linked by the app and the tests.
-  - `qml/`: Kirigami UI (chat list with tabs Chat/Team/Calendario, chat, channel threads).
+  - `qml/`: Kirigami UI (chat list with tabs Chat/Team/Calendar, chat, channel threads).
   - `call/`: `omateams-capture`, Teams web in a QtWebEngine window, a developer tool only
     (`-DBUILD_CALL_HELPER=ON`): `--capture` records the calling protocol. The app never
     starts it.

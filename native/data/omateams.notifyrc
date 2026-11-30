@@ -4,36 +4,36 @@ Comment=OmaTeams
 Name=OmaTeams
 
 [Event/newMessage]
-Name=Nuovo messaggio
-Comment=Un nuovo messaggio in una chat
+Name=New message
+Comment=A new message in a chat
 Action=Popup|Sound
 Sound=/usr/share/sounds/ocean/stereo/message-new-instant.oga
 
 [Event/mention]
-Name=Menzione
-Comment=Qualcuno ti ha menzionato
+Name=Mention
+Comment=Someone mentioned you
 Action=Popup|Sound
 Sound=/usr/share/sounds/ocean/stereo/message-attention.oga
 
 [Event/incomingCall]
-Name=Chiamata in arrivo
-Comment=Qualcuno ti sta chiamando (la suoneria la riproduce l'app)
+Name=Incoming call
+Comment=Someone is calling you (the app plays the ringtone)
 Action=Popup
 
 [Event/downloadDone]
-Name=Download completato
-Comment=Un allegato è stato scaricato
+Name=Download finished
+Comment=An attachment was downloaded
 Action=Popup|Sound
 Sound=/usr/share/sounds/ocean/stereo/completion-success.oga
 
 [Event/reminder]
-Name=Promemoria riunione
-Comment=Una riunione sta per iniziare
+Name=Meeting reminder
+Comment=A meeting is about to start
 Action=Popup|Sound
 Sound=/usr/share/sounds/ocean/stereo/message-attention.oga
 
 [Event/activity]
-Name=Attività
-Comment=Reazione, risposta o menzione nel feed Attività
+Name=Activity
+Comment=A reaction, reply or mention in the Activity feed
 Action=Popup|Sound
 Sound=/usr/share/sounds/ocean/stereo/message-new-instant.oga

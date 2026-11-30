@@ -8,7 +8,7 @@ ApplicationWindow {
     width: 1100
     height: 750
     visible: startVisible
-    title: (web.title || "Chiamata") + " — OmaTeams"
+    title: (web.title || "Call") + " — OmaTeams"
     readonly property double startedAt: Date.now()
 
     // A call or meeting handed over by the main app (CallController::open).
@@ -103,7 +103,7 @@ ApplicationWindow {
             width: 1000
             height: 700
             visible: true
-            title: (popupView.title || "Chiamata") + " — OmaTeams"
+            title: (popupView.title || "Call") + " — OmaTeams"
             onClosing: popup.destroy()
             CallView {
                 id: popupView
