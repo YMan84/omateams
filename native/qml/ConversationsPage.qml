@@ -13,7 +13,11 @@ Item {
     clip: true
     readonly property var app: QQC2.ApplicationWindow.window
 
-    function focusSearch() { tabs.currentIndex = 0; searchField.forceActiveFocus(); searchField.selectAll() }
+    // The chat search sits behind the search button: shown, it takes the focus; hidden, it is emptied,
+    // so the list is never filtered by words out of sight.
+    property bool searching: false
+    function focusSearch() { tabs.currentIndex = 0; searching = true; searchField.forceActiveFocus(); searchField.selectAll() }
+    function closeSearch() { searchField.clear(); messageSearch = false; searching = false }
     function selectTab(i) { tabs.currentIndex = i }
 
     readonly property bool chatsView: tabs.currentIndex === 0
@@ -94,6 +98,13 @@ Item {
                 }
             }
             IconButton { glyph: "new-chat"; tip: qsTr("New chat"); onClicked: page.app.newChat() }
+            IconButton {
+                objectName: "searchButton"
+                glyph: "search"
+                tip: qsTr("Search chats and messages")
+                checked: page.searching && page.chatsView
+                onClicked: page.searching && page.chatsView ? page.closeSearch() : page.focusSearch()
+            }
             IconButton { glyph: "refresh"; tip: qsTr("Refresh"); onClicked: backend.refresh() }
             IconButton {
                 objectName: "moreButton"
@@ -134,23 +145,25 @@ Item {
         }
         Divider { Layout.fillWidth: true }
 
-        // Chats: search, unread only, and chats or messages while searching.
+        // Chats: search, unread only, and chats or messages while searching. Shown from the search
+        // button, and while "unread only" filters the list.
         ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: theme.spacing
-            visible: page.chatsView
+            visible: page.chatsView && (page.searching || backend.unreadOnly)
             spacing: theme.smallSpacing
             RowLayout {
                 Layout.fillWidth: true
                 spacing: theme.smallSpacing
                 InputField {
                     id: searchField
+                    objectName: "chatSearchField"
                     Layout.fillWidth: true
                     glyph: "search"
                     clearable: true
                     placeholderText: qsTr("Search chats and messages")
                     onTextChanged: { backend.setConversationFilter(text); messageSearchDebounce.restart() }
-                    Keys.onEscapePressed: clear()
+                    Keys.onEscapePressed: page.closeSearch()
                 }
                 Timer {
                     id: messageSearchDebounce

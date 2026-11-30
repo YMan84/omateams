@@ -544,6 +544,35 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(window->color(), QColor("#1a1b26"), 5000);
     }
 
+    void theChatSearchIsBehindItsButton()
+    {
+        call("selectTab", 0);
+        QTRY_VERIFY(!shown("chatSearchField"));
+        // The search button, right of New chat, shows the field with the focus in it.
+        QQuickItem *button = item("searchButton");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+        QTRY_VERIFY(shown("chatSearchField"));
+        QQuickItem *field = item("chatSearchField");
+        QTRY_VERIFY(field->hasActiveFocus());
+        backend->setProperty("calls", QVariantList());
+        field->setProperty("text", "falcon");
+        QCOMPARE(backend->property("calls").toStringList().filter("filter:").last(), QStringLiteral("filter:falcon"));
+        // Esc hides it, and the list is no longer filtered by words out of sight.
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("chatSearchField"));
+        QCOMPARE(backend->property("calls").toStringList().filter("filter:").last(), QStringLiteral("filter:"));
+        // Ctrl+K opens it too.
+        call("focusSearch");
+        QTRY_VERIFY(shown("chatSearchField"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("chatSearchField"));
+        // While "unread only" filters the list, its row stays in sight.
+        backend->setProperty("unreadOnly", true);
+        QTRY_VERIFY(shown("chatSearchField"));
+        backend->setProperty("unreadOnly", false);
+        QTRY_VERIFY(!shown("chatSearchField"));
+    }
+
     void everyTabFitsInsideTheChatListColumn()
     {
         // Nothing of the column may reach past its right edge into the chat, whatever the tab.
