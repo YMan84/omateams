@@ -17,7 +17,7 @@ Item {
     // so the list is never filtered by words out of sight.
     property bool searching: false
     function focusSearch() { tabs.currentIndex = 0; searching = true; searchField.forceActiveFocus(); searchField.selectAll() }
-    function closeSearch() { searchField.clear(); messageSearch = false; searching = false }
+    function closeSearch() { searchField.clear(); messageSearch = true; searching = false }
     function selectTab(i) { tabs.currentIndex = i }
 
     readonly property bool chatsView: tabs.currentIndex === 0
@@ -25,7 +25,8 @@ Item {
     readonly property bool calendarView: tabs.currentIndex === 2
     readonly property bool activityView: tabs.currentIndex === 3
     // Message results instead of chats while searching (the Messages toggle).
-    property bool messageSearch: false
+    // Searching finds messages first; the Chats button switches to chat names.
+    property bool messageSearch: true
     readonly property bool messagesView: chatsView && messageSearch && searchField.text.length >= 1
 
     function open(id, title) {
@@ -183,7 +184,6 @@ Item {
                 visible: searchField.text.length >= 1
                 Layout.fillWidth: true
                 spacing: theme.smallSpacing
-                TextButton { compact: true; text: qsTr("Chats"); flat: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
                 TextButton {
                     compact: true
                     text: backend.messageResults.length > 0 ? qsTr("Messages (%1)").arg(backend.messageResults.length) : qsTr("Messages")
@@ -191,6 +191,7 @@ Item {
                     checked: page.messageSearch
                     onClicked: page.messageSearch = true
                 }
+                TextButton { compact: true; text: qsTr("Chats"); flat: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
                 Spinner { visible: backend.indexing; running: visible }
                 QQC2.Label {
                     Layout.fillWidth: true
@@ -419,6 +420,7 @@ Item {
                 }
             }
             ThemedList {
+                objectName: "messageResults"
                 model: page.messagesView ? backend.messageResults : []
                 emptyText: qsTr("No messages found")
                 delegate: ListRow {

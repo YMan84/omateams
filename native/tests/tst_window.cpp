@@ -567,6 +567,9 @@ private slots:
         backend->setProperty("calls", QVariantList());
         field->setProperty("text", "falcon");
         QCOMPARE(backend->property("calls").toStringList().filter("filter:").last(), QStringLiteral("filter:falcon"));
+        // It finds messages first.
+        QTRY_VERIFY(shown("messageResults"));
+        QVERIFY(!shown("chatList"));
         // Esc hides it, and the list is no longer filtered by words out of sight.
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!shown("chatSearchField"));
