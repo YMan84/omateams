@@ -317,6 +317,21 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
     }
 
+    void aThemeChangeLeavesTheWindowsSizeAlone()
+    {
+        // Hyprland sizes the window (a tile); the answer about its rounding, which comes after the
+        // window opens, and every theme switch must not put the starting size back.
+        window->resize(1500, 900);
+        QTRY_COMPARE(window->width(), 1500);
+        theme->setRadius(3);
+        writeColors(themeDir.path(), kDark + "orange = \"#ff9e64\"\n");
+        QTest::qWait(400); // the theme's file watch waits 80 ms before reading
+        QCOMPARE(window->width(), 1500);
+        QCOMPARE(window->height(), 900);
+        theme->setRadius(8);
+        window->resize(1300, 820);
+    }
+
     void aThemeSwitchRecolorsTheWindowAtOnce()
     {
         QCOMPARE(window->color(), QColor("#1a1b26"));

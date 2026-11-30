@@ -9,11 +9,16 @@ import OmaTeams
 QQC2.ApplicationWindow {
     id: root
     title: backend.unreadCount > 0 ? "(" + backend.unreadCount + ") OmaTeams" : "OmaTeams"
-    width: theme.textSize * 84
-    height: theme.textSize * 54
+    // The starting size is set once, before the window shows: a binding to the text size would put
+    // it back whenever the theme changes (Hyprland's rounding arrives just after the window opens),
+    // shrinking what is drawn inside the tile Hyprland gave the window.
     minimumWidth: theme.textSize * 28
     minimumHeight: theme.textSize * 26
-    visible: true
+    Component.onCompleted: {
+        width = theme.textSize * 84
+        height = theme.textSize * 54
+        visible = true
+    }
     color: theme.background
 
     font.family: theme.font
