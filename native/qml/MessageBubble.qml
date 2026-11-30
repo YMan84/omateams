@@ -390,7 +390,10 @@ Item {
                 }
                 contentItem: Row {
                     spacing: theme.smallSpacing + 1
+                    // The still picture; while the mouse is over the chip, its animated version plays
+                    // over it (as Teams can: always playing would keep the window drawing).
                     Image {
+                        id: still
                         anchors.verticalCenter: parent.verticalCenter
                         visible: chip.picture !== "" && status === Image.Ready
                         source: chip.picture
@@ -400,6 +403,16 @@ Item {
                         sourceSize.height: height * 2
                         fillMode: Image.PreserveAspectFit
                         asynchronous: true
+                        AnimatedImage {
+                            // Asked for (and downloaded) only once the mouse is over the chip.
+                            readonly property string moving: { backend.mediaRevision; return chip.hovered ? backend.reactionPicture(chip.modelData.key, true) : "" }
+                            anchors.fill: parent
+                            source: moving
+                            visible: moving !== "" && status === AnimatedImage.Ready
+                            playing: visible
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                        }
                     }
                     QQC2.Label {
                         anchors.verticalCenter: parent.verticalCenter

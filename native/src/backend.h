@@ -169,7 +169,7 @@ public:
     Q_INVOKABLE QString mediaUrl(const QString &remoteUrl) { return m_media.urlFor(remoteUrl); }
     // The local picture of a reaction that is an organization's own emoji, once downloaded ("" for
     // other reactions, before the connection, or while it downloads; mediaRevision tells when).
-    Q_INVOKABLE QString reactionPicture(const QString &key);
+    Q_INVOKABLE QString reactionPicture(const QString &key, bool animated = false);
     // Local URL of a user's profile picture, or "" (then fetched in the background).
     Q_INVOKABLE QString avatarUrl(const QString &mri) { return m_avatars.urlFor(mri); }
     QString calendarTitle() const { return m_calendarTitle; }

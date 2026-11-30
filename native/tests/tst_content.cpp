@@ -58,6 +58,9 @@ private slots:
         const QString gateway = QStringLiteral("https://us-prod.asyncgw.teams.microsoft.com");
         QCOMPARE(customEmojiPicture(gateway, QStringLiteral("cool-dodge;0-eus-d20-10c645b0")),
                  gateway + QStringLiteral("/v1/objects/0-eus-d20-10c645b0/views/imgt2"));
+        // Its animated version (a GIF for an animated emoji, the same picture otherwise).
+        QCOMPARE(customEmojiPicture(gateway, QStringLiteral("dance-rs;0-eus-d16-905cbb8c"), true),
+                 gateway + QStringLiteral("/v1/objects/0-eus-d16-905cbb8c/views/imgt2_anim"));
         // Teams' own and Unicode emoji have no picture there; nor has anything without a gateway.
         QVERIFY(customEmojiPicture(gateway, QStringLiteral("like")).isEmpty());
         QVERIFY(customEmojiPicture(gateway, QStringLiteral("1f602_facewithtearsofjoy")).isEmpty());

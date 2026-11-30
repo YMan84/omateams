@@ -324,9 +324,9 @@ void Backend::updateConnection()
     emit connectionChanged();
 }
 
-QString Backend::reactionPicture(const QString &key)
+QString Backend::reactionPicture(const QString &key, bool animated)
 {
-    return m_media.urlFor(Content::customEmojiPicture(m_client.mediaGateway(), key));
+    return m_media.urlFor(Content::customEmojiPicture(m_client.mediaGateway(), key, animated));
 }
 
 void Backend::setChannelInChats(const QString &id, bool shown)
