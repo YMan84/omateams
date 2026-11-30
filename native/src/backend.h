@@ -300,6 +300,10 @@ private:
     // false = the chat is not to be listed.
     bool applyExclusions(ConversationItem &it);
     void markNotMember(const QString &id);
+    // Asks the service once about each unread chat, quietly, one after the other: a chat we are no longer in answers 403 and is
+    // then read for good, without the user having to open it.
+    void probeUnreadChats(const QVector<ConversationItem> &items);
+    void probeNext();
     void hideLocally(const QString &id);
     void handleSelf(const QJsonObject &props);
     void handleConversations(const QJsonArray &arr, bool incremental);
@@ -335,6 +339,9 @@ private:
     bool loadMessagesCache(const QString &conversationId);
     QTimer m_cacheSaveTimer;
     ChatExclusions m_exclusions;
+    QStringList m_probeQueue;
+    QSet<QString> m_probed;  // asked this session
+    QSet<QString> m_probing; // asked, no answer yet: errors about these are not shown
     bool m_messagesFromCache = false;
     void scheduleSync();
     void sync();

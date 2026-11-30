@@ -100,6 +100,7 @@ Backend::Backend(QObject *parent) : QObject(parent)
     });
     connect(&m_client, &TeamsClient::presenceFetched, this, &Backend::handlePresence);
     connect(&m_client, &TeamsClient::readHorizonsFetched, this, [this](const QString &cid, const QJsonObject &o) {
+        m_probing.remove(cid); // a probe that was answered: we are in that chat
         if (cid != m_currentConversationId) return;
         // {"consumptionhorizons": [{"id": <MRI>, "consumptionhorizon": "<message id>;<time>;<client id>"}]}
         QList<qint64> others;
@@ -400,6 +401,11 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         if (action.id == m_currentConversationId) setStatus({});
         return;
     }
+    // A probe that failed for another reason (throttling, a network error): not worth an error banner, it is asked again next session.
+    if (context == QLatin1String("reads")) {
+        const QString id = ChatExclusions::conversationIdIn(message);
+        if (!id.isEmpty() && m_probing.remove(id) && id != m_currentConversationId) return;
+    }
     if (action.kind == ChatExclusions::ErrorAction::HideRefused) {
         if (!action.id.isEmpty()) hideLocally(action.id);
         return;
@@ -441,6 +447,9 @@ void Backend::resetChatState()
     m_lastSyncMs = 0;
     m_chatMembers.clear();
     m_exclusions = ChatExclusions();
+    m_probeQueue.clear();
+    m_probed.clear();
+    m_probing.clear();
     m_people.clear();
     m_channelIds.clear();
     m_channels.setItems({});
@@ -564,6 +573,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
             else if (applyExclusions(it)) items.push_back(it);
         }
         m_conversations.setItems(items);
+        probeUnreadChats(items);
         setStatus(tr("Conversations: %1").arg(items.size()));
         scheduleSync();
         m_cacheSaveTimer.start();
@@ -1540,10 +1550,36 @@ bool Backend::applyExclusions(ConversationItem &it)
 void Backend::markNotMember(const QString &id)
 {
     const bool wasKnown = m_exclusions.isNotMember(id);
+    if (!wasKnown) qInfo() << "not a member of chat" << id.left(14) + QStringLiteral("...") << "any more: it is read for good";
     m_exclusions.addNotMember(id);
+    m_probing.remove(id);
     m_conversations.setNotMember(id);
     if (!wasKnown) m_cacheSaveTimer.start();
     if (id == m_currentConversationId) emit currentChatRemovedChanged();
+}
+
+void Backend::probeUnreadChats(const QVector<ConversationItem> &items)
+{
+    const QStringList ids = m_exclusions.chatsToProbe(items, m_probed, m_channelIds, m_currentConversationId, 20);
+    if (ids.isEmpty()) return;
+    const bool idle = m_probeQueue.isEmpty();
+    for (const QString &id : ids) {
+        m_probed.insert(id);
+        m_probeQueue << id;
+    }
+    if (idle) probeNext();
+}
+
+void Backend::probeNext()
+{
+    if (m_probeQueue.isEmpty()) return;
+    const QString id = m_probeQueue.takeFirst();
+    // The chat may have been opened or settled meanwhile.
+    if (id != m_currentConversationId && !m_exclusions.isNotMember(id)) {
+        m_probing.insert(id);
+        m_client.fetchReadHorizons(id);
+    }
+    if (!m_probeQueue.isEmpty()) QTimer::singleShot(std::chrono::milliseconds(300), this, &Backend::probeNext);
 }
 
 void Backend::hideLocally(const QString &id)

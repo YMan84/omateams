@@ -13,6 +13,14 @@ const QString kNotMember = QStringLiteral(
     "8:orgid:0000 is not a member of the roster 92:0123abcd@thread.tacv2\\\"}\"}");
 }
 
+ConversationItem chat(const QString &id, bool unread)
+{
+    ConversationItem c;
+    c.id = id;
+    c.unread = unread;
+    return c;
+}
+
 class ChatExclusionsTest : public QObject
 {
     Q_OBJECT
@@ -157,6 +165,43 @@ private slots:
 
         QVERIFY(!e.isHidden("19:a", 500));
         QVERIFY(e.isEmpty());
+    }
+
+    // --- which chats to ask about ---------------------------------------------------------------
+
+    void onlyUnreadChatsAreAskedAbout()
+    {
+        const ChatExclusions e;
+
+        QCOMPARE(e.chatsToProbe({chat("a", true), chat("b", false), chat("c", true)}, {}, {}, QString(), 20), QStringList({"a", "c"}));
+    }
+
+    void channelsTheOpenChatAndKnownOnesAreLeftOut()
+    {
+        ChatExclusions e;
+        e.addNotMember("known");
+
+        const QStringList ids = e.chatsToProbe({chat("channel", true), chat("open", true), chat("known", true), chat("asked", true), chat("new", true)},
+                                               {"asked"}, {"channel"}, "open", 20);
+
+        QCOMPARE(ids, QStringList({"new"}));
+    }
+
+    void aChatAlreadyFlaggedInTheListIsNotAskedAgain()
+    {
+        ConversationItem c = chat("a", true);
+        c.notMember = true;
+
+        QVERIFY(ChatExclusions().chatsToProbe({c}, {}, {}, QString(), 20).isEmpty());
+    }
+
+    void atMostTheLimitAreAsked()
+    {
+        QVector<ConversationItem> items;
+        for (int i = 0; i < 30; ++i) items << chat(QString::number(i), true);
+
+        QCOMPARE(ChatExclusions().chatsToProbe(items, {}, {}, QString(), 20).size(), 20);
+        QCOMPARE(ChatExclusions().chatsToProbe(items, {}, {}, QString(), 0).size(), 0);
     }
 
     // --- the file ---------------------------------------------------------------------------

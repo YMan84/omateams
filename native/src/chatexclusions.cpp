@@ -10,6 +10,18 @@ bool ChatExclusions::isHidden(const QString &id, qint64 lastActivity) const
     return it != m_hidden.cend() && lastActivity <= it.value();
 }
 
+QStringList ChatExclusions::chatsToProbe(const QVector<ConversationItem> &items, const QSet<QString> &alreadyAsked, const QSet<QString> &channelIds,
+                                         const QString &openChat, int limit) const
+{
+    QStringList ids;
+    for (const ConversationItem &c : items) {
+        if (ids.size() >= limit) break;
+        if (!c.unread || c.notMember || c.id == openChat || channelIds.contains(c.id) || alreadyAsked.contains(c.id) || isNotMember(c.id)) continue;
+        ids << c.id;
+    }
+    return ids;
+}
+
 QJsonObject ChatExclusions::toJson() const
 {
     QJsonArray notMember;

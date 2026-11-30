@@ -4,6 +4,10 @@
 #include <QJsonObject>
 #include <QSet>
 #include <QString>
+#include <QStringList>
+#include <QVector>
+
+#include "models.h"
 
 // What this client knows about chats the Teams service will not let it use. Nothing here asks the
 // service: it is built from the answers the service gave.
@@ -28,6 +32,11 @@ public:
     bool isHidden(const QString &id, qint64 lastActivity) const;
     void unhide(const QString &id) { m_hidden.remove(id); }
     bool isEmpty() const { return m_notMember.isEmpty() && m_hidden.isEmpty(); }
+
+    // The unread chats worth asking the service about once. Its unread mark of a chat we are no longer in can never clear, and
+    // asking is the only way to learn that: not channels, not the open chat, not chats already known or already asked, at most `limit`.
+    QStringList chatsToProbe(const QVector<ConversationItem> &items, const QSet<QString> &alreadyAsked, const QSet<QString> &channelIds,
+                             const QString &openChat, int limit) const;
 
     QJsonObject toJson() const;
     static ChatExclusions fromJson(const QJsonObject &o);
