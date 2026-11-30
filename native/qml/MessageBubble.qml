@@ -134,7 +134,7 @@ Item {
                                            body.visible ? body.implicitWidth : 0,
                                            msg.images.length > 0 ? msg.imageMaxWidth : 0,
                                            fileList.visible ? fileList.Layout.preferredWidth : 0,
-                                           // the reply chip at the left and the reactions at the right, side by side
+                                           // the reactions at the left and the reply chip at the right, side by side
                                            (replyChip.visible ? replyChip.implicitWidth + theme.spacing : 0)
                                                + (reactions.visible ? reactions.implicitWidth : 0))
                         + padding * 2)
@@ -360,15 +360,14 @@ Item {
         }
     }
 
-    // Reactions, as in Teams: chips over the bubble's bottom edge at its right, a big emoji and its
+    // Reactions: chips over the bubble's bottom edge at its left, a big emoji and its
     // count, mine framed in the accent; a click adds or removes mine, the last chip adds another.
     Row {
         id: reactions
         objectName: "reactions"
         visible: msg.reactions.length > 0 && !msg.deleted
         z: 1
-        anchors.right: bubble.right
-        anchors.rightMargin: bubble.padding
+        x: bubble.x + bubble.padding
         y: bubble.y + bubble.height - Math.round(height / 2)
         spacing: theme.smallSpacing
         Repeater {
@@ -441,14 +440,14 @@ Item {
         }
     }
 
-    // A channel post's replies, as in Teams: a chip over the bubble's bottom edge at its left, "N
+    // A channel post's replies: a chip over the bubble's bottom edge at its right, "N
     // replies" (or "Reply" when there is none yet), opening the thread.
     QQC2.AbstractButton {
         id: replyChip
         objectName: "replyChip"
         visible: msg.showThreadLink && !msg.deleted
         z: 1
-        x: bubble.x + bubble.padding
+        x: bubble.x + bubble.width - width - bubble.padding
         y: bubble.y + bubble.height - Math.round(height / 2)
         implicitHeight: theme.controlHeight
         leftPadding: theme.spacing + 2
