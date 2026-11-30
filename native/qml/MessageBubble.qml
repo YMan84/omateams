@@ -206,7 +206,9 @@ Item {
                         visible: picture.status !== Image.Ready
                         radius: theme.radius
                         color: theme.panel
-                        Spinner { anchors.centerIn: parent; running: picture.localUrl === "" || picture.status === Image.Loading }
+                        // Still, not a spinner: a picture that never downloads would keep the window
+                        // drawing for good (tst_window: an idle window draws nothing).
+                        Glyph { anchors.centerIn: parent; name: "image"; size: theme.iconSize * 1.6; color: theme.faint }
                     }
                     MouseArea {
                         anchors.fill: parent

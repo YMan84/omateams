@@ -26,6 +26,7 @@ Item {
             clip: true
             model: backend.thread
             verticalLayoutDirection: ListView.BottomToTop
+            highlightFollowsCurrentItem: false
             spacing: theme.spacing
             topMargin: theme.largeSpacing
             bottomMargin: theme.largeSpacing

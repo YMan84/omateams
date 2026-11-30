@@ -111,6 +111,9 @@ Item {
             model: backend.chatFilter !== "" ? backend.filteredMessages : backend.messages
             // Model rows are newest first: row 0 sits at the bottom, older rows above.
             verticalLayoutDirection: ListView.BottomToTop
+            // No highlight gliding after the current row (it kept the window drawing while a row's
+            // size changed; nothing here shows a current row).
+            highlightFollowsCurrentItem: false
             spacing: theme.spacing
             topMargin: theme.largeSpacing
             bottomMargin: theme.largeSpacing

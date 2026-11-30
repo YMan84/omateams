@@ -418,6 +418,24 @@ private slots:
         call("selectTab", 0);
     }
 
+    void anIdleWindowDrawsNothing()
+    {
+        // Nothing may animate for good: a picture that never downloads once kept a spinner turning
+        // and the window drawing about twelve frames a second (3% of a core) while nothing changed.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        const QVariant picture = backend->property("pictureFile");
+        backend->setProperty("pictureFile", "");
+        QTest::qWait(1500);                        // what opening the chat moves settles
+        item("chatList")->forceActiveFocus();     // no text cursor blinking (opening a chat focuses the box)
+        QTest::qWait(300);
+        int frames = 0;
+        auto counting = connect(window, &QQuickWindow::frameSwapped, this, [&] { ++frames; });
+        QTest::qWait(1500);
+        disconnect(counting);
+        backend->setProperty("pictureFile", picture);
+        QCOMPARE(frames, 0);
+    }
+
     void aChannelCanBeShownAmongTheChats()
     {
         call("selectTab", 1);

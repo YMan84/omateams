@@ -12,6 +12,8 @@ ListView {
     topMargin: theme.smallSpacing
     bottomMargin: theme.smallSpacing
     reuseItems: true
+    // No highlight gliding after the current row: it can keep the window drawing (see ChatPage).
+    highlightFollowsCurrentItem: false
     QQC2.ScrollBar.vertical: ThemedScrollBar {}
     WheelScroll { view: list }
 
