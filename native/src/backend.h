@@ -90,6 +90,12 @@ private:
     Q_PROPERTY(QString callChatId READ callChatId NOTIFY nativeCallChanged)
     Q_PROPERTY(QString callChatTitle READ callChatTitle NOTIFY nativeCallChanged)
     Q_PROPERTY(QString currentThreadId READ currentThreadId NOTIFY currentThreadChanged)
+    // Start-up from the cache (connection.h): the window shows the cached chat list while it
+    // connects, with this line at the bottom ("" hides it); the login page only without a session;
+    // and a session that ended while the app ran keeps the list with a "Sign in again" banner.
+    Q_PROPERTY(QString connectionStatus READ connectionStatus NOTIFY connectionChanged)
+    Q_PROPERTY(bool loginPageShown READ loginPageShown NOTIFY connectionChanged)
+    Q_PROPERTY(bool sessionEnded READ sessionEnded NOTIFY connectionChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -98,6 +104,9 @@ public:
     QString statusMessage() const { return m_status; }
     QString errorMessage() const { return m_error; }
     QString userCode() const { return m_userCode; }
+    QString connectionStatus() const { return m_connectionStatus; }
+    bool loginPageShown() const { return m_loginPageShown; }
+    bool sessionEnded() const { return m_sessionEnded; }
     QString verificationUrl() const { return m_verificationUrl; }
     ConversationModel* conversations() { return &m_conversations; }
     ConversationFilter* filteredConversations() { return &m_filteredConversations; }
@@ -260,6 +269,7 @@ public:
 
 signals:
     void stateChanged();
+    void connectionChanged();
     void statusMessageChanged();
     void errorMessageChanged();
     void deviceCodeChanged();
@@ -296,6 +306,12 @@ private:
     void onClientError(const QString &context, int httpStatus, const QString &message);
     void onAuthFailed(const QString &message, bool sessionLost);
     void resetChatState();
+    // Stops what talks to the services (tokens, push channel, timers), keeping the data shown.
+    void stopSession();
+    // A connection that failed for a reason other than the session: offline, tried again later.
+    void scheduleReconnect(const QString &why);
+    // Works out connectionStatus, loginPageShown and sessionEnded again.
+    void updateConnection();
     // Chats the service will not let us use (see chatexclusions.h): hidden here, or read for good because we are not in them.
     // false = the chat is not to be listed.
     bool applyExclusions(ConversationItem &it);
@@ -352,6 +368,14 @@ private:
     OAuth m_oauth;
     TeamsClient m_client;
     QTimer m_skypeRenewTimer;
+    QTimer m_reconnectTimer;
+    int m_reconnectAttempts = 0;
+    bool m_offline = false;         // the last try to connect failed; another is scheduled
+    bool m_sessionEnded = false;    // the session ended while the app ran: the list stays, a banner asks to sign in
+    bool m_listLoaded = false;      // the chat list has been fetched since the connection came up
+    bool m_currentNeedsFetch = false; // a chat opened before the connection: its messages are fetched once connected
+    QString m_connectionStatus;
+    bool m_loginPageShown = false;
     QTimer m_syncTimer;
     qint64 m_lastSyncMs = 0; // newest activity seen, for incremental sync
     using Person = ChatParser::Person;

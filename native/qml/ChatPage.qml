@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import OmaTeams
 
 // The open chat or channel: its messages, newest at the bottom, and the box to write in.
 Item {
@@ -179,9 +180,10 @@ Item {
             target: backend.currentConversationId
             Layout.fillWidth: true
             Layout.margins: theme.spacing
-            enabled: backend.currentConversationId !== "" && !backend.currentChatRemoved
-            placeholderText: backend.currentIsChannel
-                ? qsTr("New post (Shift+Enter for a new line)")
+            // Nothing can be sent before the connection is up: the box waits, and says so.
+            enabled: backend.currentConversationId !== "" && !backend.currentChatRemoved && backend.state === Backend.Connected
+            placeholderText: backend.state !== Backend.Connected ? qsTr("Connecting… you can write once it is connected")
+                : backend.currentIsChannel ? qsTr("New post (Shift+Enter for a new line)")
                 : qsTr("Write a message (Shift+Enter for a new line)")
             onSend: text => backend.sendMessage(text)
         }

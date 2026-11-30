@@ -359,14 +359,67 @@ private slots:
         call("selectTab", 0);
     }
 
-    void signedOutShowsTheLoginPage()
+    void withoutASessionTheLoginPageShows()
     {
         backend->setProperty("state", 1); // SignedOut
+        backend->setProperty("loginPageShown", true);
         QTRY_VERIFY(shown("login"));
         QVERIFY(!shown("conversations"));
         screenshot("dark-login");
+        backend->setProperty("loginPageShown", false);
         backend->setProperty("state", 4);
         QTRY_VERIFY(shown("conversations"));
+    }
+
+    // --- start-up from the cache ---------------------------------------------------------------
+
+    void whileConnectingTheCachedChatsShowAndTheBoxWaits()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        backend->setProperty("state", 3); // Connecting
+        backend->setProperty("connectionStatus", "Loading profile...");
+        QTRY_VERIFY(shown("statusLine"));
+        QCOMPARE(item("statusLine")->property("text").toString(), QStringLiteral("Loading profile..."));
+        QVERIFY(shown("conversations"));
+        QVERIFY(shown("messageList")); // cached messages can be read
+        QQuickItem *input = item("composerInput");
+        QVERIFY(!input->isEnabled());
+        QVERIFY(input->property("placeholderText").toString().startsWith(QStringLiteral("Connecting")));
+        screenshot("dark-connecting");
+
+        backend->setProperty("connectionStatus", "Offline: trying to connect again...");
+        QTRY_COMPARE(item("statusLine")->property("text").toString(), QStringLiteral("Offline: trying to connect again..."));
+
+        backend->setProperty("state", 4); // Connected, and the list fetched
+        backend->setProperty("connectionStatus", "");
+        QTRY_VERIFY(!shown("statusLine"));
+        QVERIFY(input->isEnabled());
+        QVERIFY(!input->property("placeholderText").toString().startsWith(QStringLiteral("Connecting")));
+    }
+
+    void anEndedSessionKeepsTheChatsAndAsksToSignInAgain()
+    {
+        backend->setProperty("calls", QVariantList());
+        backend->setProperty("state", 1); // SignedOut
+        backend->setProperty("sessionEnded", true);
+        QTRY_VERIFY(shown("sessionBanner"));
+        QVERIFY(shown("conversations"));
+        QVERIFY(!shown("login"));
+        QVERIFY(!item("composerInput")->isEnabled());
+        screenshot("dark-session-ended");
+        // Nothing opens on its own: only the banner's button starts the sign-in.
+        QVERIFY(!backend->property("calls").toStringList().contains("startLogin"));
+        QVERIFY(QMetaObject::invokeMethod(item("sessionBanner"), "action"));
+        QVERIFY(backend->property("calls").toStringList().contains("startLogin"));
+
+        backend->setProperty("state", 2); // WaitingForCode: the sign-in window is open
+        QTRY_VERIFY(item("sessionBanner")->property("text").toString().contains(QStringLiteral("window")));
+        QVERIFY(QMetaObject::invokeMethod(item("sessionBanner"), "action"));
+        QVERIFY(backend->property("calls").toStringList().contains("cancelLogin"));
+
+        backend->setProperty("sessionEnded", false);
+        backend->setProperty("state", 4);
+        QTRY_VERIFY(!shown("sessionBanner"));
     }
 };
 

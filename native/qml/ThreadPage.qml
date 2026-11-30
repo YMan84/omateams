@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import OmaTeams
 
 // A channel post with its replies, and the box to reply in the thread.
 Item {
@@ -50,7 +51,9 @@ Item {
             target: backend.currentConversationId + "/" + backend.currentThreadId
             Layout.fillWidth: true
             Layout.margins: theme.spacing
-            placeholderText: qsTr("Reply (Shift+Enter for a new line)")
+            enabled: backend.state === Backend.Connected
+            placeholderText: backend.state !== Backend.Connected ? qsTr("Connecting… you can write once it is connected")
+                : qsTr("Reply (Shift+Enter for a new line)")
             inThread: true
             onSend: text => backend.sendReply(text)
         }

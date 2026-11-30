@@ -45,7 +45,7 @@ QQC2.ApplicationWindow {
 
     // Keyboard shortcuts
     Shortcut { sequence: "Ctrl+K"; onActivated: root.focusSearch() }
-    Shortcut { sequence: "Ctrl+N"; onActivated: if (root.signedIn) root.newChat() }
+    Shortcut { sequence: "Ctrl+N"; onActivated: if (backend.state === Backend.Connected) root.newChat() }
     Shortcut { sequence: "Ctrl+F"; enabled: root.signedIn && backend.currentConversationId !== ""; onActivated: chatPage.startSearch() }
     Shortcut { sequence: "Ctrl+1"; onActivated: root.selectTab(0) }
     Shortcut { sequence: "Ctrl+2"; onActivated: root.selectTab(1) }
@@ -53,7 +53,9 @@ QQC2.ApplicationWindow {
     Shortcut { sequence: "Ctrl+4"; onActivated: root.selectTab(3) }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
 
-    readonly property bool signedIn: backend.state === Backend.Connected
+    // The cached chat list shows from the start, while the app connects; the login page only
+    // without a session (Backend.loginPageShown, connection.h).
+    readonly property bool signedIn: !backend.loginPageShown
 
     // Which column a narrow window shows: 0 the list, 1 the chat, 2 the thread.
     property int depth: 0
@@ -92,42 +94,86 @@ QQC2.ApplicationWindow {
         visible: !root.signedIn
     }
 
-    RowLayout {
+    ColumnLayout {
         anchors.fill: parent
         spacing: 0
         visible: root.signedIn
 
-        ConversationsPage {
-            id: conversations
-            Layout.fillHeight: true
-            Layout.fillWidth: !root.twoColumns
-            Layout.preferredWidth: root.listWidth
-            visible: root.showList
-        }
-        Divider { vertical: true; Layout.fillHeight: true; visible: root.showList && (root.showChat || root.showThread) }
-        Item {
-            Layout.fillHeight: true
+        // The session ended while the app ran: the chats stay to be read, and this asks to sign in again.
+        // The sign-in window opens only when it is asked for.
+        Banner {
+            id: sessionBanner
+            objectName: "sessionBanner"
+            readonly property bool waiting: backend.state === Backend.WaitingForCode
             Layout.fillWidth: true
-            visible: root.showChat
-            ChatPage {
-                id: chatPage
-                anchors.fill: parent
-                showBack: !root.twoColumns
-                onBack: root.depth = 0
+            Layout.margins: theme.spacing
+            visible: backend.sessionEnded
+            kind: "warning"
+            text: waiting ? qsTr("Sign in in the window that opened. Your chats stay here meanwhile.")
+                          : qsTr("Your session has ended. The chats below are from before; sign in again to get new messages.")
+            actionText: waiting ? qsTr("Cancel") : qsTr("Sign in again")
+            actionGlyph: waiting ? "close" : "sign-in"
+            onAction: waiting ? backend.cancelLogin() : backend.startLogin()
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+
+            ConversationsPage {
+                id: conversations
+                Layout.fillHeight: true
+                Layout.fillWidth: !root.twoColumns
+                Layout.preferredWidth: root.listWidth
+                visible: root.showList
             }
-            // The video of a call covers the chat while it is shown.
-            Loader {
-                anchors.fill: parent
-                active: root.callPageShown
-                sourceComponent: CallPage {}
+            Divider { vertical: true; Layout.fillHeight: true; visible: root.showList && (root.showChat || root.showThread) }
+            Item {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                visible: root.showChat
+                ChatPage {
+                    id: chatPage
+                    anchors.fill: parent
+                    showBack: !root.twoColumns
+                    onBack: root.depth = 0
+                }
+                // The video of a call covers the chat while it is shown.
+                Loader {
+                    anchors.fill: parent
+                    active: root.callPageShown
+                    sourceComponent: CallPage {}
+                }
+            }
+            Divider { vertical: true; Layout.fillHeight: true; visible: root.showChat && root.showThread }
+            ThreadPage {
+                Layout.fillHeight: true
+                Layout.fillWidth: !root.threeColumns
+                Layout.preferredWidth: root.threadWidth
+                visible: root.showThread
             }
         }
-        Divider { vertical: true; Layout.fillHeight: true; visible: root.showChat && root.showThread }
-        ThreadPage {
-            Layout.fillHeight: true
-            Layout.fillWidth: !root.threeColumns
-            Layout.preferredWidth: root.threadWidth
-            visible: root.showThread
+
+        // What the app is doing while it connects, or that it is offline and trying again; gone once the
+        // chat list has been fetched.
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: statusText.implicitHeight + theme.smallSpacing * 2
+            visible: backend.connectionStatus !== ""
+            color: theme.background
+            Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top }
+            QQC2.Label {
+                id: statusText
+                objectName: "statusLine"
+                anchors.verticalCenter: parent.verticalCenter
+                x: theme.largeSpacing
+                width: parent.width - theme.largeSpacing * 2
+                text: backend.connectionStatus
+                color: theme.dim
+                font.pixelSize: theme.smallTextSize
+                elide: Text.ElideRight
+            }
         }
     }
 
@@ -244,7 +290,7 @@ QQC2.ApplicationWindow {
 
     Connections {
         target: backend
-        function onStateChanged() { if (!root.signedIn) root.depth = 0 }
+        function onConnectionChanged() { if (backend.loginPageShown) root.depth = 0 }
         function onCurrentThreadChanged() {
             if (backend.currentThreadId === "" && root.depth > 1) root.depth = 1
         }

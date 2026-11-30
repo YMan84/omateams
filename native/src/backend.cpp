@@ -1,5 +1,6 @@
 #include "backend.h"
 #include "chatparser.h"
+#include "connection.h"
 #include "content.h"
 #include "demo.h"
 #include "mediadevices.h"
@@ -283,6 +284,9 @@ Backend::Backend(QObject *parent) : QObject(parent)
 
     m_skypeRenewTimer.setSingleShot(true);
     connect(&m_skypeRenewTimer, &QTimer::timeout, this, &Backend::connectChat);
+    m_reconnectTimer.setSingleShot(true);
+    connect(&m_reconnectTimer, &QTimer::timeout, this, &Backend::connectChat);
+    connect(this, &Backend::deviceCodeChanged, this, &Backend::updateConnection);
 
     m_cacheSaveTimer.setSingleShot(true);
     m_cacheSaveTimer.setInterval(std::chrono::seconds(3));
@@ -296,7 +300,34 @@ Backend::Backend(QObject *parent) : QObject(parent)
     m_oauth.loadStoredSession();
 }
 
-void Backend::setState(State s) { if (m_state == s) return; m_state = s; emit stateChanged(); }
+void Backend::setState(State s)
+{
+    if (m_state == s) return;
+    m_state = s;
+    emit stateChanged();
+    updateConnection();
+}
+
+void Backend::updateConnection()
+{
+    const bool signedOut = m_state == State::SignedOut || m_state == State::WaitingForCode;
+    const QString line = Connection::statusLine(!signedOut, m_listLoaded, m_offline, m_sessionEnded, m_status);
+    const bool login = Connection::showLoginPage(signedOut, m_sessionEnded, m_state == State::WaitingForCode && !m_userCode.isEmpty());
+    if (line == m_connectionStatus && login == m_loginPageShown) return;
+    m_connectionStatus = line;
+    m_loginPageShown = login;
+    emit connectionChanged();
+}
+
+void Backend::scheduleReconnect(const QString &why)
+{
+    ++m_reconnectAttempts;
+    const int secs = Connection::retryDelaySecs(m_reconnectAttempts);
+    qWarning().noquote() << "connection failed, trying again in" << secs << "s:" << why;
+    m_offline = true;
+    m_reconnectTimer.start(std::chrono::seconds(secs));
+    updateConnection();
+}
 
 void Backend::setStatus(const QString &s)
 {
@@ -304,6 +335,7 @@ void Backend::setStatus(const QString &s)
     m_status = s;
     qInfo().noquote() << "status:" << s;
     emit statusMessageChanged();
+    updateConnection();
 }
 
 void Backend::setError(const QString &e)
@@ -357,6 +389,10 @@ void Backend::onSkypeToken(const QString &token, const QString &region, int expi
     if (expiresInSecs > 600) m_skypeRenewTimer.start(std::chrono::seconds(expiresInSecs - 300));
 
     if (m_state == State::Connected) return;
+    m_offline = false;
+    m_sessionEnded = false;
+    m_reconnectAttempts = 0;
+    m_reconnectTimer.stop();
     setState(State::Connected);
     m_trouter.start(token, [this](std::function<void(const QString &)> cb) {
         m_oauth.accessToken(QStringLiteral("https://api.spaces.skype.com"), std::move(cb));
@@ -377,15 +413,26 @@ void Backend::onAuthFailed(const QString &message, bool sessionLost)
     m_fileQueue.clear();
     m_fileSending = false;
     if (sessionLost) {
-        resetChatState();
+        // The session ended while the app ran (the silent sign-in did not work): the chats stay on
+        // screen to be read, and a banner asks to sign in again (connection.h).
+        const bool hadSession = m_state == State::Connecting || m_state == State::Connected || m_state == State::Starting;
+        stopSession();
+        if (hadSession) m_sessionEnded = true;
         setState(State::SignedOut);
+        updateConnection();
     } else if (m_state == State::WaitingForCode || m_state == State::Starting) {
         setState(State::SignedOut);
+    } else if (m_state == State::Connecting) {
+        // The token could not be renewed for another reason (no network): try again later.
+        scheduleReconnect(message);
     }
 }
 
 void Backend::onClientError(const QString &context, int httpStatus, const QString &message)
 {
+    // Asked before the connection is up (a chat opened from the cache, say): it is asked again once
+    // connected, so this is neither an error nor a failed connection.
+    if (m_state != State::Connected && Connection::isNotConnectedYet(message)) return;
     // A page fetched for the search index only: skip that chat quietly, go on with the next.
     if (!m_indexQueue.isEmpty() && message.contains(QString::fromLatin1(QUrl::toPercentEncoding(m_indexQueue.first())))) {
         m_indexQueue.removeFirst();
@@ -429,21 +476,40 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         connectChat();
         return;
     }
-    if (m_state == State::Connecting) setState(State::SignedOut);
+    // Connecting failed (no network, the service not answering): the cached list stays, the status
+    // line says it is offline, and it is tried again (connection.h).
+    if (m_state == State::Connecting) {
+        scheduleReconnect(QStringLiteral("%1%2: %3").arg(context, httpStatus ? QStringLiteral(" (HTTP %1)").arg(httpStatus) : QString(), message));
+        return;
+    }
     setError(QStringLiteral("%1%2: %3")
                  .arg(context, httpStatus ? QStringLiteral(" (HTTP %1)").arg(httpStatus) : QString(), message));
 }
 
-void Backend::resetChatState()
+void Backend::stopSession()
 {
     m_fileQueue.clear();
     m_fileSending = false;
     m_peopleLoaded = false;
+    m_skypeRenewTimer.stop();
+    m_reconnectTimer.stop();
+    m_reconnectAttempts = 0;
+    m_offline = false;
+    m_listLoaded = false;
+    m_syncTimer.stop();
+    m_presenceTimer.stop();
+    m_reportedActive = false;
+    m_trouter.stop();
+    m_client.setTokens({});
+}
+
+void Backend::resetChatState()
+{
+    stopSession();
+    m_sessionEnded = false;
     m_indexedAll = false;
     m_indexQueue.clear();
     m_searchIndex.clear();
-    m_skypeRenewTimer.stop();
-    m_syncTimer.stop();
     m_lastSyncMs = 0;
     m_chatMembers.clear();
     m_exclusions = ChatExclusions();
@@ -456,14 +522,10 @@ void Backend::resetChatState()
     m_calendar.setItems({});
     m_avatars.clear();
     m_media.clear();
-    m_presenceTimer.stop();
-    m_reportedActive = false;
     m_presence.clear();
-    m_trouter.stop();
     m_typingText.clear();
     m_lastTypingSent.clear();
     m_peopleResults.clear();
-    m_client.setTokens({});
     m_conversations.setItems({});
     m_messages.setItems({});
     m_currentConversationId.clear();
@@ -496,6 +558,7 @@ void Backend::logout()
     setError({});
     setStatus({});
     setState(State::SignedOut);
+    updateConnection();
 }
 
 void Backend::setChatFilter(const QString &text)
@@ -530,6 +593,10 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
     emit currentChatRemovedChanged();
     // A chat we are no longer in: the service refuses its messages, there is nothing to load.
     if (m_exclusions.isNotMember(id)) { setStatus({}); return; }
+    // Not connected yet: the cached messages are shown, and fetched once the chat list is in
+    // (handleConversations), when it is known who "me" is.
+    m_currentNeedsFetch = !m_listLoaded;
+    if (m_currentNeedsFetch) return;
     setStatus(tr("Loading messages..."));
     m_client.fetchMessages(id);
     if (!m_channelIds.contains(id)) m_client.fetchReadHorizons(id);
@@ -574,7 +641,14 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
         }
         m_conversations.setItems(items);
         probeUnreadChats(items);
+        m_listLoaded = true;
         setStatus(tr("Conversations: %1").arg(items.size()));
+        // A chat opened from the cache before the connection was up: its messages now.
+        if (m_currentNeedsFetch && !m_currentConversationId.isEmpty() && !currentChatRemoved()) {
+            m_currentNeedsFetch = false;
+            m_client.fetchMessages(m_currentConversationId);
+            if (!m_channelIds.contains(m_currentConversationId)) m_client.fetchReadHorizons(m_currentConversationId);
+        }
         scheduleSync();
         m_cacheSaveTimer.start();
         // Names, members and teams once per session (the cache has them too, but the
@@ -700,7 +774,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 
 void Backend::loadOlder()
 {
-    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory) return;
+    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory || !m_listLoaded) return;
     m_loadingOlder = true;
     emit historyChanged();
     m_client.fetchMessages(m_currentConversationId, m_oldestLoadedMs);

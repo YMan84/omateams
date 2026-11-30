@@ -12,6 +12,9 @@ QtObject {
     property string errorMessage: ""
     property string userCode: ""
     property string verificationUrl: ""
+    property string connectionStatus: ""
+    property bool loginPageShown: false
+    property bool sessionEnded: false
 
     property var conversations: null
     property var filteredConversations: null
@@ -76,6 +79,10 @@ QtObject {
     signal currentThreadChanged()
     signal nativeCallChanged()
     signal openConversationRequested(string id)
+    signal connectionChanged()
+    onConnectionStatusChanged: connectionChanged()
+    onLoginPageShownChanged: connectionChanged()
+    onSessionEndedChanged: connectionChanged()
 
     readonly property var presences: ({ "8:orgid:ada": "Available", "8:orgid:grace": "Busy", "8:orgid:alan": "Away",
                                        "8:orgid:self": "Available", "8:orgid:linus": "DoNotDisturb" })
@@ -105,7 +112,7 @@ QtObject {
     function refresh() { record("refresh") }
     function logout() { record("logout") }
     function startLogin() { record("startLogin") }
-    function cancelLogin() {}
+    function cancelLogin() { record("cancelLogin") }
     function copyToClipboard(text) {}
     function setMyAvailability(a) { record("availability:" + a) }
     function setStatusMessage(m) { record("status:" + m) }
