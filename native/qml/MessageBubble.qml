@@ -32,13 +32,20 @@ Item {
     signal threadRequested(string postId)
 
     readonly property var app: QQC2.ApplicationWindow.window
+
+    function like() {
+        if (msg.deleted || msg.reactions.some(r => r.key === "like" && r.mine)) return
+        backend.toggleReaction(msg.id, "like")
+    }
     readonly property real avatarSize: theme.avatarSize
     readonly property real imageMaxWidth: theme.textSize * 22
     readonly property real gutter: theme.largeSpacing
 
     width: ListView.view ? ListView.view.width : implicitWidth
     // The reactions hang half over the bubble's bottom edge, as in Teams.
-    height: bubble.height + (reactions.visible ? reactions.height / 2 + theme.smallSpacing : 0)
+    // The reply and reaction chips hang half over the bubble's bottom edge, as in Teams.
+    readonly property bool hasChips: reactions.visible || replyChip.visible
+    height: bubble.height + (hasChips ? theme.controlHeight / 2 + theme.smallSpacing : 0)
 
     HoverHandler { id: hover }
 
@@ -125,13 +132,21 @@ Item {
         width: Math.min(maxWidth, Math.max(header.implicitWidth,
                                            quote.visible ? quote.implicitWidth : 0,
                                            body.visible ? body.implicitWidth : 0,
-                                           threadLink.visible ? threadLink.implicitWidth : 0,
                                            msg.images.length > 0 ? msg.imageMaxWidth : 0,
                                            fileList.visible ? fileList.Layout.preferredWidth : 0,
-                                           reactions.visible ? reactions.implicitWidth : 0)
+                                           // the reply chip at the left and the reactions at the right, side by side
+                                           (replyChip.visible ? replyChip.implicitWidth + theme.spacing : 0)
+                                               + (reactions.visible ? reactions.implicitWidth : 0))
                         + padding * 2)
-        // Room at the bottom for the half of the reaction chips that hangs inside.
-        height: layout.implicitHeight + theme.spacing * 2 + (reactions.visible ? Math.round(reactions.height / 2) : 0)
+        // Room at the bottom for the half of the chips that hangs inside.
+        height: layout.implicitHeight + theme.spacing * 2 + (msg.hasChips ? Math.round(theme.controlHeight / 2) : 0)
+
+        // A double click likes the message (adds my 👍; one already there stays).
+        TapHandler {
+            acceptedButtons: Qt.LeftButton
+            gesturePolicy: TapHandler.DragThreshold
+            onDoubleTapped: msg.like()
+        }
         radius: theme.bubbleRadius
         color: msg.deleted ? "transparent" : (msg.mine ? theme.mineBubble : theme.otherBubble)
         // Mentions of me stand out, as in Teams; a deleted message is only an outline.
@@ -236,6 +251,12 @@ Item {
                 font.italic: msg.deleted
                 onLinkActivated: link => Qt.openUrlExternally(link)
                 HoverHandler { cursorShape: body.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor }
+                // The text takes a double click for selecting a word: the like is asked for here too.
+                TapHandler {
+                    acceptedButtons: Qt.LeftButton
+                    gesturePolicy: TapHandler.DragThreshold
+                    onDoubleTapped: msg.like()
+                }
             }
 
             // Pictures in the message; a click opens the picture in the viewer, a right click saves it.
@@ -336,21 +357,6 @@ Item {
                 }
             }
 
-            QQC2.Label {
-                id: threadLink
-                visible: msg.showThreadLink
-                text: msg.replyCount > 0 ? (msg.replyCount === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(msg.replyCount)) : qsTr("Reply")
-                font.pixelSize: theme.smallTextSize
-                font.underline: linkArea.containsMouse
-                color: theme.link
-                MouseArea {
-                    id: linkArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: msg.threadRequested(msg.id)
-                }
-            }
         }
     }
 
@@ -370,6 +376,8 @@ Item {
             delegate: QQC2.AbstractButton {
                 id: chip
                 required property var modelData
+                // An organization's own emoji (":name:") is a picture, once downloaded.
+                readonly property string picture: { backend.mediaRevision; return modelData.emoji.startsWith(":") ? backend.reactionPicture(modelData.key) : "" }
                 implicitHeight: theme.controlHeight
                 leftPadding: theme.spacing + 2
                 rightPadding: theme.spacing + 2
@@ -383,8 +391,20 @@ Item {
                 }
                 contentItem: Row {
                     spacing: theme.smallSpacing + 1
+                    Image {
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: chip.picture !== "" && status === Image.Ready
+                        source: chip.picture
+                        width: Math.round(theme.textSize * 1.35)
+                        height: width
+                        sourceSize.width: width * 2
+                        sourceSize.height: height * 2
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                    }
                     QQC2.Label {
                         anchors.verticalCenter: parent.verticalCenter
+                        visible: chip.picture === ""
                         text: chip.modelData.emoji
                         // An emoji grows; an organization's own (":name:") stays text-sized.
                         font.pixelSize: text.startsWith(":") ? theme.smallTextSize : Math.round(theme.textSize * 1.35)
@@ -418,6 +438,38 @@ Item {
             QQC2.ToolTip.text: qsTr("React")
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: 600
+        }
+    }
+
+    // A channel post's replies, as in Teams: a chip over the bubble's bottom edge at its left, "N
+    // replies" (or "Reply" when there is none yet), opening the thread.
+    QQC2.AbstractButton {
+        id: replyChip
+        objectName: "replyChip"
+        visible: msg.showThreadLink && !msg.deleted
+        z: 1
+        x: bubble.x + bubble.padding
+        y: bubble.y + bubble.height - Math.round(height / 2)
+        implicitHeight: theme.controlHeight
+        leftPadding: theme.spacing + 2
+        rightPadding: theme.spacing + 4
+        hoverEnabled: true
+        onClicked: msg.threadRequested(msg.id)
+        background: Rectangle {
+            radius: height / 2
+            color: replyChip.hovered ? theme.raised : theme.panel
+            border.width: 1
+            border.color: theme.line
+        }
+        contentItem: Row {
+            spacing: theme.smallSpacing + 1
+            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "reply"; size: theme.smallTextSize; color: theme.link }
+            QQC2.Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: msg.replyCount > 0 ? (msg.replyCount === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(msg.replyCount)) : qsTr("Reply")
+                font.pixelSize: theme.smallTextSize
+                color: theme.link
+            }
         }
     }
 }

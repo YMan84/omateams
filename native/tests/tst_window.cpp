@@ -321,6 +321,30 @@ private slots:
         delete list;
     }
 
+    void aDoubleClickOnAMessageLikesIt()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_VERIFY(shown("messageList"));
+        backend->setProperty("calls", QVariantList());
+        // On the text of Ada's picture message (row 2: newest first), where a double click also selects a word.
+        QQuickItem *row = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 2)));
+        QVERIFY(row);
+        QQuickItem *body = nullptr;
+        for (QQuickItem *i : row->findChildren<QQuickItem *>("messageBody")) if (i->isVisible()) body = i;
+        QVERIFY(body);
+        const QPoint at = body->mapToScene(QPointF(10, body->height() / 2)).toPoint();
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, at);
+        QTRY_COMPARE(backend->property("calls").toStringList().filter("react:").value(0), QStringLiteral("react:m4:like"));
+        QTest::qWait(100);
+        QCOMPARE(backend->property("calls").toStringList().filter("react:").size(), 1); // once, not liked and unliked
+        // Grace's link message: my 👍 is already there, so a double click leaves it.
+        backend->setProperty("calls", QVariantList());
+        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 1)));
+        QVERIFY(QMetaObject::invokeMethod(row, "like"));
+        QVERIFY(backend->property("calls").toStringList().filter("react:").isEmpty());
+    }
+
     void aChannelThreadOpensBesideTheChat()
     {
         selectChat("19:general@thread.tacv2", "Engineering › General");
