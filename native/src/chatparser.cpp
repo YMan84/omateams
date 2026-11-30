@@ -42,7 +42,7 @@ QString titleFromMembers(const SelfContext &ctx, const QString &conversationId, 
     const qsizetype total = members->size();
     if (total > 3) return QStringLiteral("%1, %2, +%3").arg(names.value(0), names.value(1)).arg(total - 2);
     if (names.size() == 1) return names.first();
-    return names.mid(0, names.size() - 1).join(QStringLiteral(", ")) + QStringLiteral(" e ") + names.last();
+    return names.mid(0, names.size() - 1).join(QStringLiteral(", ")) + QStringLiteral(" and ") + names.last();
 }
 
 QVariantList parseReactions(const SelfContext &ctx, const QJsonObject &properties)

@@ -48,6 +48,7 @@ private slots:
         people = {{kBob, {"Bob Smith", "Bob", "", "", ""}}, {kAlice, {"Alice Jones", "", "", "", ""}},
                   {kCarol, {"Carol Wu", "Carol", "", "", ""}}, {kDave, {"Dave Lee", "Dave", "", "", ""}}};
         members = {{"19:one@unq.gbl.spaces", {kBob}},
+                   {"19:two@thread.v2", {kBob, kCarol}},
                    {"19:three@thread.v2", {kAlice, kBob, kCarol}},
                    {"19:four@thread.v2", {kAlice, kBob, kCarol, kDave}},
                    {"19:strangers@thread.v2", {"8:orgid:nobody"}}};
@@ -74,9 +75,9 @@ private slots:
 
     void groupTitleListsGivenNamesAndFallsBackToTheFirstWord()
     {
-        const QString title = titleFromMembers(ctx(), "19:three@thread.v2", false);
-        QVERIFY2(title.startsWith(QStringLiteral("Alice, Bob")), qPrintable(title)); // Alice has no givenName: first word
-        QVERIFY2(title.endsWith(QStringLiteral("Carol")), qPrintable(title));
+        // Alice has no givenName: her first word. The last name is joined with "and", in English.
+        QCOMPARE(titleFromMembers(ctx(), "19:three@thread.v2", false), QStringLiteral("Alice, Bob and Carol"));
+        QCOMPARE(titleFromMembers(ctx(), "19:two@thread.v2", false), QStringLiteral("Bob and Carol"));
     }
 
     void bigGroupTitleShowsTwoNamesAndTheRest()
