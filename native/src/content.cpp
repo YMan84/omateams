@@ -288,24 +288,49 @@ QVariantList parseFiles(const QJsonObject &properties)
     return result;
 }
 
-// Reaction key -> emoji. Classic keys by name; newer keys start with the code points,
-// e.g. "1f602_facewithtearsofjoy" or "2764_heart".
+// Reaction key -> emoji. Classic and named keys by name ("like", "turkey"); newer keys start with
+// the code points ("1f602_facewithtearsofjoy", "2764_heart"); an organization's own emoji is
+// "name;<where its picture is stored>" and shows as ":name:", as does a name not in the table.
 QString emojiForKey(const QString &key)
 {
-    static const QHash<QString, QString> classic{
-        {QStringLiteral("like"), QStringLiteral("👍")}, {QStringLiteral("heart"), QStringLiteral("❤️")},
-        {QStringLiteral("laugh"), QStringLiteral("😆")}, {QStringLiteral("surprised"), QStringLiteral("😮")},
-        {QStringLiteral("sad"), QStringLiteral("😢")},   {QStringLiteral("angry"), QStringLiteral("😡")}};
-    if (const auto it = classic.constFind(key); it != classic.cend()) return *it;
+    // Teams' named emoji (the Skype emoticon names Teams kept), with the Unicode emoji they show as.
+    static const QHash<QString, QString> named{
+        {"like", "👍"}, {"heart", "❤️"}, {"laugh", "😆"}, {"surprised", "😮"}, {"sad", "😢"}, {"angry", "😡"},
+        {"smile", "🙂"}, {"wink", "😉"}, {"cool", "😎"}, {"cry", "😭"}, {"tongueout", "😛"}, {"kiss", "😘"},
+        {"blush", "😊"}, {"inlove", "😍"}, {"think", "🤔"}, {"wonder", "🤔"}, {"sleepy", "😪"}, {"yawn", "🥱"},
+        {"puke", "🤮"}, {"facepalm", "🤦"}, {"doh", "🤦"}, {"clap", "👏"}, {"yes", "👍"}, {"no", "👎"},
+        {"handshake", "🤝"}, {"rofl", "🤣"}, {"joy", "😂"}, {"sweat", "😓"}, {"speechless", "😐"}, {"party", "🥳"},
+        {"wave", "👋"}, {"hi", "👋"}, {"bow", "🙇"}, {"fingerscrossed", "🤞"}, {"muscle", "💪"}, {"ok", "👌"},
+        {"star", "⭐"}, {"sun", "☀️"}, {"coffee", "☕"}, {"cake", "🎂"}, {"gift", "🎁"}, {"beer", "🍺"},
+        {"wine", "🍷"}, {"drink", "🍹"}, {"pizza", "🍕"}, {"fire", "🔥"}, {"hug", "🤗"}, {"nerdy", "🤓"},
+        {"smirk", "😏"}, {"worried", "😟"}, {"giggle", "🤭"}, {"devil", "😈"}, {"angel", "😇"}, {"turkey", "🦃"},
+        {"handsinair", "🙌"}, {"celebrate", "🎉"}, {"tada", "🎉"}, {"100", "💯"}, {"eyes", "👀"}, {"rocket", "🚀"},
+        {"pray", "🙏"}, {"praying", "🙏"}, {"highfive", "🙏"}, {"skull", "💀"}, {"ghost", "👻"}, {"poop", "💩"},
+        {"unicorn", "🦄"}, {"dog", "🐶"}, {"cat", "🐱"}, {"monkey", "🐵"}, {"pumpkin", "🎃"}, {"xmastree", "🎄"},
+        {"snowflake", "❄️"}, {"rain", "🌧️"}, {"umbrella", "☂️"}, {"cash", "💰"}, {"money", "💰"}, {"mail", "✉️"},
+        {"phone", "📞"}, {"computer", "💻"}, {"bomb", "💣"}, {"idea", "💡"}, {"brokenheart", "💔"}, {"flower", "🌸"},
+        {"rose", "🌹"}, {"lipssealed", "🤐"}, {"mmm", "😋"}, {"hungry", "😋"}, {"drool", "🤤"}, {"dull", "😑"},
+        {"tired", "😫"}, {"confused", "😕"}, {"envy", "😒"}, {"mad", "😠"}, {"sick", "🤒"}, {"victory", "✌️"},
+        {"punch", "👊"}, {"time", "⏰"}, {"car", "🚗"}, {"plane", "✈️"}, {"bike", "🚲"}, {"music", "🎵"},
+        {"movie", "🎬"}, {"games", "🎮"}, {"football", "⚽"}, {"soccer", "⚽"}, {"basketball", "🏀"}, {"trophy", "🏆"},
+        {"medal", "🏅"}, {"checkmark", "✅"}, {"cross", "❌"}, {"warning", "⚠️"}, {"question", "❓"},
+        {"heartbroken", "💔"}, {"sweatgrinning", "😅"}, {"grinning", "😀"}, {"shock", "😱"}, {"scream", "😱"},
+        {"hearteyes", "😍"}, {"thinking", "🤔"}, {"shrug", "🤷"}, {"raisedhands", "🙌"}, {"thumbsdown", "👎"}};
+    if (key.isEmpty()) return key;
+    if (const auto it = named.constFind(key); it != named.cend()) return *it;
+    // Code points first: "1f602_facewithtearsofjoy", "2764-fe0f_heart".
     QString emoji;
+    bool codePoints = key.contains(QLatin1Char('_'));
     for (const QString &part : key.section(QLatin1Char('_'), 0, 0).split(QLatin1Char('-'))) {
         bool ok = false;
         const uint cp = part.toUInt(&ok, 16);
-        if (!ok || cp < 0x20) return key;
+        if (!codePoints) break;
+        if (!ok || cp < 0x20 || cp > 0x10FFFF) { codePoints = false; break; }
         const char32_t c = char32_t(cp);
         emoji += QString::fromUcs4(&c, 1);
     }
-    return emoji.isEmpty() ? key : emoji;
+    if (codePoints && !emoji.isEmpty()) return emoji;
+    return QLatin1Char(':') + key.section(QLatin1Char(';'), 0, 0) + QLatin1Char(':');
 }
 
 qint64 parseTime(const QString &iso)

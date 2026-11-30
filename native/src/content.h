@@ -32,7 +32,8 @@ QString textToHtml(const QString &text);
 QString htmlToMarkdown(const QString &html);
 // properties.files (a JSON array, often encoded as a string) -> [{name, type, url, shareUrl}].
 QVariantList parseFiles(const QJsonObject &properties);
-// Reaction key ("like", "1f602_facewithtearsofjoy") -> emoji; unknown keys come back as they are.
+// Reaction key ("like", "turkey", "1f602_facewithtearsofjoy") -> emoji; an organization's own emoji
+// and unknown names come back as ":name:".
 QString emojiForKey(const QString &key);
 // ISO 8601 time -> ms since the epoch, 0 when unparsable.
 qint64 parseTime(const QString &iso);

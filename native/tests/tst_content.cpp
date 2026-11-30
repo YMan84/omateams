@@ -290,7 +290,15 @@ private slots:
         QTest::newRow("classic heart") << "heart" << "❤️";
         QTest::newRow("code point") << "1f602_facewithtearsofjoy" << "😂";
         QTest::newRow("sequence") << "2764-fe0f_heart" << QString::fromUtf8("❤️");
-        QTest::newRow("unknown stays") << "custom" << "custom";
+        // Teams' named emoji, beyond the six classic ones.
+        QTest::newRow("named turkey") << "turkey" << "🦃";
+        QTest::newRow("named hands in air") << "handsinair" << "🙌";
+        QTest::newRow("named party") << "party" << "🥳";
+        // An organization's own emoji ("name;<where its picture is stored>"): its name, as Teams writes it.
+        QTest::newRow("custom") << "cool-dodge;0-eus-d20-10c645b002795dd5f6d9e1d41e827fd9" << ":cool-dodge:";
+        QTest::newRow("unknown name") << "somethingnew" << ":somethingnew:";
+        // A name of hexadecimal letters is still a name: code points always come with "_name".
+        QTest::newRow("hex-looking name") << "beef" << ":beef:";
         QTest::newRow("empty") << "" << "";
     }
     void emojiForKey()
