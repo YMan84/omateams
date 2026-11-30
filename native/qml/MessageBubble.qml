@@ -239,8 +239,19 @@ Item {
                 readOnly: true
                 selectByMouse: true
                 // richText is built by the backend: escaped text, links, bold. The style gives links
-                // the theme's color (a TextEdit has no property for it).
-                text: "<style>a { color: " + theme.link + "; }</style>" + msg.richText
+                // the theme's color (a TextEdit has no property for it). An organization's emoji
+                // (its name between markers) becomes its picture, a little taller than the text, as
+                // in Teams, once downloaded; its name until then.
+                readonly property int emojiSize: Math.round(theme.textSize * 1.45)
+                text: {
+                    backend.mediaRevision
+                    const withEmoji = msg.richText.replace(/<!--emoji:([^>]*?)-->(.*?)<!--\/emoji-->/g, (all, key, name) => {
+                        const picture = backend.reactionPicture(key)
+                        return picture === "" ? name
+                            : "<img src=\"" + picture + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
+                    })
+                    return "<style>a { color: " + theme.link + "; }</style>" + withEmoji
+                }
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
                 color: msg.deleted ? theme.faint : theme.text

@@ -128,6 +128,8 @@ QString textToHtml(const QString &text)
 
 // A link marker inside the plain text: one private-use character per <a href> found.
 constexpr char16_t kLinkMarkerBase = 0xE000;
+// An organization's own emoji inside the text: one private-use character per emoji found.
+constexpr char16_t kEmojiMarkerBase = 0xF000;
 
 // Teams HTML -> plain text plus the images it shows. Teams emoji are <img> tags with the
 // emoji in "alt" (purple-teams does the same swap); other images are listed separately.
@@ -151,6 +153,7 @@ ParsedContent parseContent(const QString &source)
     static const QRegularExpression imgTag(QStringLiteral("<img\\b[^>]*>"), QRegularExpression::CaseInsensitiveOption);
     static const QRegularExpression attribute(QStringLiteral("\\b([a-zA-Z-]+)\\s*=\\s*\"([^\"]*)\""));
     QString withoutImages;
+    QStringList customEmoji; // the keys of the organization's emoji, by marker
     qsizetype last = 0;
     for (auto it = imgTag.globalMatch(html); it.hasNext();) {
         const auto tag = it.next();
@@ -164,7 +167,15 @@ ParsedContent parseContent(const QString &source)
         const QString src = QString(attrs.value(QStringLiteral("src"))).replace(QLatin1String("&amp;"), QLatin1String("&"));
         const bool emoji = attrs.value(QStringLiteral("itemtype")).endsWith(QLatin1String("/Emoji"))
             || QUrl(src).host() == QLatin1String("statics.teams.cdn.office.net");
-        if (emoji) withoutImages += attrs.value(QStringLiteral("alt")); // still HTML-escaped, decoded below
+        // An organization's own emoji (itemtype CustomEmoji, itemid "name;documentId"): it stays in the
+        // text, at its place, marked; not a picture under the text.
+        static const QRegularExpression customKey(QStringLiteral("^[a-z0-9_-]{1,50};[A-Za-z0-9-]+$"));
+        const QString key = attrs.value(QStringLiteral("itemid"));
+        if (attrs.value(QStringLiteral("itemtype")).endsWith(QLatin1String("/CustomEmoji")) && customKey.match(key).hasMatch()
+            && customEmoji.size() < 0x100) {
+            withoutImages += QChar(char16_t(kEmojiMarkerBase + customEmoji.size()));
+            customEmoji.append(key);
+        } else if (emoji) withoutImages += attrs.value(QStringLiteral("alt")); // still HTML-escaped, decoded below
         else if (src.startsWith(QLatin1String("https://"))) result.images << src;
     }
     withoutImages += html.mid(last);
@@ -198,12 +209,21 @@ ParsedContent parseContent(const QString &source)
     marked += withoutImages.mid(last);
     const QString text = htmlToText(marked);
 
-    // Rich text: the message HTML itself (sanitized), images and emoji handled above.
-    result.richText = sanitizeTeamsHtml(withoutImages);
-    // Plain text (previews, editing, search): markers become the link labels.
+    // Rich text: the message HTML itself (sanitized), images and emoji handled above. An
+    // organization's emoji is its ":name:" between markers the bubble swaps for the picture.
+    const auto emojiName = [&](int index) { return QLatin1Char(':') + customEmoji[index].section(QLatin1Char(';'), 0, 0) + QLatin1Char(':'); };
+    for (const QChar c : sanitizeTeamsHtml(withoutImages)) {
+        const int index = c.unicode() - kEmojiMarkerBase;
+        if (index >= 0 && index < customEmoji.size())
+            result.richText += QStringLiteral("<!--emoji:%1-->%2<!--/emoji-->").arg(customEmoji[index], emojiName(index));
+        else result.richText += c;
+    }
+    // Plain text (previews, editing, search): markers become the link labels and the emoji names.
     for (const QChar c : text) {
         const int index = c.unicode() - kLinkMarkerBase;
+        const int emojiIndex = c.unicode() - kEmojiMarkerBase;
         if (index >= 0 && index < links.size()) result.text += links[index].label;
+        else if (emojiIndex >= 0 && emojiIndex < customEmoji.size()) result.text += emojiName(emojiIndex);
         else result.text += c;
     }
     if (result.richText.isEmpty()) result.richText = linkify(result.text);

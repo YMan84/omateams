@@ -53,6 +53,21 @@ private slots:
         QVERIFY(p.richText.contains(QStringLiteral("quoted")));
     }
 
+    void anOrganizationsEmojiStaysInTheTextNotAPicture()
+    {
+        // As Teams sends it (OST docs/spec/custom-emoji.md): an <img> of type CustomEmoji whose itemid is its key.
+        const ParsedContent p = parseContent(QStringLiteral(
+            "<p>Now that's what I call a project spec sheet <span contenteditable=\"false\"><img alt=\"kazu_the_legend\" "
+            "itemid=\"kazu_the_legend;0-eus-d1-ab12\" itemtype=\"http://schema.skype.com/CustomEmoji\" "
+            "src=\"https:&#47;&#47;us-prod.asyncgw.teams.microsoft.com&#47;v1&#47;objects&#47;0-eus-d1-ab12&#47;views&#47;imgt2_anim\" "
+            "style=\"width:20px;height:20px;\"></span></p>"));
+        QVERIFY(p.images.isEmpty()); // not a picture under the text
+        QCOMPARE(p.text, QStringLiteral("Now that's what I call a project spec sheet :kazu_the_legend:"));
+        // In the rich text, at its place, its name between markers the bubble swaps for the picture.
+        QVERIFY2(p.richText.contains(QStringLiteral("sheet <!--emoji:kazu_the_legend;0-eus-d1-ab12-->:kazu_the_legend:<!--/emoji-->")),
+                 qPrintable(p.richText));
+    }
+
     void anOrganizationsEmojiPictureIsOnTheMediaGateway()
     {
         const QString gateway = QStringLiteral("https://us-prod.asyncgw.teams.microsoft.com");

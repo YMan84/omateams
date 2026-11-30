@@ -178,7 +178,8 @@ class WindowTest : public QObject
                           QVariantMap{{"key", "heart"}, {"emoji", "❤️"}, {"count", 1}, {"mine", false}, {"names", "Alan"}},
                           QVariantMap{{"key", "turkey"}, {"emoji", "🦃"}, {"count", 3}, {"mine", false}, {"names", "Ada, Alan, Grace"}},
                           QVariantMap{{"key", "cool-dodge;0-eus"}, {"emoji", ":cool-dodge:"}, {"count", 1}, {"mine", false}, {"names", "Alan"}}};
-        MessageItem picture = message("m4", "Ada Lovelace", "8:orgid:ada", "Here is the diagram", 8);
+        MessageItem picture = message("m4", "Ada Lovelace", "8:orgid:ada", "Here is the diagram :kazu:", 8);
+        picture.richText = "Here is the diagram <!--emoji:kazu;0-eus-d1-ab-->:kazu:<!--/emoji-->";
         picture.images = {"https://example.com/diagram.png"};
         // A reply, quoting an earlier message.
         MessageItem quoted = message("m3r", "Grace Hopper", "8:orgid:grace", "hahahha, you pushed straight to the live instance?", 14);
