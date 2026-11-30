@@ -790,7 +790,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     QVector<MessageItem> items = parseMessages(selfContext(), arr, &oldestRaw);
     if (!current) {
         // A page fetched for the search index only (no chat open on it).
-        if (!channel) { m_searchIndex.insert(conversationId, items); saveMessagesCache(conversationId, items); }
+        if (!channel) { m_searchIndex.insert(conversationId, items); saveMessagesCache(conversationId, items, kCachedChatMessages); }
         if (!m_indexQueue.isEmpty() && m_indexQueue.first() == conversationId) { m_indexQueue.removeFirst(); indexNext(); }
         return;
     }
@@ -832,17 +832,18 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     m_messagesFromCache = false;
     if (!channel) {
         m_searchIndex.insert(conversationId, m_messages.items());
-        if (!older) saveMessagesCache(conversationId, m_messages.items());
+        // Older pages too: what was scrolled to online can be read offline.
+        saveMessagesCache(conversationId, m_messages.items(), kCachedChatMessages);
         if (!m_searchQuery.isEmpty()) runSearch();
-    } else if (!older) {
-        // A channel is kept too, its posts with their replies, so it reads offline like a chat.
+    } else {
+        // A channel is kept too, its posts with their replies, so it reads offline like a chat; older
+        // pages too (a page of a channel is mostly replies: the first holds only a few posts).
         QVector<MessageItem> keep;
-        const QVector<MessageItem> &posts = m_messages.items();
-        for (int i = 0; i < qMin(kCachedMessages, int(posts.size())); ++i) {
-            keep.push_back(posts[i]);
-            keep += m_replies.value(posts[i].id);
+        for (const MessageItem &post : m_messages.items()) {
+            keep.push_back(post);
+            keep += m_replies.value(post.id);
         }
-        saveMessagesCache(conversationId, keep, keep.size());
+        saveMessagesCache(conversationId, keep, kCachedChannelPosts, true);
     }
 
     if (m_hasMoreHistory && m_messages.rowCount() < kMinVisibleMessages && m_autoFillPages < kMaxAutoFillPages) {
@@ -2009,11 +2010,14 @@ void Backend::loadStateCache()
     }
 }
 
-void Backend::saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep)
+void Backend::saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep, bool channel)
 {
+    // Merged with what the cache had: older history scrolled to before stays for reading offline.
+    const QString path = cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId);
+    const QVector<MessageItem> kept = messagesToCache(items, readMessagesFile(path), channel, keep);
     QJsonArray arr;
-    for (int i = 0; i < qMin(keep, int(items.size())); ++i) arr.append(messageToJson(items[i]));
-    QFile f(cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId));
+    for (const MessageItem &m : kept) arr.append(messageToJson(m));
+    QFile f(path);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QJsonDocument(QJsonObject{{QStringLiteral("conversation"), conversationId}, {QStringLiteral("messages"), arr}}).toJson(QJsonDocument::Compact));
 }

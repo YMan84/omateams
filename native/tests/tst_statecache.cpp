@@ -45,6 +45,48 @@ private slots:
         QCOMPARE(back.rootId, m.rootId);
     }
 
+    // --- what a conversation's cache keeps ---------------------------------------------------
+
+    static MessageItem msg(const QString &id, qint64 ts, const QString &root = {})
+    {
+        MessageItem m;
+        m.id = id;
+        m.timestamp = ts;
+        m.rootId = root;
+        return m;
+    }
+    static QStringList ids(const QVector<MessageItem> &items)
+    {
+        QStringList out;
+        for (const auto &m : items) out << m.id;
+        return out;
+    }
+
+    void theCacheKeepsOlderHistoryAFreshPageDoesNotHave()
+    {
+        // The newest page just fetched, and the cache that held history scrolled to before: both kept.
+        const auto kept = messagesToCache({msg("50", 50), msg("40", 40), msg("30", 30)}, {msg("40", 40), msg("20", 20), msg("10", 10)}, false, 200);
+        QCOMPARE(ids(kept), (QStringList{"50", "40", "30", "20", "10"}));
+    }
+    void aCachedMessageWithinTheFreshPagesTimeIsDroppedWhenTheServiceNoLongerHasIt()
+    {
+        // 35 lies between the page's newest and oldest, yet the page lacks it: deleted since.
+        const auto kept = messagesToCache({msg("50", 50), msg("30", 30)}, {msg("35", 35), msg("20", 20)}, false, 200);
+        QCOMPARE(ids(kept), (QStringList{"50", "30", "20"}));
+    }
+    void aChatKeepsItsNewestMessagesUpToTheLimit()
+    {
+        const auto kept = messagesToCache({msg("50", 50), msg("40", 40)}, {msg("30", 30), msg("20", 20)}, false, 3);
+        QCOMPARE(ids(kept), (QStringList{"50", "40", "30"}));
+    }
+    void aChannelKeepsItsNewestPostsEachWithAllItsReplies()
+    {
+        // Posts 50 and 40 fresh, with a reply each; the cache had older post 20 with two replies, and post 10.
+        const auto kept = messagesToCache({msg("50", 50), msg("55", 55, "50"), msg("40", 40), msg("45", 45, "40")},
+                                          {msg("20", 20), msg("25", 25, "20"), msg("26", 26, "20"), msg("10", 10)}, true, 3);
+        QCOMPARE(ids(kept), (QStringList{"50", "55", "40", "45", "20", "25", "26"})); // three posts, all their replies
+    }
+
     void cacheFileNameIsStableAndFileSafe()
     {
         const QString name = cacheFileName("19:abc/def@thread.v2");
