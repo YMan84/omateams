@@ -98,6 +98,12 @@ void TeamsClient::fetchSkypeToken(const QString &accessTokenForSpaces)
                 return;
             }
             const QJsonObject tokens = obj.value(QLatin1String("tokens")).toObject();
+            // The region's services (OST src/auth/skype.rs); amsV2 serves the organization's emoji pictures.
+            const QString gateway = obj.value(QLatin1String("regionGtms")).toObject().value(QLatin1String("amsV2")).toString();
+            if (gateway.startsWith(QLatin1String("https://"))) {
+                m_mediaGateway = gateway;
+                while (m_mediaGateway.endsWith(QLatin1Char('/'))) m_mediaGateway.chop(1);
+            }
             emit skypeTokenReady(skypeToken, obj.value(QLatin1String("region")).toString(),
                                  tokens.value(QLatin1String("expiresIn")).toInt());
         });

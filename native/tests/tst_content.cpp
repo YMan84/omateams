@@ -53,6 +53,18 @@ private slots:
         QVERIFY(p.richText.contains(QStringLiteral("quoted")));
     }
 
+    void anOrganizationsEmojiPictureIsOnTheMediaGateway()
+    {
+        const QString gateway = QStringLiteral("https://us-prod.asyncgw.teams.microsoft.com");
+        QCOMPARE(customEmojiPicture(gateway, QStringLiteral("cool-dodge;0-eus-d20-10c645b0")),
+                 gateway + QStringLiteral("/v1/objects/0-eus-d20-10c645b0/views/imgt2"));
+        // Teams' own and Unicode emoji have no picture there; nor has anything without a gateway.
+        QVERIFY(customEmojiPicture(gateway, QStringLiteral("like")).isEmpty());
+        QVERIFY(customEmojiPicture(gateway, QStringLiteral("1f602_facewithtearsofjoy")).isEmpty());
+        QVERIFY(customEmojiPicture(QString(), QStringLiteral("cool-dodge;0-eus-d20-10c645b0")).isEmpty());
+        QVERIFY(customEmojiPicture(gateway, QStringLiteral("bad;id/with/slashes")).isEmpty());
+    }
+
     void parseContentListsPictures()
     {
         const ParsedContent p = parseContent(QStringLiteral(

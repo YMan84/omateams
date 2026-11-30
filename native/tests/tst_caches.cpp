@@ -41,6 +41,8 @@ private slots:
         QTest::newRow("regional media host") << "https://eu-api.asm.skype.com/v1/objects/0-x/views/imgo" << true;
         QTest::newRow("global media host") << "https://api.asm.skype.com/v1/objects/0-x/views/imgt1" << true;
         QTest::newRow("asyncgw host") << "https://eu.asyncgw.teams.microsoft.com/v1/objects/0-x/views/imgpsh_fullsize" << true;
+        // An organization's own emoji (OST docs/spec/custom-emoji.md: the imgt2 views on asyncgw).
+        QTest::newRow("custom emoji") << "https://us-prod.asyncgw.teams.microsoft.com/v1/objects/0-eus-d20-ab/views/imgt2" << true;
         QTest::newRow("plain http") << "http://eu-api.asm.skype.com/v1/objects/0-x/views/imgo" << false;
         QTest::newRow("credentials in the URL") << "https://user:pw@eu-api.asm.skype.com/v1/objects/0-x/views/imgo" << false;
         QTest::newRow("other host") << "https://example.com/v1/objects/0-x/views/imgo" << false;

@@ -40,6 +40,10 @@ QVariantList parseFiles(const QJsonObject &properties);
 // Reaction key ("like", "turkey", "1f602_facewithtearsofjoy") -> emoji; an organization's own emoji
 // and unknown names come back as ":name:".
 QString emojiForKey(const QString &key);
+// The picture of an organization's own emoji ("name;documentId") on the region's media gateway,
+// as OST and Teams on the web fetch it (OST docs/spec/custom-emoji.md: {amsV2}/v1/objects/{documentId}
+// /views/imgt2). Empty for other keys or without a gateway.
+QString customEmojiPicture(const QString &gateway, const QString &key);
 // ISO 8601 time -> ms since the epoch, 0 when unparsable.
 qint64 parseTime(const QString &iso);
 // Messages worth showing: text and rich text; not typing, call events, thread changes.

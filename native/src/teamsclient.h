@@ -44,6 +44,9 @@ public:
 
     // Exchange an access token for api.spaces.skype.com for a skypetoken (authsvc).
     void fetchSkypeToken(const QString &accessTokenForSpaces);
+    // The region's media gateway (authsvc's regionGtms.amsV2, without the closing "/"), known once
+    // the skype token came: the organization's emoji pictures are there. Empty before.
+    QString mediaGateway() const { return m_mediaGateway; }
     void fetchSelfProperties();
     // sinceMs > 0: only the conversations with activity after that time (incremental sync).
     void fetchConversations(qint64 sinceMs = 0);
@@ -129,5 +132,6 @@ private:
 
     QNetworkAccessManager m_nam;
     TeamsTokens m_tokens;
+    QString m_mediaGateway;
     TeamsHosts m_hosts;
 };

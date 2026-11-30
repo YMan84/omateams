@@ -363,6 +363,17 @@ private slots:
         QCOMPARE(ready[0].at(2).toInt(), 86400);
     }
 
+    void theMediaGatewayComesWithTheSkypeToken()
+    {
+        // authsvc's regionGtms (OST src/auth/skype.rs): amsV2 serves the organization's emoji pictures.
+        const QJsonObject answer{{"tokens", QJsonObject{{"skypeToken", "st"}, {"expiresIn", 86400}}}, {"region", "amer"},
+                                 {"regionGtms", QJsonObject{{"amsV2", "https://us-prod.asyncgw.teams.microsoft.com/"}}}};
+        server.answer = QJsonDocument(answer).toJson(QJsonDocument::Compact);
+        QSignalSpy ready(&client, &TeamsClient::skypeTokenReady);
+        send([&] { client.fetchSkypeToken("x"); }, &ready);
+        QCOMPARE(client.mediaGateway(), QStringLiteral("https://us-prod.asyncgw.teams.microsoft.com"));
+    }
+
     void skypeTokenInTheOlderAnswerShape()
     {
         server.answer = R"({"skypeToken":{"skypetoken":"st2"},"region":"amer"})";

@@ -347,6 +347,16 @@ QString emojiForKey(const QString &key)
     return QLatin1Char(':') + key.section(QLatin1Char(';'), 0, 0) + QLatin1Char(':');
 }
 
+QString customEmojiPicture(const QString &gateway, const QString &key)
+{
+    static const QRegularExpression documentId(QStringLiteral("^[A-Za-z0-9-]+$"));
+    const qsizetype semicolon = key.indexOf(QLatin1Char(';'));
+    if (gateway.isEmpty() || semicolon <= 0) return {};
+    const QString document = key.mid(semicolon + 1);
+    if (!documentId.match(document).hasMatch()) return {};
+    return gateway + QStringLiteral("/v1/objects/") + document + QStringLiteral("/views/imgt2");
+}
+
 qint64 parseTime(const QString &iso)
 {
     const QDateTime dt = QDateTime::fromString(iso, Qt::ISODateWithMs);

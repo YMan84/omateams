@@ -37,7 +37,7 @@ bool MediaCache::isProtectedImage(const QUrl &url)
     const QString path = url.path();
     return mediaHost
         && (path.contains(QLatin1String("/views/imgpsh_fullsize")) || path.contains(QLatin1String("/views/imgt1"))
-            || path.contains(QLatin1String("/views/imgo")));
+            || path.contains(QLatin1String("/views/imgo")) || path.contains(QLatin1String("/views/imgt2")));
 }
 
 QString MediaCache::pathFor(const QString &remoteUrl) const
