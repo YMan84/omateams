@@ -112,6 +112,8 @@ public:
     bool sessionEnded() const { return m_sessionEnded; }
     QStringList channelsInChats() const { return m_channelsInChats; }
     Q_INVOKABLE void setChannelInChats(const QString &id, bool shown);
+    // A chat or channel the app knows (from the cache or the service), to reopen at start-up.
+    Q_INVOKABLE bool hasConversation(const QString &id) const { return m_conversations.find(id) || m_channels.find(id); }
     QString verificationUrl() const { return m_verificationUrl; }
     ConversationModel* conversations() { return &m_conversations; }
     ConversationFilter* filteredConversations() { return &m_filteredConversations; }

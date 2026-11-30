@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 
-// The operator's settings that are not about the account, kept in the app's settings file
+// The operator's settings that are not about the account, and where the window was left, kept in the app's settings file
 // (~/.config/omateams/omateams.conf) and read from QML as `preferences`.
 class Preferences : public QObject
 {
@@ -15,6 +15,9 @@ class Preferences : public QObject
     Q_PROPERTY(double scrollSpeed READ scrollSpeed WRITE setScrollSpeed NOTIFY changed)
     // The thread column's width as last dragged, in pixels; 0 when never dragged (the window's default).
     Q_PROPERTY(int threadWidth READ threadWidth WRITE setThreadWidth NOTIFY changed)
+    // The conversation and channel thread open when the app was last used, reopened at start-up.
+    Q_PROPERTY(QString lastConversation READ lastConversation WRITE setLastConversation NOTIFY changed)
+    Q_PROPERTY(QString lastThread READ lastThread WRITE setLastThread NOTIFY changed)
 
 public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
@@ -26,6 +29,10 @@ public:
     void setScrollSpeed(double speed);
     int threadWidth() const { return m_threadWidth; }
     void setThreadWidth(double width);
+    QString lastConversation() const { return m_lastConversation; }
+    void setLastConversation(const QString &id);
+    QString lastThread() const { return m_lastThread; }
+    void setLastThread(const QString &id);
 
 signals:
     void changed();
@@ -34,4 +41,6 @@ private:
     QString m_file;
     double m_scrollSpeed = defaultScrollSpeed;
     int m_threadWidth = 0;
+    QString m_lastConversation;
+    QString m_lastThread;
 };

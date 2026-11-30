@@ -422,6 +422,37 @@ private slots:
         QTRY_VERIFY(!shown("thread"));
     }
 
+    void theOpenConversationAndThreadComeBackAfterARestart()
+    {
+        // What is open is kept as it changes.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_COMPARE(preferences->lastConversation(), QStringLiteral("19:falcon@thread.v2"));
+        selectChat("19:general@thread.tacv2", "Engineering › General");
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_COMPARE(preferences->lastThread(), QStringLiteral("m5"));
+        call("closeThread");
+        QTRY_VERIFY(preferences->lastThread().isEmpty());
+
+        // At start-up (restoreLastOpen, which Main calls once it is up) they open again.
+        selectChat("19:falcon@thread.v2", "Project Falcon"); // something else open meanwhile
+        preferences->setLastConversation("19:general@thread.tacv2");
+        preferences->setLastThread("m5");
+        backend->setProperty("calls", QVariantList());
+        call("restoreLastOpen");
+        const QStringList calls = backend->property("calls").toStringList();
+        QVERIFY2(calls.contains("select:19:general@thread.tacv2") && calls.contains("thread:m5"), qPrintable(calls.join(", ")));
+        QTRY_VERIFY(shown("thread"));
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+
+        // A conversation no longer known (left, hidden) is not reopened.
+        preferences->setLastConversation("19:gone@thread.v2");
+        backend->setProperty("calls", QVariantList());
+        call("restoreLastOpen");
+        QVERIFY(backend->property("calls").toStringList().filter("select:").isEmpty());
+    }
+
     void aNarrowWindowShowsOneColumnAtATime()
     {
         window->resize(420, 760);

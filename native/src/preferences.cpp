@@ -16,6 +16,24 @@ Preferences::Preferences(const QString &file, QObject *parent) : QObject(parent)
     const auto settings = open(m_file);
     m_scrollSpeed = qBound(0.5, settings->value(QStringLiteral("scrollSpeed"), defaultScrollSpeed).toDouble(), 20.0);
     m_threadWidth = qBound(0, settings->value(QStringLiteral("threadWidth"), 0).toInt(), 10000);
+    m_lastConversation = settings->value(QStringLiteral("session/conversation")).toString();
+    m_lastThread = settings->value(QStringLiteral("session/thread")).toString();
+}
+
+void Preferences::setLastConversation(const QString &id)
+{
+    if (id == m_lastConversation) return;
+    m_lastConversation = id;
+    open(m_file)->setValue(QStringLiteral("session/conversation"), id);
+    emit changed();
+}
+
+void Preferences::setLastThread(const QString &id)
+{
+    if (id == m_lastThread) return;
+    m_lastThread = id;
+    open(m_file)->setValue(QStringLiteral("session/thread"), id);
+    emit changed();
 }
 
 void Preferences::setThreadWidth(double width)

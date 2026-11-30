@@ -18,6 +18,22 @@ QQC2.ApplicationWindow {
         width = theme.textSize * 84
         height = theme.textSize * 54
         visible = true
+        restoreLastOpen()
+    }
+
+    // The conversation and channel thread open when the app was last used come back at start-up,
+    // from the cache, before the connection is up (their messages are fetched once it is). One that
+    // is no longer known (left, hidden) is not reopened.
+    function restoreLastOpen() {
+        const id = preferences.lastConversation
+        if (id === "" || !backend.hasConversation(id)) return
+        const thread = preferences.lastThread
+        backend.selectConversation(id)
+        depth = 1
+        if (thread !== "") {
+            backend.openThread(thread)
+            depth = 2
+        }
     }
     color: theme.background
 
@@ -325,7 +341,10 @@ QQC2.ApplicationWindow {
         function onConnectionChanged() { if (backend.loginPageShown) root.depth = 0 }
         function onCurrentThreadChanged() {
             if (backend.currentThreadId === "" && root.depth > 1) root.depth = 1
+            preferences.lastThread = backend.currentThreadId
         }
+        // Kept for the next start (restoreLastOpen).
+        function onCurrentConversationChanged() { preferences.lastConversation = backend.currentConversationId }
         function onOpenConversationRequested(id) {
             root.show()
             root.raise()

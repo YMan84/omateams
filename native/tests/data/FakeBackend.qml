@@ -99,12 +99,17 @@ QtObject {
     }
     function personInfo(mri) { return { name: "Ada Lovelace", jobTitle: "Analyst", department: "Engines", email: "ada@example.com" } }
 
+    signal currentConversationChanged()
     function selectConversation(id, title) {
         record("select:" + id)
+        if (currentThreadId !== "") closeThread()
         currentConversationId = id
         currentConversationTitle = title || id
         currentIsChannel = id.indexOf("thread.tacv2") >= 0
+        currentConversationChanged()
     }
+    readonly property var known: ["19:falcon@thread.v2", "19:general@thread.tacv2", "19:releases@thread.tacv2"]
+    function hasConversation(id) { return known.indexOf(id) >= 0 }
     function openThread(postId) { record("thread:" + postId); currentThreadId = postId; currentThreadChanged() }
     function closeThread() { record("closeThread"); currentThreadId = ""; currentThreadChanged() }
     function setConversationFilter(text) { record("filter:" + text) }

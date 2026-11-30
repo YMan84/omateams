@@ -46,6 +46,21 @@ private slots:
         QCOMPARE(Preferences(dir.filePath("settings.ini")).threadWidth(), 480);
     }
 
+    void theLastOpenConversationAndThreadAreRemembered()
+    {
+        QTemporaryDir dir;
+        {
+            Preferences preferences(dir.filePath("settings.ini"));
+            QVERIFY(preferences.lastConversation().isEmpty());
+            QVERIFY(preferences.lastThread().isEmpty());
+            preferences.setLastConversation("19:devops@thread.tacv2");
+            preferences.setLastThread("1764531780000");
+        }
+        Preferences again(dir.filePath("settings.ini"));
+        QCOMPARE(again.lastConversation(), QStringLiteral("19:devops@thread.tacv2"));
+        QCOMPARE(again.lastThread(), QStringLiteral("1764531780000"));
+    }
+
     void theScrollSpeedStaysWithinItsBounds()
     {
         QTemporaryDir dir;
