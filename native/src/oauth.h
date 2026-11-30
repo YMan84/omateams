@@ -101,6 +101,8 @@ signals:
 
 private:
     struct CachedToken { QString token; QDateTime expiresAt; };
+    // A request whose refresh failed because the 24-hour browser token died: it waits for a silent sign-in.
+    struct WaitingRequest { QString resource; QList<TokenCallback> callbacks; QString message; };
     void pollDeviceCode();
     // `force`: write even when the refresh token is the one already held (a renewed browser sign-in
     // carries a new sign-in time).
@@ -112,6 +114,8 @@ private:
     void useStoredToken(const QString &stored);
     void runHelper(bool silent);
     void redeemWebCode(const QString &code, bool silent);
+    // A silent sign-in ended: carry on with the waiting requests, or, when it failed, give the session up.
+    void finishRenewal(bool ok);
 
     QNetworkAccessManager m_nam;
     std::unique_ptr<TokenStore> m_store;
@@ -130,6 +134,8 @@ private:
     bool m_webBusy = false; // a window or a silent run is open
     QTimer m_renewTimer;
     SignInHelper m_helper;
+    QList<WaitingRequest> m_waitingForRenewal;
+    QDateTime m_lastSilentRenewal; // when a silent sign-in last gave a new session
     HelperRunner m_runHelper;
     std::function<void()> m_cancelHelper;
 };

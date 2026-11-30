@@ -682,6 +682,197 @@ private slots:
         QVERIFY(oauth->isWebSession());
     }
 
+    // --- a browser session whose 24-hour token died (the laptop slept over a weekend) ----------
+
+private:
+    // A login server for such a session: the old refresh token is refused as at 24 hours, a code is redeemed for
+    // "rt-new", and "rt-new" refreshes into "at-refreshed".
+    void serveAnExpiredSession()
+    {
+        server.statusOf = [](const Request &r) { return r.form("refresh_token") == "rt-old" ? 400 : 200; };
+        server.respond = [](const Request &r) -> QByteArray {
+            if (r.form("grant_type") == "authorization_code")
+                return R"({"access_token":"at-spaces-new","refresh_token":"rt-new","expires_in":3600})";
+            if (r.form("refresh_token") == "rt-old")
+                return R"({"error":"invalid_grant","error_description":"AADSTS700084: The refresh token was issued to a single page application (SPA), and therefore has a fixed, limited lifetime of 1.00:00:00."})";
+            return R"({"access_token":"at-refreshed","refresh_token":"rt-new","expires_in":3600})";
+        };
+    }
+    static QString loginRequiredAnswer()
+    {
+        return QString(websignin::kRedirectUri) + "#error=login_required&error_description=AADSTS50058%3A+A+silent+sign-in+request+was+sent&state=x";
+    }
+
+private slots:
+    void anExpiredBrowserSessionIsRenewedSilentlyBeforeGivingUp()
+    {
+        serveAnExpiredSession();
+        Helper h;
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        QString got;
+
+        oauth->accessToken("https://presence.teams.microsoft.com", [&got](const QString &token) { got = token; });
+
+        QTRY_COMPARE(got, QString("at-refreshed")); // the request that failed went through, no sign-in screen
+        QCOMPARE(h.runs, 1);
+        QVERIFY(h.silent);
+        QCOMPARE(failed.count(), 0);
+        QVERIFY(oauth->isWebSession());
+        QVERIFY(store->stored.endsWith("|rt-new"));
+        QVERIFY(oauth->webSignedInAt().secsTo(QDateTime::currentDateTimeUtc()) < 5);
+    }
+
+    void anExpiredBrowserSessionEndsWhenMicrosoftsSessionIsGoneToo()
+    {
+        serveAnExpiredSession();
+        Helper h;
+        h.answer = loginRequiredAnswer();
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        bool called = false;
+
+        oauth->accessToken(kSpaces, [&called](const QString &) { called = true; });
+
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(1).toBool()); // the session is lost: the login page
+        QVERIFY(failed[0].at(0).toString().contains("AADSTS700084")); // the reason of the original failure
+        QVERIFY(!called);
+        QVERIFY(!oauth->isWebSession());
+        QCOMPARE(store->removed, 1);
+        QCOMPARE(h.runs, 1);
+    }
+
+    void anExpiredBrowserSessionEndsWhenTheHelperCannotRun()
+    {
+        serveAnExpiredSession();
+        Helper h;
+        h.error = "The sign-in helper (kollega-signin) was not found.";
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->accessToken(kSpaces, [](const QString &) {});
+
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(1).toBool());
+        QVERIFY(!oauth->isWebSession());
+    }
+
+    void requestsThatFailTogetherShareOneSilentSignIn()
+    {
+        serveAnExpiredSession();
+        Helper h;
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        QStringList got;
+
+        oauth->accessToken("https://presence.teams.microsoft.com", [&got](const QString &t) { got << "presence:" + t; });
+        oauth->accessToken("https://chatsvcagg.teams.microsoft.com", [&got](const QString &t) { got << "chats:" + t; });
+
+        QTRY_COMPARE(got.size(), 2);
+        QCOMPARE(h.runs, 1);
+        QCOMPARE(failed.count(), 0);
+    }
+
+    void aSilentSignInAlreadyUnderWayAnswersAFailingRequest()
+    {
+        // The start-up of an app that slept for a weekend: the renewal is asked for at once, and a request fails
+        // while the helper is still running. It must wait for the helper, not sign the user out and cancel it.
+        serveAnExpiredSession();
+        SignInHelper::Done finish;
+        QString state;
+        int runs = 0;
+        oauth->setHelperRunner([&](const QUrl &url, bool, SignInHelper::Done done) {
+            ++runs;
+            finish = std::move(done);
+            state = QUrlQuery(url).queryItemValue("state", QUrl::FullyDecoded);
+        });
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        QString got;
+
+        oauth->renewWebSessionIfDue();
+        QCOMPARE(runs, 1);
+        oauth->accessToken("https://presence.teams.microsoft.com", [&got](const QString &t) { got = t; });
+        QTRY_VERIFY(server.requests.size() >= 1);
+        QTest::qWait(100); // the refusal arrives
+        QCOMPARE(failed.count(), 0);
+        QVERIFY(got.isEmpty());
+        QVERIFY(oauth->isWebSession());
+        QCOMPARE(runs, 1);
+
+        finish(QString(websignin::kRedirectUri) + "#code=the-code&state=" + state, QString(), false); // the helper is done
+
+        QTRY_COMPARE(got, QString("at-refreshed"));
+        QCOMPARE(runs, 1);
+        QCOMPARE(failed.count(), 0);
+    }
+
+    void aSessionThatDiesRightAfterASilentSignInIsGivenUp()
+    {
+        // Microsoft hands out a new session and refuses it at once: the requests must not circle forever.
+        server.statusOf = [](const Request &r) { return r.form("grant_type") == "authorization_code" ? 200 : 400; };
+        server.respond = [](const Request &r) -> QByteArray {
+            if (r.form("grant_type") == "authorization_code") return R"({"access_token":"at","refresh_token":"rt-new","expires_in":3600})";
+            return R"({"error":"invalid_grant","error_description":"AADSTS700084: expired"})";
+        };
+        Helper h;
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+
+        oauth->accessToken("https://presence.teams.microsoft.com", [](const QString &) {});
+
+        QTRY_COMPARE(failed.count(), 1);
+        QVERIFY(failed[0].at(1).toBool());
+        QCOMPARE(h.runs, 1); // one silent sign-in, not a loop
+        QVERIFY(!oauth->isWebSession());
+    }
+
+    void aRequestRefusedWithAReplacedTokenIsAskedAgain()
+    {
+        // A request goes out with rt-old; before the refusal arrives, the session is replaced (a silent sign-in
+        // finished meanwhile). The refusal says nothing about the new session: the request is made again.
+        serveAnExpiredSession();
+        Helper h;
+        useHelper(h);
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        QSignalSpy failed(oauth.get(), &OAuth::failed);
+        QString got;
+
+        oauth->accessToken("https://presence.teams.microsoft.com", [&got](const QString &t) { got = t; });
+        store->stored = webToken(60, "rt-new");
+        oauth->loadStoredSession(); // the session is replaced while the request is on its way
+
+        QTRY_COMPARE(got, QString("at-refreshed"));
+        QCOMPARE(h.runs, 0); // no silent sign-in was needed
+        QCOMPARE(failed.count(), 0);
+    }
+
+    void signingOutWhileRequestsWaitForASilentSignInDropsThem()
+    {
+        serveAnExpiredSession();
+        SignInHelper::Done finish;
+        int cancels = 0;
+        oauth->setHelperRunner([&](const QUrl &, bool, SignInHelper::Done done) { finish = std::move(done); }, [&cancels] { ++cancels; });
+        signedInWith(webToken(25 * 3600, "rt-old"));
+        bool called = false;
+        oauth->accessToken(kSpaces, [&called](const QString &) { called = true; });
+        QTRY_VERIFY(server.requests.size() >= 1);
+        QTest::qWait(100);
+
+        oauth->signOut();
+        finish(QString(), QString("cancelled"), true);
+
+        QVERIFY(!called);
+        QCOMPARE(cancels, 1);
+        QVERIFY(!oauth->isWebSession());
+    }
+
     void signingOutForgetsABrowserSession()
     {
         signedInWith(webToken(3600, "rt-web"));

@@ -8,6 +8,7 @@
 #include <QTimeZone>
 #include <QUrlQuery>
 #include <qt6keychain/keychain.h>
+#include <utility>
 
 Q_LOGGING_CATEGORY(lcOAuth, "kollega.oauth", QtInfoMsg)
 
@@ -25,6 +26,9 @@ constexpr const char *kLegacyKeychainServices[] = {"ac-teams-native"};
 constexpr auto kKeychainKey = "refresh_token";
 // Renew access tokens a little before they expire.
 constexpr int kExpirySlackSecs = 120;
+// A browser session that dies this soon after a silent sign-in is not renewed again: Microsoft would only
+// say the same, and the requests would go round in a circle.
+constexpr int kRenewGuardSecs = 120;
 
 QJsonObject readJson(QNetworkReply *reply)
 {
@@ -182,6 +186,7 @@ void OAuth::setHelperRunner(HelperRunner run, std::function<void()> cancel)
 void OAuth::startWebLogin()
 {
     if (m_webBusy) return;
+    m_waitingForRenewal.clear(); // they belong to a session that is over
     emit webLoginStarted();
     runHelper(false);
 }
@@ -196,9 +201,16 @@ void OAuth::runHelper(bool silent)
     m_webBusy = true;
     m_webSignIn = WebSignIn::create(m_authority, silent);
     m_runHelper(m_webSignIn.url(), silent, [this, silent](const QString &returnUrl, const QString &error, bool cancelled) {
-        m_webBusy = false;
+        // A silent run stays busy until its code is redeemed (redeemWebCode): a request that fails in between
+        // must wait for it, not start another one.
+        if (!silent) m_webBusy = false;
         if (cancelled) {
-            if (!silent) emit webLoginCancelled();
+            if (!silent) {
+                emit webLoginCancelled();
+            } else {
+                m_webBusy = false;
+                finishRenewal(false);
+            }
             return;
         }
         QString why = error;
@@ -210,7 +222,12 @@ void OAuth::runHelper(bool silent)
         }
         if (!why.isEmpty()) {
             qCWarning(lcOAuth) << (silent ? "silent renewal of the browser sign-in failed:" : "browser sign-in failed:") << why;
-            if (!silent) emit failed(tr("Sign-in failed: %1").arg(why), false);
+            if (!silent) {
+                emit failed(tr("Sign-in failed: %1").arg(why), false);
+            } else {
+                m_webBusy = false;
+                finishRenewal(false);
+            }
             return;
         }
         redeemWebCode(code, silent);
@@ -230,12 +247,14 @@ void OAuth::redeemWebCode(const QString &code, bool silent)
                                     true);
     connect(reply, &QNetworkReply::finished, this, [this, reply, silent] {
         reply->deleteLater();
+        m_webBusy = false;
         const QJsonObject o = readJson(reply);
         const QString refresh = o.value(QLatin1String("refresh_token")).toString();
         if (refresh.isEmpty()) {
             const QString why = o.value(QLatin1String("error_description")).toString(reply->errorString()).section(QLatin1Char('\n'), 0, 0).trimmed();
             qCWarning(lcOAuth) << "the sign-in code was not accepted:" << why;
             if (!silent) emit failed(tr("Sign-in failed: %1").arg(why), false);
+            else finishRenewal(false);
             return;
         }
         m_web = true;
@@ -249,8 +268,26 @@ void OAuth::redeemWebCode(const QString &code, bool silent)
         storeRefreshToken(refresh, true);
         m_renewTimer.start();
         qCInfo(lcOAuth) << (silent ? "browser sign-in renewed" : "browser sign-in done");
+        if (silent) m_lastSilentRenewal = QDateTime::currentDateTimeUtc();
         if (!silent) emit signedIn();
+        finishRenewal(true); // requests that waited for this session carry on
     });
+}
+
+void OAuth::finishRenewal(bool ok)
+{
+    if (m_waitingForRenewal.isEmpty()) return;
+    const QList<WaitingRequest> waiting = std::exchange(m_waitingForRenewal, {});
+    if (ok) {
+        for (const auto &w : waiting)
+            for (const auto &cb : w.callbacks) accessToken(w.resource, cb);
+        return;
+    }
+    // Microsoft's session is gone too, or the helper could not run: only a sign-in the user takes part in is left.
+    qCInfo(lcOAuth) << "the silent sign-in did not work: the session is over";
+    const QString message = waiting.first().message;
+    signOut();
+    emit failed(message, true);
 }
 
 void OAuth::renewWebSessionIfDue()
@@ -344,6 +381,8 @@ void OAuth::accessToken(const QString &resource, TokenCallback cb)
     waiting.append(std::move(cb));
     if (waiting.size() > 1) return;
 
+    // The token this request is sent with: a request refused after the token was replaced is asked again.
+    const QString usedToken = m_refreshToken;
     // purple-teams: teams_oauth_refresh_token_for_resource()
     QNetworkReply *reply = postForm(QStringLiteral("/oauth2/v2.0/token"),
                                     {{QStringLiteral("scope"), resource + QStringLiteral("/.default openid profile offline_access")},
@@ -351,7 +390,7 @@ void OAuth::accessToken(const QString &resource, TokenCallback cb)
                                      {QStringLiteral("grant_type"), QStringLiteral("refresh_token")},
                                      {QStringLiteral("refresh_token"), m_refreshToken}},
                                     m_web);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, resource] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, resource, usedToken] {
         reply->deleteLater();
         const QList<TokenCallback> callbacks = m_pending.take(resource);
         const QJsonObject o = readJson(reply);
@@ -359,10 +398,26 @@ void OAuth::accessToken(const QString &resource, TokenCallback cb)
         if (access.isEmpty()) {
             const QString error = o.value(QLatin1String("error")).toString();
             const bool lost = error == QLatin1String("invalid_grant") || error == QLatin1String("interaction_required");
+            const QString message = tr("Token for %1 not obtained: %2")
+                                        .arg(resource, o.value(QLatin1String("error_description")).toString(reply->errorString()).section(QLatin1Char('\n'), 0, 0));
+            // The 24-hour token of a browser sign-in died (say, the laptop slept over a weekend). Teams on the web
+            // signs in again silently from the Microsoft session then: do the same before giving up, and only ask
+            // for a sign-in when Microsoft's own session is gone too.
+            // Refused with a token that has been replaced since (a silent sign-in finished while this request was on
+            // its way): nothing is wrong, ask again with the new one.
+            if (lost && m_web && !m_refreshToken.isEmpty() && usedToken != m_refreshToken) {
+                for (const auto &cb : callbacks) accessToken(resource, cb);
+                return;
+            }
+            const bool justRenewed = m_lastSilentRenewal.isValid() && m_lastSilentRenewal.secsTo(QDateTime::currentDateTimeUtc()) < kRenewGuardSecs;
+            if (lost && m_web && !justRenewed) {
+                qCInfo(lcOAuth) << "the browser sign-in has expired: trying a silent sign-in before giving up";
+                m_waitingForRenewal.append({resource, callbacks, message});
+                if (!m_webBusy) runHelper(true); // a silent run already under way answers these requests too
+                return;
+            }
             if (lost) signOut();
-            emit failed(tr("Token for %1 not obtained: %2")
-                            .arg(resource, o.value(QLatin1String("error_description")).toString(reply->errorString()).section(QLatin1Char('\n'), 0, 0)),
-                        lost);
+            emit failed(message, lost);
             return;
         }
         storeRefreshToken(o.value(QLatin1String("refresh_token")).toString());
@@ -397,6 +452,7 @@ void OAuth::signOut()
 {
     cancelDeviceLogin();
     cancelWebLogin();
+    m_waitingForRenewal.clear();
     m_renewTimer.stop();
     m_web = false;
     m_webSignedInAt = QDateTime();
