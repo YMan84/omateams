@@ -48,6 +48,10 @@ there. No test checks the translations.
     `LICENSES/omaci-MIT.txt`): the palette of `~/.local/state/omarchy/current/theme/colors.toml`,
     the desktop's font and text size, Hyprland's rounding, and the spacing, sizes and chat colors
     derived from them. QML sees it as `theme`; a theme switch recolors the window at once.
+  - `src/instance.*`: one window per user (from Omabraid): a second start hands "show" or
+    "open-chat <id>" (`omateams --open-chat <id>`) to the running window over a local socket and
+    ends; `main.cpp` raises the window through Hyprland. `src/chatrows.*`: the chats the
+    operator's atom launcher lists for its `ot` command, kept in `<cache>/state/chats.tsv`.
   - `qml/`: the interface in plain Qt Quick (no Kirigami): `Main.qml` lays out the chat list, the
     chat and a thread as columns that fold to one on a narrow window. Everything is drawn from
     `theme`, never a fixed color or size: the controls are the small components beside it
