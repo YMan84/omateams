@@ -54,6 +54,27 @@ private slots:
                    {"19:strangers@thread.v2", {"8:orgid:nobody"}}};
     }
 
+    // --- channels: posts and their replies ---------------------------------------------------
+
+    void aChannelsMessagesSplitIntoPostsAndTheirReplies()
+    {
+        // Newest first, as the service and the cache give them: two posts, three replies.
+        const auto msg = [](const QString &id, const QString &root, qint64 ts) { MessageItem m; m.id = id; m.rootId = root; m.timestamp = ts; return m; };
+        const ChannelMessages split = splitChannelMessages({msg("50", "10", 50), msg("40", "40", 40), msg("30", "10", 30), msg("20", "10", 20), msg("10", "10", 10)});
+        QCOMPARE(split.posts.size(), 2);
+        QCOMPARE(split.posts[0].id, QStringLiteral("40"));
+        QCOMPARE(split.posts[1].id, QStringLiteral("10"));
+        QCOMPARE(split.posts[1].replyCount, 3);
+        QCOMPARE(split.posts[0].replyCount, 0);
+        // A thread's replies newest first, as the thread view wants them.
+        const QVector<MessageItem> replies = split.replies.value("10");
+        QCOMPARE(replies.size(), 3);
+        QCOMPARE(replies[0].id, QStringLiteral("50"));
+        QCOMPARE(replies[2].id, QStringLiteral("20"));
+        // A message without a root is a post.
+        QCOMPARE(splitChannelMessages({msg("7", "", 7)}).posts.size(), 1);
+    }
+
     // --- identity -------------------------------------------------------------------------
 
     void selfIsRecognisedByTheEndOfTheContactUrl()

@@ -366,7 +366,9 @@ private:
     QString cacheDir() const;
     void saveStateCache();
     void loadStateCache();
-    void saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items);
+    // The newest `keep` messages of a conversation (a channel: its newest posts with their replies).
+    static constexpr int kCachedMessages = 60;
+    void saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep = kCachedMessages);
     bool loadMessagesCache(const QString &conversationId);
     QTimer m_cacheSaveTimer;
     ChatExclusions m_exclusions;

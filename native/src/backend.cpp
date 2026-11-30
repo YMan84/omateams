@@ -648,8 +648,8 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
         m_currentConversationTitle = conv ? conv->title : (fallbackTitle.isEmpty() ? id : fallbackTitle);
     }
     m_messages.setItems({});
+    m_replies.clear(); // before the cache: a channel's cache brings its threads' replies
     loadMessagesCache(id);
-    m_replies.clear();
     m_oldestLoadedMs = 0;
     m_hasMoreHistory = false;
     m_loadingOlder = false;
@@ -834,6 +834,15 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
         m_searchIndex.insert(conversationId, m_messages.items());
         if (!older) saveMessagesCache(conversationId, m_messages.items());
         if (!m_searchQuery.isEmpty()) runSearch();
+    } else if (!older) {
+        // A channel is kept too, its posts with their replies, so it reads offline like a chat.
+        QVector<MessageItem> keep;
+        const QVector<MessageItem> &posts = m_messages.items();
+        for (int i = 0; i < qMin(kCachedMessages, int(posts.size())); ++i) {
+            keep.push_back(posts[i]);
+            keep += m_replies.value(posts[i].id);
+        }
+        saveMessagesCache(conversationId, keep, keep.size());
     }
 
     if (m_hasMoreHistory && m_messages.rowCount() < kMinVisibleMessages && m_autoFillPages < kMaxAutoFillPages) {
@@ -2000,11 +2009,10 @@ void Backend::loadStateCache()
     }
 }
 
-void Backend::saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items)
+void Backend::saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep)
 {
-    constexpr int kKeep = 60;
     QJsonArray arr;
-    for (int i = 0; i < qMin(kKeep, int(items.size())); ++i) arr.append(messageToJson(items[i]));
+    for (int i = 0; i < qMin(keep, int(items.size())); ++i) arr.append(messageToJson(items[i]));
     QFile f(cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId));
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QJsonDocument(QJsonObject{{QStringLiteral("conversation"), conversationId}, {QStringLiteral("messages"), arr}}).toJson(QJsonDocument::Compact));
@@ -2014,7 +2022,15 @@ bool Backend::loadMessagesCache(const QString &conversationId)
 {
     const QVector<MessageItem> items = readMessagesFile(cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId));
     if (items.isEmpty()) return false;
-    m_messages.setItems(items);
+    if (m_channelIds.contains(conversationId)) {
+        // A channel's posts and their replies are kept together: the posts to show, the replies
+        // to their threads (as handleMessages puts them).
+        ChannelMessages split = splitChannelMessages(items);
+        m_replies = std::move(split.replies);
+        m_messages.setItems(split.posts);
+    } else {
+        m_messages.setItems(items);
+    }
     m_messagesFromCache = true;
     return true;
 }

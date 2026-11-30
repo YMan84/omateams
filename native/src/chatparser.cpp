@@ -204,6 +204,19 @@ ConversationItem channelAsChat(const ChannelItem &channel, const QString &previe
     return row;
 }
 
+ChannelMessages splitChannelMessages(const QVector<MessageItem> &messages)
+{
+    ChannelMessages split;
+    for (const MessageItem &m : messages) {
+        if (m.rootId.isEmpty() || m.rootId == m.id) split.posts.push_back(m);
+        else split.replies[m.rootId].push_back(m);
+    }
+    for (auto &replies : split.replies)
+        std::sort(replies.begin(), replies.end(), [](const MessageItem &a, const MessageItem &b) { return a.timestamp > b.timestamp; });
+    for (MessageItem &post : split.posts) post.replyCount = int(split.replies.value(post.id).size());
+    return split;
+}
+
 QVector<ChannelItem> parseChannels(const QJsonArray &teams)
 {
     QVector<ChannelItem> items;
