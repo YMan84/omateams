@@ -250,6 +250,7 @@ Item {
                 delegate: ChatRow {}
             }
             ThemedList {
+                objectName: "channelList"
                 model: backend.channels
                 emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No teams")
                 emptyExplanation: backend.errorMessage || backend.statusMessage
@@ -260,12 +261,26 @@ Item {
                     required property string id
                     required property string name
                     required property bool unread
+                    readonly property bool inChats: backend.channelsInChats.indexOf(id) >= 0
+                    function toggleInChats() { backend.setChannelInChats(id, !inChats) }
                     highlighted: id === backend.currentConversationId
                     leftPadding: theme.largeSpacing * 1.5
                     onClicked: page.open(id)
+                    // Right click (or a long press): show the channel among the chats too.
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: channelMenu.popup() }
+                    TapHandler { acceptedDevices: PointerDevice.TouchScreen; onLongPressed: channelMenu.popup() }
+                    PopupMenu {
+                        id: channelMenu
+                        MenuEntry {
+                            text: qsTr("Show in Chat list")
+                            checkable: true
+                            checked: channel.inChats
+                            onTriggered: channel.toggleInChats()
+                        }
+                    }
                     contentItem: RowLayout {
                         spacing: theme.spacing
-                        Glyph { name: "chat"; size: theme.smallTextSize; color: theme.faint }
+                        Glyph { name: channel.inChats ? "pin" : "chat"; size: theme.smallTextSize; color: channel.inChats ? theme.accent : theme.faint }
                         QQC2.Label {
                             Layout.fillWidth: true
                             text: channel.name
@@ -445,6 +460,9 @@ Item {
         required property string peer
         required property bool pinned
         required property bool muted
+        required property string type
+        // A channel chosen in the Teams tab to show among the chats ("Team › Channel").
+        readonly property bool channel: type === "channel"
 
         // Rows move when new messages arrive: follow the id, not the row.
         highlighted: id === backend.currentConversationId
@@ -459,13 +477,15 @@ Item {
         }
         PopupMenu {
             id: chatMenu
-            MenuEntry { glyph: "pin"; text: row.pinned ? qsTr("Unpin") : qsTr("Pin"); onTriggered: backend.pinChat(row.id, !row.pinned) }
-            MenuEntry { glyph: row.muted ? "bell" : "bell-off"; text: row.muted ? qsTr("Unmute") : qsTr("Mute"); onTriggered: backend.muteChat(row.id, !row.muted) }
-            MenuEntry { glyph: "hide"; text: qsTr("Hide"); onTriggered: backend.hideChat(row.id) }
-            MenuLine { visible: row.peer === "" }
-            MenuEntry { visible: row.peer === ""; glyph: "edit"; text: qsTr("Rename…"); onTriggered: page.app.renameChat(row.id, row.title) }
-            MenuEntry { visible: row.peer === ""; glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(row.id) }
-            MenuEntry { visible: row.peer === ""; glyph: "leave"; text: qsTr("Leave"); onTriggered: page.app.confirmLeave(row.id, row.title) }
+            // A channel's row: only taking it back out of the chat list (pinning and muting are for chats).
+            MenuEntry { visible: row.channel; glyph: "hide"; text: qsTr("Remove from Chat list"); onTriggered: backend.setChannelInChats(row.id, false) }
+            MenuEntry { visible: !row.channel; glyph: "pin"; text: row.pinned ? qsTr("Unpin") : qsTr("Pin"); onTriggered: backend.pinChat(row.id, !row.pinned) }
+            MenuEntry { visible: !row.channel; glyph: row.muted ? "bell" : "bell-off"; text: row.muted ? qsTr("Unmute") : qsTr("Mute"); onTriggered: backend.muteChat(row.id, !row.muted) }
+            MenuEntry { visible: !row.channel; glyph: "hide"; text: qsTr("Hide"); onTriggered: backend.hideChat(row.id) }
+            MenuLine { visible: row.peer === "" && !row.channel }
+            MenuEntry { visible: row.peer === "" && !row.channel; glyph: "edit"; text: qsTr("Rename…"); onTriggered: page.app.renameChat(row.id, row.title) }
+            MenuEntry { visible: row.peer === "" && !row.channel; glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(row.id) }
+            MenuEntry { visible: row.peer === "" && !row.channel; glyph: "leave"; text: qsTr("Leave"); onTriggered: page.app.confirmLeave(row.id, row.title) }
         }
 
         contentItem: RowLayout {
@@ -473,7 +493,8 @@ Item {
             PresenceAvatar {
                 Layout.preferredWidth: theme.avatarSize
                 Layout.preferredHeight: theme.avatarSize
-                name: row.title
+                // A channel's picture is its team's initial.
+                name: row.channel ? row.title.split(" › ")[0] : row.title
                 mri: row.peer
                 ring: row.highlighted ? theme.accentSoft : theme.background
                 MouseArea { anchors.fill: parent; enabled: row.peer !== ""; cursorShape: Qt.PointingHandCursor; onClicked: page.app.showPerson(row.peer) }

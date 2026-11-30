@@ -47,6 +47,26 @@ class BackendLogicTest : public QObject
 private slots:
     // --- team channels --------------------------------------------------------------------
 
+    void aChannelShownAmongTheChatsIsAPinnedRowNamedAfterItsTeam()
+    {
+        ChannelItem devops;
+        devops.id = "19:devops@thread.tacv2";
+        devops.name = "DEVOPS";
+        devops.teamName = "DevOps";
+        devops.unread = true;
+        devops.lastActivity = 1700000000000;
+        const ConversationItem row = channelAsChat(devops, QStringLiteral("Sean: I've got a vet appt at 1"));
+        QCOMPARE(row.id, devops.id);
+        QCOMPARE(row.title, QStringLiteral("DevOps › DEVOPS"));
+        QCOMPARE(row.type, QStringLiteral("channel"));
+        QCOMPARE(row.preview, QStringLiteral("Sean: I've got a vet appt at 1"));
+        QCOMPARE(row.lastActivity, devops.lastActivity);
+        QVERIFY(row.unread);
+        QVERIFY(row.pinned);    // on top of the chats, as a pinned chat
+        QVERIFY(row.hasTopic);  // its name is never replaced by member names
+        QVERIFY(row.peerMri.isEmpty());
+    }
+
     void channelsGeneralFirstThenByName()
     {
         const QVector<ChannelItem> items = parseChannels({team("t1", "Falcon", {

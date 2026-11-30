@@ -286,6 +286,11 @@ Backend::Backend(QObject *parent) : QObject(parent)
     connect(&m_skypeRenewTimer, &QTimer::timeout, this, &Backend::connectChat);
     m_reconnectTimer.setSingleShot(true);
     connect(&m_reconnectTimer, &QTimer::timeout, this, &Backend::connectChat);
+    // Channels shown among the chats follow every change of the channels (cache, teams, activity, read).
+    m_channelsInChats = QSettings().value(QStringLiteral("chatList/channels")).toStringList();
+    connect(&m_channels, &QAbstractItemModel::modelReset, this, &Backend::syncChannelsInChats);
+    connect(&m_channels, &QAbstractItemModel::dataChanged, this, &Backend::syncChannelsInChats);
+    connect(&m_channels, &QAbstractItemModel::rowsInserted, this, &Backend::syncChannelsInChats);
     connect(this, &Backend::deviceCodeChanged, this, &Backend::updateConnection);
 
     m_cacheSaveTimer.setSingleShot(true);
@@ -317,6 +322,32 @@ void Backend::updateConnection()
     m_connectionStatus = line;
     m_loginPageShown = login;
     emit connectionChanged();
+}
+
+void Backend::setChannelInChats(const QString &id, bool shown)
+{
+    if (shown == m_channelsInChats.contains(id) || !m_channels.find(id)) return;
+    if (shown) m_channelsInChats.append(id);
+    else m_channelsInChats.removeAll(id);
+    QSettings().setValue(QStringLiteral("chatList/channels"), m_channelsInChats);
+    if (!shown) m_conversations.remove(id);
+    syncChannelsInChats();
+    emit channelsInChatsChanged();
+}
+
+void Backend::syncChannelsInChats()
+{
+    for (const QString &id : std::as_const(m_channelsInChats)) {
+        const ChannelItem *channel = m_channels.find(id);
+        if (!channel) continue; // not known yet (the teams come after the chats): a cached row stays as it is
+        const ConversationItem *existing = m_conversations.find(id);
+        const ConversationItem row = channelAsChat(*channel, m_channelPreviews.value(id, existing ? existing->preview : QString()));
+        // Only a change moves the row: an upsert takes it out and puts it back.
+        if (existing && existing->type == row.type && existing->title == row.title && existing->preview == row.preview
+            && existing->lastActivity == row.lastActivity && existing->unread == row.unread && existing->pinned)
+            continue;
+        m_conversations.upsert(row);
+    }
 }
 
 void Backend::scheduleReconnect(const QString &why)
@@ -636,10 +667,13 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
             bool fromOther = false;
             if (!parseConversation(selfContext(), v.toObject(), it, fromOther)) continue;
             m_lastSyncMs = qMax(m_lastSyncMs, it.lastActivity);
-            if (m_channelIds.contains(it.id)) m_channels.updateActivity(it.id, it.lastActivity, it.unread);
-            else if (applyExclusions(it)) items.push_back(it);
+            if (m_channelIds.contains(it.id)) {
+                m_channelPreviews.insert(it.id, it.preview);
+                m_channels.updateActivity(it.id, it.lastActivity, it.unread);
+            } else if (applyExclusions(it)) items.push_back(it);
         }
         m_conversations.setItems(items);
+        syncChannelsInChats();
         probeUnreadChats(items);
         m_listLoaded = true;
         setStatus(tr("Conversations: %1").arg(items.size()));
@@ -687,6 +721,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
                 mention.title = ch->teamName + QStringLiteral(" › ") + ch->name;
                 notifyNewMessage(mention); // Teams notifies channel posts only when you are mentioned
             }
+            m_channelPreviews.insert(it.id, it.preview);
             m_channels.updateActivity(it.id, it.lastActivity, it.unread && !watchingThis);
             if (changed && it.id == m_currentConversationId) m_client.fetchMessages(it.id);
             continue;
@@ -952,8 +987,10 @@ void Backend::parseTeams(const QJsonArray &teams)
     for (const ChannelItem &c : items) ids.insert(c.id);
     m_channelIds = ids;
     m_channels.setItems(items);
-    // Channels also come with the conversation list: they belong in the Team view only.
+    // Channels also come with the conversation list: they belong in the Team view, unless chosen to
+    // show among the chats too.
     for (const QString &id : ids) m_conversations.remove(id);
+    syncChannelsInChats();
 }
 
 bool Backend::isUnread(const QString &id) const

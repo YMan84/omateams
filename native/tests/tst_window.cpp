@@ -20,6 +20,7 @@
 #include <QtTest>
 
 #include "backend.h"
+#include "chatparser.h"
 #include "models.h"
 #include "preferences.h"
 #include "theme.h"
@@ -132,6 +133,9 @@ class WindowTest : public QObject
             chat("19:design@thread.v2", "Design review", "Alan: Slides are in the channel", 60 * 5, false, {}, false, true),
             chat("19:alan@unq.gbl.spaces", "Alan Turing", "Thanks!", 60 * 30, false, "8:orgid:alan"),
             chat("19:linus@unq.gbl.spaces", "Linus Torvalds", "Talk is cheap. Show me the code.", 60 * 50, true, "8:orgid:linus"),
+            // A channel chosen to show among the chats.
+            ChatParser::channelAsChat(ChannelItem{"19:releases@thread.tacv2", "Releases", "t1", "Engineering", "g1", false, true, minutesAgo(1)},
+                          "Grace: 2.0 is out"),
         });
         filtered.setSourceModel(&conversations);
 
@@ -257,7 +261,7 @@ private slots:
     void theChatListShowsTheChatsWithNothingOpen()
     {
         QQuickItem *list = item("chatList");
-        QTRY_COMPARE(list->property("count").toInt(), 6);
+        QTRY_COMPARE(list->property("count").toInt(), 7);
         QVERIFY(shown("conversations"));
         // The chat column says to pick a chat until one is chosen.
         QVERIFY(shown("chat"));
@@ -398,6 +402,24 @@ private slots:
             QVERIFY2(inside("moreButton"), qPrintable(QStringLiteral("tab %1: the menu button is outside the column").arg(tab)));
             if (tab == 3) QVERIFY2(inside("markAllRead"), "the activity filters push the mark-read button out of the column");
         }
+        call("selectTab", 0);
+    }
+
+    void aChannelCanBeShownAmongTheChats()
+    {
+        call("selectTab", 1);
+        QTest::qWait(30);
+        // The first channel's row (what its right-click entry "Show in Chat list" calls).
+        QQuickItem *row = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(item("channelList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)));
+        QVERIFY(row);
+        QVERIFY(!row->property("inChats").toBool());
+        QVERIFY(QMetaObject::invokeMethod(row, "toggleInChats"));
+        QCOMPARE(backend->property("calls").toStringList().last(), QStringLiteral("inChats:19:general@thread.tacv2"));
+        QTRY_VERIFY(row->property("inChats").toBool());
+        QVERIFY(QMetaObject::invokeMethod(row, "toggleInChats"));
+        QCOMPARE(backend->property("calls").toStringList().last(), QStringLiteral("outOfChats:19:general@thread.tacv2"));
+        QTRY_VERIFY(!row->property("inChats").toBool());
         call("selectTab", 0);
     }
 

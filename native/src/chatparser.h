@@ -51,6 +51,10 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
 // "teams" of the chats-and-teams summary -> channels, archived/deleted ones and those the user
 // is not a member of left out; General first in each team, then by name.
 QVector<ChannelItem> parseChannels(const QJsonArray &teams);
+// A channel the operator chose to see among the chats: a pinned row of type "channel" titled
+// "Team › Channel", with the channel's time and unread mark and `preview`, the last message the
+// chat list had for it.
+ConversationItem channelAsChat(const ChannelItem &channel, const QString &preview);
 // Calendar events of the calendar service, sorted by start; entries without a valid start are dropped.
 QVector<CalendarEvent> parseCalendar(const QJsonArray &events);
 // Entries of the activity feed (mentions, replies, reactions, missed calls...), in feed order.

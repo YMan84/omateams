@@ -15,6 +15,7 @@ QtObject {
     property string connectionStatus: ""
     property bool loginPageShown: false
     property bool sessionEnded: false
+    property var channelsInChats: []
 
     property var conversations: null
     property var filteredConversations: null
@@ -128,6 +129,10 @@ QtObject {
     function stopScreenShare() {}
     function setVideoSinks(a, b, c) {}
     function pinChat(id, on) { record("pin:" + id) }
+    function setChannelInChats(id, shown) {
+        record((shown ? "inChats:" : "outOfChats:") + id)
+        channelsInChats = shown ? channelsInChats.concat([id]) : channelsInChats.filter(c => c !== id)
+    }
     function muteChat(id, on) {}
     function hideChat(id) {}
     function renameChat(id, title) { record("rename:" + id + "=" + title) }

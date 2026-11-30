@@ -187,6 +187,20 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
 }
 
 
+ConversationItem channelAsChat(const ChannelItem &channel, const QString &preview)
+{
+    ConversationItem row;
+    row.id = channel.id;
+    row.title = channel.teamName + QStringLiteral(" › ") + channel.name;
+    row.type = QStringLiteral("channel");
+    row.preview = preview;
+    row.lastActivity = channel.lastActivity;
+    row.unread = channel.unread;
+    row.pinned = true;
+    row.hasTopic = true;
+    return row;
+}
+
 QVector<ChannelItem> parseChannels(const QJsonArray &teams)
 {
     QVector<ChannelItem> items;

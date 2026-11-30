@@ -96,6 +96,9 @@ private:
     Q_PROPERTY(QString connectionStatus READ connectionStatus NOTIFY connectionChanged)
     Q_PROPERTY(bool loginPageShown READ loginPageShown NOTIFY connectionChanged)
     Q_PROPERTY(bool sessionEnded READ sessionEnded NOTIFY connectionChanged)
+    // Channels shown among the chats as well (chosen in the Teams tab, kept on this computer): each
+    // is a pinned row of the chat list, "Team › Channel".
+    Q_PROPERTY(QStringList channelsInChats READ channelsInChats NOTIFY channelsInChatsChanged)
 
 public:
     explicit Backend(QObject *parent = nullptr);
@@ -107,6 +110,8 @@ public:
     QString connectionStatus() const { return m_connectionStatus; }
     bool loginPageShown() const { return m_loginPageShown; }
     bool sessionEnded() const { return m_sessionEnded; }
+    QStringList channelsInChats() const { return m_channelsInChats; }
+    Q_INVOKABLE void setChannelInChats(const QString &id, bool shown);
     QString verificationUrl() const { return m_verificationUrl; }
     ConversationModel* conversations() { return &m_conversations; }
     ConversationFilter* filteredConversations() { return &m_filteredConversations; }
@@ -270,6 +275,7 @@ public:
 signals:
     void stateChanged();
     void connectionChanged();
+    void channelsInChatsChanged();
     void statusMessageChanged();
     void errorMessageChanged();
     void deviceCodeChanged();
@@ -312,6 +318,8 @@ private:
     void scheduleReconnect(const QString &why);
     // Works out connectionStatus, loginPageShown and sessionEnded again.
     void updateConnection();
+    // Puts the chosen channels' rows in the chat list, up to date with the channels (channelAsChat).
+    void syncChannelsInChats();
     // Chats the service will not let us use (see chatexclusions.h): hidden here, or read for good because we are not in them.
     // false = the chat is not to be listed.
     bool applyExclusions(ConversationItem &it);
@@ -369,6 +377,8 @@ private:
     TeamsClient m_client;
     QTimer m_skypeRenewTimer;
     QTimer m_reconnectTimer;
+    QStringList m_channelsInChats;
+    QHash<QString, QString> m_channelPreviews; // a channel's last message, from the conversation list
     int m_reconnectAttempts = 0;
     bool m_offline = false;         // the last try to connect failed; another is scheduled
     bool m_sessionEnded = false;    // the session ended while the app ran: the list stays, a banner asks to sign in
