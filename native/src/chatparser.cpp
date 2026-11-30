@@ -201,7 +201,7 @@ QVector<ChannelItem> parseChannels(const QJsonArray &teams)
             ChannelItem c;
             c.id = ch.value(QLatin1String("id")).toString();
             c.general = ch.value(QLatin1String("isGeneral")).toBool();
-            c.name = c.general ? QStringLiteral("Generale") : ch.value(QLatin1String("displayName")).toString();
+            c.name = c.general ? QStringLiteral("General") : ch.value(QLatin1String("displayName")).toString();
             c.teamId = team.value(QLatin1String("id")).toString();
             c.teamName = team.value(QLatin1String("displayName")).toString();
             c.groupId = ch.value(QLatin1String("groupId")).toString();

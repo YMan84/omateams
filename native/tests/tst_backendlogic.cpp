@@ -54,6 +54,8 @@ private slots:
         QCOMPARE(items.size(), 3);
         QVERIFY(items[0].general);
         QCOMPARE(items[0].id, QStringLiteral("19:g"));
+        // The General channel is called General, as in Teams in English (upstream named it in Italian).
+        QCOMPARE(items[0].name, QStringLiteral("General"));
         QCOMPARE(items[1].name, QStringLiteral("Alpha"));
         QCOMPARE(items[2].name, QStringLiteral("Zeta"));
         QCOMPARE(items[1].teamId, QStringLiteral("t1"));
