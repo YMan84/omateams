@@ -9,6 +9,8 @@ import "Icons.js" as Icons
 Item {
     id: page
     objectName: "conversations"
+    // Nothing of the column draws over the chat beside it.
+    clip: true
     readonly property var app: QQC2.ApplicationWindow.window
 
     function focusSearch() { tabs.currentIndex = 0; searchField.forceActiveFocus(); searchField.selectAll() }
@@ -95,6 +97,7 @@ Item {
             IconButton { glyph: "new-chat"; tip: qsTr("New chat"); onClicked: page.app.newChat() }
             IconButton { glyph: "refresh"; tip: qsTr("Refresh"); onClicked: backend.refresh() }
             IconButton {
+                objectName: "moreButton"
                 glyph: "menu"
                 tip: qsTr("More")
                 onClicked: moreMenu.popup()
@@ -169,8 +172,9 @@ Item {
                 visible: searchField.text.length >= 1
                 Layout.fillWidth: true
                 spacing: theme.smallSpacing
-                TextButton { text: qsTr("Chats"); flat: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
+                TextButton { compact: true; text: qsTr("Chats"); flat: true; checked: !page.messageSearch; onClicked: page.messageSearch = false }
                 TextButton {
+                    compact: true
                     text: backend.messageResults.length > 0 ? qsTr("Messages (%1)").arg(backend.messageResults.length) : qsTr("Messages")
                     flat: true
                     checked: page.messageSearch
@@ -188,18 +192,24 @@ Item {
             }
         }
 
-        // Activity: what to show, and mark all read.
+        // Activity: what to show (chips that wrap onto a second line in a narrow column), and mark
+        // all read.
         RowLayout {
             visible: page.activityView
             Layout.fillWidth: true
             Layout.margins: theme.spacing
             spacing: theme.smallSpacing
-            TextButton { text: qsTr("All"); flat: true; checked: backend.activityFilter === ""; onClicked: backend.activityFilter = "" }
-            TextButton { text: qsTr("Mentions"); flat: true; checked: backend.activityFilter === "mention"; onClicked: backend.activityFilter = "mention" }
-            TextButton { text: qsTr("Replies"); flat: true; checked: backend.activityFilter === "reply"; onClicked: backend.activityFilter = "reply" }
-            TextButton { text: qsTr("Reactions"); flat: true; checked: backend.activityFilter === "reaction"; onClicked: backend.activityFilter = "reaction" }
-            Item { Layout.fillWidth: true }
+            Flow {
+                Layout.fillWidth: true
+                spacing: theme.smallSpacing
+                TextButton { compact: true; text: qsTr("All"); flat: true; checked: backend.activityFilter === ""; onClicked: backend.activityFilter = "" }
+                TextButton { compact: true; text: qsTr("Mentions"); flat: true; checked: backend.activityFilter === "mention"; onClicked: backend.activityFilter = "mention" }
+                TextButton { compact: true; text: qsTr("Replies"); flat: true; checked: backend.activityFilter === "reply"; onClicked: backend.activityFilter = "reply" }
+                TextButton { compact: true; text: qsTr("Reactions"); flat: true; checked: backend.activityFilter === "reaction"; onClicked: backend.activityFilter = "reaction" }
+            }
             IconButton {
+                Layout.alignment: Qt.AlignTop
+                objectName: "markAllRead"
                 glyph: "check"
                 tip: qsTr("Mark all as read")
                 enabled: backend.activityUnread > 0

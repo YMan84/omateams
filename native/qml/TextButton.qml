@@ -8,12 +8,14 @@ QQC2.AbstractButton {
     property string glyph
     property bool primary: false
     property bool flat: false
+    // Smaller, for a row of filters: less padding, smaller words.
+    property bool compact: false
     property color tint: primary ? theme.accentForeground : (checked ? theme.accent : theme.text)
 
-    implicitHeight: theme.controlHeight
+    implicitHeight: compact ? Math.round(theme.controlHeight * 0.85) : theme.controlHeight
     implicitWidth: Math.max(implicitHeight, row.implicitWidth + leftPadding + rightPadding)
-    leftPadding: theme.largeSpacing
-    rightPadding: theme.largeSpacing
+    leftPadding: compact ? theme.spacing : theme.largeSpacing
+    rightPadding: compact ? theme.spacing : theme.largeSpacing
     hoverEnabled: true
     opacity: enabled ? 1 : 0.45
     Accessible.name: text
@@ -34,6 +36,7 @@ QQC2.AbstractButton {
             QQC2.Label {
                 text: button.text
                 color: button.tint
+                font.pixelSize: button.compact ? theme.smallTextSize : theme.textSize
                 font.bold: button.primary
                 anchors.verticalCenter: parent.verticalCenter
             }

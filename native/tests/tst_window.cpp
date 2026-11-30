@@ -381,6 +381,24 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(window->color(), QColor("#1a1b26"), 5000);
     }
 
+    void everyTabFitsInsideTheChatListColumn()
+    {
+        // Nothing of the column may reach past its right edge into the chat, whatever the tab.
+        QQuickItem *page = item("conversations");
+        const auto inside = [&](const char *name) {
+            QQuickItem *button = item(name);
+            const QPointF right = button->mapToItem(page, QPointF(button->width(), 0));
+            return right.x() <= page->width() + 0.5;
+        };
+        for (int tab = 0; tab <= 3; ++tab) {
+            call("selectTab", tab);
+            QTest::qWait(30);
+            QVERIFY2(inside("moreButton"), qPrintable(QStringLiteral("tab %1: the menu button is outside the column").arg(tab)));
+            if (tab == 3) QVERIFY2(inside("markAllRead"), "the activity filters push the mark-read button out of the column");
+        }
+        call("selectTab", 0);
+    }
+
     void theOtherTabsShowTheirLists()
     {
         for (int tab = 1; tab <= 3; ++tab) {
