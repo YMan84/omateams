@@ -13,6 +13,7 @@ ListView {
     bottomMargin: theme.smallSpacing
     reuseItems: true
     QQC2.ScrollBar.vertical: ThemedScrollBar {}
+    WheelScroll { view: list }
 
     Placeholder {
         anchors.centerIn: parent

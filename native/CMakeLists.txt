@@ -74,6 +74,8 @@ add_library(omateams_core STATIC
     src/teamsclient.h
     src/models.cpp
     src/models.h
+    src/preferences.cpp
+    src/preferences.h
     src/theme.cpp
     src/theme.h
 )

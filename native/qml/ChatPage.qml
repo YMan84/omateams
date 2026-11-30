@@ -116,6 +116,7 @@ Item {
             bottomMargin: theme.largeSpacing
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
+            WheelScroll { view: messages }
 
             // Reaching the oldest row (top of the view) loads the previous page.
             onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "") backend.loadOlder()

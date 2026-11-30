@@ -18,6 +18,7 @@
 #include "backend.h"
 #include "desktopintegration.h"
 #include "signinhelper.h"
+#include "preferences.h"
 #include "theme.h"
 
 // Everything logged also goes to ~/.cache/omateams/omateams/omateams.log (kept
@@ -68,8 +69,9 @@ int main(int argc, char *argv[])
     // the theme to the window's palette); QT_QUICK_CONTROLS_STYLE still overrides it.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         QQuickStyle::setStyle(QStringLiteral("Basic"));
-    // The Omarchy theme, followed live.
+    // The Omarchy theme, followed live, and the operator's preferences (the scroll speed).
     Theme theme;
+    Preferences preferences;
 
     qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
 
@@ -82,6 +84,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
+    engine.rootContext()->setContextProperty(QStringLiteral("preferences"), &preferences);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));
     if (!engine.rootObjects().isEmpty())

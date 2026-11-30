@@ -223,7 +223,9 @@ ColumnLayout {
             property var candidates: []
             background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
             contentItem: ListView {
+                id: candidates
                 implicitHeight: Math.min(contentHeight, theme.textSize * 16)
+                WheelScroll { view: candidates }
                 clip: true
                 model: mentionPopup.candidates
                 delegate: ListRow {

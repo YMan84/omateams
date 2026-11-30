@@ -1,0 +1,32 @@
+// The scroll speed follows Omabraid's Preferences (the operator's own app).
+#pragma once
+
+#include <QObject>
+#include <QString>
+
+// The operator's settings that are not about the account, kept in the app's settings file
+// (~/.config/omateams/omateams.conf) and read from QML as `preferences`.
+class Preferences : public QObject
+{
+    Q_OBJECT
+    // How far a scroll moves a list, as a multiple of what the system sends. Qt Quick passes a
+    // touchpad's movement on one to one, as the compositor scaled it; GTK apps and browsers multiply it
+    // by their own factor, so one to one feels several times slower than the rest of the desktop.
+    Q_PROPERTY(double scrollSpeed READ scrollSpeed WRITE setScrollSpeed NOTIFY changed)
+
+public:
+    // With a file given, that ini file is used instead of the app's settings (the tests).
+    explicit Preferences(const QString &file = {}, QObject *parent = nullptr);
+
+    static constexpr double defaultScrollSpeed = 4.0;
+    double scrollSpeed() const { return m_scrollSpeed; }
+    // Kept within 0.5 to 20.
+    void setScrollSpeed(double speed);
+
+signals:
+    void changed();
+
+private:
+    QString m_file;
+    double m_scrollSpeed = defaultScrollSpeed;
+};

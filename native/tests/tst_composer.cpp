@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "preferences.h"
 #include "theme.h"
 
 class BackendStub : public QObject
@@ -44,6 +45,7 @@ class ComposerTest : public QObject
     Q_OBJECT
     QTemporaryDir themeDir;
     Theme theme{themeDir.path()};
+    Preferences preferences{themeDir.filePath("settings.ini")};
     QQmlEngine engine;
     BackendStub backend;
     QQuickWindow window;
@@ -65,6 +67,7 @@ private slots:
         QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("preferences", &preferences);
         component = new QQmlComponent(&engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Composer.qml")));
         if (component->isError()) qWarning() << component->errors();
         QVERIFY2(component->isReady(), qPrintable(component->errorString()));

@@ -60,6 +60,8 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
     glyphs of the theme's Nerd Font named in `Icons.js` (`Glyph`). A binding that calls a theme
     function (`theme.person()`, `theme.presenceColor()`) also reads `theme.colors`, or it does not
     follow a theme switch. The window must start without a QML warning (`tst_window` fails on one).
+    Every list scrolls through `WheelScroll` (from Omabraid): the touchpad's pixels or the wheel's
+    lines times `preferences.scrollSpeed` (×4 to start, chosen in Settings), with no momentum.
   - `call/`: `omateams-capture`, Teams web in a QtWebEngine window, a developer tool only
     (`-DBUILD_CALL_HELPER=ON`): `--capture` records the calling protocol. The app never
     starts it.
@@ -67,7 +69,7 @@ in `native/CMakeLists.txt`, run `update_translations` to create it, translate.
 ## Tests: the regression suite
 
 Qt Test executables in `native/tests/` (`tst_content`, `tst_chatparser`, `tst_models`,
-`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_translations`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
+`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_translations`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
 
     cmake -S native -B native/build && cmake --build native/build
     ctest --test-dir native/build --output-on-failure

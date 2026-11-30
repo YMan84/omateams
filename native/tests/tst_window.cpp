@@ -13,12 +13,15 @@
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStyleHints>
+#include <QWheelEvent>
 #include <QSortFilterProxyModel>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "backend.h"
 #include "models.h"
+#include "preferences.h"
 #include "theme.h"
 
 namespace {
@@ -73,6 +76,7 @@ class WindowTest : public QObject
     QTemporaryDir themeDir;
     QTemporaryDir files;
     Theme *theme = nullptr;
+    Preferences *preferences = nullptr;
     QQmlApplicationEngine *engine = nullptr;
     QObject *backend = nullptr;
     QObject *desktop = nullptr;
@@ -231,6 +235,8 @@ private slots:
         engine->rootContext()->setContextProperty("backend", backend);
         engine->rootContext()->setContextProperty("desktop", desktop);
         engine->rootContext()->setContextProperty("theme", theme);
+        preferences = new Preferences(files.filePath("settings.ini"), this);
+        engine->rootContext()->setContextProperty("preferences", preferences);
         engine->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml")));
         QVERIFY(!engine->rootObjects().isEmpty());
         window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
@@ -263,6 +269,32 @@ private slots:
         QTRY_VERIFY(shown("messageList"));
         QTRY_COMPARE(item("messageList")->property("count").toInt(), 6);
         screenshot("dark-chat");
+    }
+
+    void aWheelNotchScrollsLinesTimesTheSpeedAndStopsAtTheEnd()
+    {
+        // A long list with the window's WheelScroll, over the window.
+        QQmlComponent component(engine);
+        component.setData("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+                          "ListView { id: v; width: 300; height: 200; z: 100; model: 200; delegate: Item { width: 300; height: 20 }\n"
+                          "  WheelScroll { view: v; lineHeight: 10 } }", QUrl());
+        auto *list = qobject_cast<QQuickItem *>(component.create(engine->rootContext()));
+        QVERIFY2(list, qPrintable(component.errorString()));
+        list->setParentItem(window->contentItem());
+        preferences->setScrollSpeed(4);
+        const auto wheel = [&](int notches) {
+            const QPointF at(150, 100);
+            QWheelEvent event(at, window->mapToGlobal(at), QPoint(), QPoint(0, 120 * notches), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(window, &event);
+        };
+        const double lines = QGuiApplication::styleHints()->wheelScrollLines();
+        wheel(-1); // down one notch
+        QCOMPARE(list->property("contentY").toDouble(), lines * 10 * 4);
+        wheel(-1000); // far past the end: it stops there
+        QCOMPARE(list->property("contentY").toDouble(), 200 * 20 - 200.0);
+        wheel(1000);
+        QCOMPARE(list->property("contentY").toDouble(), 0.0);
+        delete list;
     }
 
     void aChannelThreadOpensBesideTheChat()

@@ -52,11 +52,13 @@ QQC2.ComboBox {
         implicitHeight: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, theme.textSize * 24)
         padding: theme.smallSpacing
         contentItem: ListView {
+            id: choices
             clip: true
             implicitHeight: contentHeight
             model: combo.popup.visible ? combo.delegateModel : null
             currentIndex: combo.highlightedIndex
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
+            WheelScroll { view: choices }
         }
         background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
     }

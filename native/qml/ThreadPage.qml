@@ -20,6 +20,7 @@ Item {
         }
 
         ListView {
+            id: replies
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -30,6 +31,7 @@ Item {
             bottomMargin: theme.largeSpacing
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
+            WheelScroll { view: replies }
             delegate: MessageBubble {}
         }
 
