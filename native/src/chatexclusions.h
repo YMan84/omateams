@@ -47,7 +47,8 @@ public:
         enum Kind {
             None,       // an ordinary error
             NotMember,  // we are not in the chat `id`: it is read for good
-            HideRefused // the service refused to hide the chat `id` (may be empty when unknown): hide it here
+            HideRefused, // the service refused to hide the chat `id` (may be empty when unknown): hide it here
+            Quiet       // not worth telling: read markers of the chat `id` could not be had (they only feed "Seen by")
         };
         Kind kind = None;
         QString id;

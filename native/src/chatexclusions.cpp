@@ -60,6 +60,12 @@ ChatExclusions::ErrorAction ChatExclusions::classifyError(const QString &context
         a.kind = ErrorAction::HideRefused;
         a.id = conversationIdIn(message);
     }
+    // Read markers (consumption horizons) only feed the "Seen by" line: a chat without them (the
+    // personal notes: 404 ThreadNotFound), a throttled or dropped request, is nothing to show.
+    if (context == QLatin1String("reads")) {
+        a.kind = ErrorAction::Quiet;
+        a.id = conversationIdIn(message);
+    }
     return a;
 }
 

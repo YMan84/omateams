@@ -484,10 +484,12 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         if (action.id == m_currentConversationId) setStatus({});
         return;
     }
-    // A probe that failed for another reason (throttling, a network error): not worth an error banner, it is asked again next session.
-    if (context == QLatin1String("reads")) {
-        const QString id = ChatExclusions::conversationIdIn(message);
-        if (!id.isEmpty() && m_probing.remove(id) && id != m_currentConversationId) return;
+    // Read markers that could not be had (a chat without them, throttling, a network error): logged,
+    // not shown; a probe is asked again next session.
+    if (action.kind == ChatExclusions::ErrorAction::Quiet) {
+        m_probing.remove(action.id);
+        qInfo().noquote() << "read markers not had for" << action.id << QStringLiteral("(HTTP %1)").arg(httpStatus);
+        return;
     }
     if (action.kind == ChatExclusions::ErrorAction::HideRefused) {
         if (!action.id.isEmpty()) hideLocally(action.id);

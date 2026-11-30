@@ -84,6 +84,23 @@ private slots:
         QCOMPARE(a.id, QString("19:0123abcd@thread.tacv2"));
     }
 
+    void readMarkersThatCannotBeHadAreNoError()
+    {
+        // The personal notes chat has no read markers: the service answers 404 ThreadNotFound, every
+        // time the chat is opened. Read markers only feed the "Seen by" line: nothing to show.
+        const QString text = "Error transferring https://amer.ng.msg.teams.microsoft.com/v1/threads/48%3Anotes/consumptionhorizons "
+                             "- server replied with status code 404 — {\"errorCode\":404,\"message\":\"{\\\"subCode\\\":\\\"ThreadNotFound\\\"}\"}";
+
+        const auto a = ChatExclusions::classifyError("reads", 404, text);
+
+        QCOMPARE(a.kind, ChatExclusions::ErrorAction::Quiet);
+        QCOMPARE(a.id, QString("48:notes"));
+        // Other failures of read markers (throttled, offline) are quiet too.
+        QCOMPARE(ChatExclusions::classifyError("reads", 0, "network down").kind, ChatExclusions::ErrorAction::Quiet);
+        // Other requests' failures are still errors.
+        QCOMPARE(ChatExclusions::classifyError("messages", 404, text).kind, ChatExclusions::ErrorAction::None);
+    }
+
     void aRefusedHideIsHiddenHereInstead()
     {
         // The service's answer to hiding a chat it does not allow the property for.
