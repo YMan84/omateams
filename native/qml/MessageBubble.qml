@@ -50,9 +50,9 @@ Item {
         if (!msg.reactions.some(r => r.key === key && r.mine)) emojis.recordUse(key)
         backend.toggleReaction(msg.id, key)
     }
-    // The picker opens at `button`; its pick reacts (the picker counts it already).
+    // The picker opens beside `button`; its pick reacts (the picker counts it already).
     function pickReaction(button) {
-        msg.app.pickEmoji(button, msg.mine, key => backend.toggleReaction(msg.id, key))
+        msg.app.pickEmoji(button, msg.mine, key => backend.toggleReaction(msg.id, key), true)
     }
     readonly property bool picking: msg.app && msg.app.emojiAnchor !== null
                                     && (msg.app.emojiAnchor === reactButton || msg.app.emojiAnchor === addReaction)

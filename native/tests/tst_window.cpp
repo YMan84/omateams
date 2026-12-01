@@ -425,7 +425,11 @@ private slots:
         QVERIFY(searchRect.left() >= quickRect.right());
         QVERIFY(qAbs(searchRect.center().y() - quickRect.center().y()) < 4);
 
-        // Beside the button: the picker's nearest corner within a few rows of it.
+        // To the button's right (Ada's message), its row level with the button.
+        QVERIFY2(searchRect.left() > button.x() && quickRect.left() >= react->mapToScene(QPointF(react->width(), 0)).x(),
+                 qPrintable(QString("row at %1, button right edge %2").arg(quickRect.left()).arg(react->mapToScene(QPointF(react->width(), 0)).x())));
+        QVERIFY2(qAbs(quickRect.center().y() - button.y()) < 4, qPrintable(QString("row middle %1, button middle %2").arg(quickRect.center().y()).arg(button.y())));
+        // Near the button: the picker's nearest corner within a few rows of it.
         QQuickItem *quickRow = item("emojiQuick");
         const QRectF picker = QRectF(quickRow->mapToScene(QPointF(0, 0)), search->mapToScene(QPointF(search->width(), search->height())));
         const qreal dx = qMax(0.0, qMax(picker.left() - button.x(), button.x() - picker.right()));
@@ -446,9 +450,9 @@ private slots:
         // The matches fill rows of eight inside the picker.
         QVERIFY(emojis->count() > 8);
         QTRY_VERIFY(item("emojiGrid")->width() >= search->mapToScene(QPointF(search->width(), 0)).x() - quickRowItem->mapToScene(QPointF(0, 0)).x() - 1);
-        // Grown upward, the matches on top: the quick row and the search stay just above the button.
-        QTRY_VERIFY(search->mapToScene(QPointF(0, search->height())).y() < button.y());
-        QVERIFY(button.y() - search->mapToScene(QPointF(0, search->height())).y() < 60);
+        // Grown upward, the matches on top: the row stays level with the button.
+        QTRY_VERIFY(qAbs(quickRowItem->mapToScene(QPointF(0, quickRowItem->height() / 2)).y() - button.y()) < 4);
+        QVERIFY(item("emojiGrid")->mapToScene(QPointF(0, 0)).y() < button.y());
         screenshot("emoji-picker-search");
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_COMPARE(backend->property("calls").toStringList().filter("react:").value(0), QStringLiteral("react:m4:fire"));

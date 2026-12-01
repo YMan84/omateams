@@ -237,7 +237,8 @@ QQC2.ApplicationWindow {
     // The emoji picker of every React button and of the message box: opened at `anchor`, it
     // calls `callback(key, emoji)` with the pick (EmojiPicker.qml).
     EmojiPicker { id: emojiPicker }
-    function pickEmoji(anchor, towardStart, callback) { emojiPicker.show(anchor, towardStart, callback) }
+    // `beside`: to the button's side (reactions), else above it (the message box).
+    function pickEmoji(anchor, towardStart, callback, beside) { emojiPicker.show(anchor, towardStart, callback, beside) }
     // The button the picker is open at (its message keeps its tools shown meanwhile), or null.
     readonly property var emojiAnchor: emojiPicker.opened ? emojiPicker.parent : null
     NewMeetingDialog { id: newMeetingDialog }

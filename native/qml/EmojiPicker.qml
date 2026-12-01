@@ -4,8 +4,9 @@ import QtQuick.Layouts
 
 // The emoji picker, one for the window (Main.qml: app.pickEmoji): for a reaction (the React
 // button, the add-reaction chip) and for the message box's emoji button. It opens at the button
-// that asked for it, above it (below when there is no room), stretching away from the message
-// when `towardStart` (own messages, whose buttons sit at the bubble's start). It opens as one small
+// that asked for it: `beside` it (reactions: to its right, its row level with the button; to its
+// left when `towardStart`, own messages, whose buttons sit at the bubble's start), or above it
+// (the message box), below when there is no room. It opens as one small
 // row: the quick reactions, learned from use (`emojis.quick`), and a narrow search, focused, so
 // typing finds at once. Typing widens the picker to the matches' grid, which shows away from the
 // button, the row staying where it opened (Enter takes the first match, the arrows move, Esc
@@ -17,6 +18,7 @@ QQC2.Popup {
     // Called with (key, emoji) for the emoji picked.
     property var onPick: null
     property bool towardStart: false
+    property bool beside: false
     property int selected: 0 // in emojis' grid, for the keyboard
     property bool above: true // opened above its button: grows upward when the matches show
     readonly property bool searching: search.text.trim() !== ""
@@ -32,13 +34,15 @@ QQC2.Popup {
     readonly property real cell: Math.round(theme.controlHeight * 1.15)
 
     // Opens at `anchor` (an item); `callback(key, emoji)` gets the pick.
-    function show(anchor, towardStart, callback) {
+    function show(anchor, towardStart, callback, beside) {
         picker.onPick = callback
         picker.towardStart = towardStart
+        picker.beside = beside === true
         picker.parent = anchor
-        // Above when the picker fits there with its matches shown, else below.
+        // The matches above the row when they fit there, else below it.
         const top = anchor.mapToItem(null, 0, 0).y
-        picker.above = top >= picker.height + picker.cell * 7 + theme.spacing * 2
+        picker.above = picker.beside ? top >= picker.cell * 7 + theme.spacing * 2
+                                     : top >= picker.height + picker.cell * 7 + theme.spacing * 2
         picker.open()
     }
     function pick(entry) {
@@ -67,8 +71,12 @@ QQC2.Popup {
     readonly property real searchWidth: theme.controlHeight * 4
     readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
     width: picker.searching ? picker.fullWidth : picker.compactWidth
-    x: picker.towardStart && parent ? parent.width - width : 0
-    y: picker.above ? -height - theme.smallSpacing : (parent ? parent.height + theme.smallSpacing : 0)
+    x: picker.beside ? (picker.towardStart ? -width - theme.smallSpacing : (parent ? parent.width + theme.smallSpacing : 0))
+                     : (picker.towardStart && parent ? parent.width - width : 0)
+    // Beside: the row's middle level with the button's, whichever way the matches grow.
+    readonly property real rowMiddle: picker.above ? height - picker.padding - pickerRow.height / 2 : picker.padding + pickerRow.height / 2
+    y: picker.beside ? (parent ? parent.height / 2 : 0) - picker.rowMiddle
+                     : (picker.above ? -height - theme.smallSpacing : (parent ? parent.height + theme.smallSpacing : 0))
     onOpened: {
         search.text = ""
         emojis.query = ""
@@ -92,6 +100,7 @@ QQC2.Popup {
         rowSpacing: theme.smallSpacing
 
         RowLayout {
+            id: pickerRow
             Layout.row: picker.above ? 1 : 0
             Layout.fillWidth: true
             spacing: theme.smallSpacing
