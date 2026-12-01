@@ -38,6 +38,9 @@ omateams_test(tst_callengine)
 omateams_test(tst_mediadevices)
 omateams_test(tst_settingspage)
 omateams_test(tst_imageviewer)
+# The same on a 2x screen: a picture pixel is a screen pixel.
+add_test(NAME tst_imageviewer_2x COMMAND tst_imageviewer)
+set_tests_properties(tst_imageviewer_2x PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=2")
 omateams_test(tst_desktopintegration)
 
 # Every QML file must at least parse (qmllint fails on syntax errors; its many

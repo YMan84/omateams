@@ -1,13 +1,22 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import QtQuick.Window
 
 // A picture from a chat shown inside the app, over the window: wheel or buttons to zoom,
 // drag to move, double click to switch between fit and full size, Esc or a click outside to close.
+// The message's copy shows at once (Teams' "imgo" view, at most 800 px); its full resolution
+// ("imgpsh_fullsize", what Teams' own viewer shows: OST docs/spec/message-types.md) is fetched and
+// laid over it once it is in. A picture pixel is a screen pixel: at "fit" a picture is never
+// stretched past its own size, on a 2x screen too.
 QQC2.Popup {
     id: viewer
     property string source          // the local file URL
     property string remoteUrl       // the picture's address in Teams, for "Save image"
+    // The full-resolution view of a Teams picture (empty for other pictures), and its local file
+    // once downloaded (the media cache fetches it; mediaRevision says when).
+    property string fullRemote: ""
+    readonly property string fullSource: { backend.mediaRevision; return viewer.fullRemote !== "" ? backend.mediaUrl(viewer.fullRemote) : "" }
     property real zoom: 1.0         // 1.0 = fits the window
     readonly property real minZoom: 1.0
     readonly property real maxZoom: 8.0
@@ -24,6 +33,7 @@ QQC2.Popup {
     function show(url, remote) {
         source = url
         remoteUrl = remote || ""
+        fullRemote = remoteUrl.indexOf("/views/imgo") >= 0 ? remoteUrl.replace("/views/imgo", "/views/imgpsh_fullsize") : ""
         zoom = 1.0
         open()
     }
@@ -55,19 +65,42 @@ QQC2.Popup {
             boundsBehavior: Flickable.StopAtBounds
             interactive: viewer.zoom > 1.0
 
-            Image {
+            Item {
                 id: picture
                 objectName: "viewerPicture"
-                readonly property real fitScale: status === Image.Ready
-                    ? Math.min(flick.width / implicitWidth, flick.height / implicitHeight, 1) : 1
-                width: implicitWidth * fitScale * viewer.zoom
-                height: implicitHeight * fitScale * viewer.zoom
+                // The picture shown: the full resolution once in, the message's copy until then.
+                readonly property Image shown: full.status === Image.Ready ? full : small
+                readonly property int status: shown.status
+                // Its own size in the window's units: one picture pixel per screen pixel.
+                readonly property real naturalWidth: shown.implicitWidth / Screen.devicePixelRatio
+                readonly property real naturalHeight: shown.implicitHeight / Screen.devicePixelRatio
+                readonly property real fitScale: status === Image.Ready && naturalWidth > 0
+                    ? Math.min(flick.width / naturalWidth, flick.height / naturalHeight, 1) : 1
+                width: naturalWidth * fitScale * viewer.zoom
+                height: naturalHeight * fitScale * viewer.zoom
                 x: Math.max(0, (flick.contentWidth - width) / 2)
                 y: Math.max(0, (flick.contentHeight - height) / 2)
-                source: viewer.source
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                asynchronous: true
+                Image {
+                    id: small
+                    anchors.fill: parent
+                    source: viewer.source
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true // a big picture made small stays clean
+                    asynchronous: true
+                    visible: full.status !== Image.Ready
+                }
+                Image {
+                    id: full
+                    objectName: "viewerFullPicture"
+                    anchors.fill: parent
+                    source: viewer.fullSource
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                    asynchronous: true
+                    visible: status === Image.Ready
+                }
             }
             Spinner { anchors.centerIn: parent; running: picture.status === Image.Loading }
         }
@@ -103,7 +136,8 @@ QQC2.Popup {
             IconButton {
                 glyph: "save"; tint: "white"; tip: qsTr("Save image")
                 visible: viewer.remoteUrl !== ""
-                onClicked: backend.saveImage(viewer.remoteUrl)
+                // The full resolution, as Teams saves a picture.
+                onClicked: backend.saveImage(viewer.fullRemote !== "" ? viewer.fullRemote : viewer.remoteUrl)
             }
             IconButton { glyph: "close"; tint: "white"; tip: qsTr("Close"); onClicked: viewer.close() }
         }

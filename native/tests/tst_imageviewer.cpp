@@ -18,9 +18,20 @@
 class BackendStub : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(int mediaRevision MEMBER mediaRevision NOTIFY mediaChanged)
 public:
     Q_INVOKABLE void saveImage(const QString &url) { saved << url; }
-    QStringList saved;
+    // The media cache: a full-resolution view is "downloaded" (fullFile) at the next revision.
+    Q_INVOKABLE QString mediaUrl(const QString &remote)
+    {
+        asked << remote;
+        return remote.contains("/views/imgpsh_fullsize") && mediaRevision > 0 ? fullFile : QString();
+    }
+    QStringList saved, asked;
+    QString fullFile;
+    int mediaRevision = 0;
+signals:
+    void mediaChanged();
 };
 
 class ImageViewerTest : public QObject
@@ -49,6 +60,10 @@ private slots:
         const QString path = dir.filePath(QStringLiteral("picture.png"));
         QVERIFY(image.save(path));
         imageUrl = QUrl::fromLocalFile(path).toString();
+        QImage big(2400, 1200, QImage::Format_RGB32);
+        big.fill(Qt::darkBlue);
+        QVERIFY(big.save(dir.filePath(QStringLiteral("full.png"))));
+        backend.fullFile = QUrl::fromLocalFile(dir.filePath(QStringLiteral("full.png"))).toString();
         QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
@@ -67,6 +82,8 @@ private slots:
         viewer->setParent(&engine);
         viewer->setProperty("parent", QVariant::fromValue(window.contentItem()));
         backend.saved.clear();
+        backend.asked.clear();
+        backend.mediaRevision = 0;
     }
     void cleanup() { delete viewer; viewer = nullptr; }
 
@@ -79,7 +96,37 @@ private slots:
         // 800x400 into 400x300: scaled to 400x200, never beyond its own size.
         QTRY_COMPARE(picture()->width(), 400.0);
         QCOMPARE(picture()->height(), 200.0);
+        // Its own size counts screen pixels: on a 2x screen (QT_SCALE_FACTOR=2) 800 pixels are 400
+        // units, not 800 units stretched to 1600 pixels.
+        QCOMPARE(picture()->property("naturalWidth").toDouble() * window.devicePixelRatio(), 800.0);
     }
+    void aTeamsPictureIsReplacedByItsFullResolution()
+    {
+        // The message's copy ("imgo", at most 800 px) shows first; Teams' full-resolution view is
+        // asked for, and laid over it once in; saving takes the full resolution too.
+        const QString remote = QStringLiteral("https://us-api.asm.skype.com/v1/objects/0-wus-d1-abc/views/imgo");
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, remote));
+        QTRY_COMPARE(picture()->property("status").toInt(), 1);
+        QVERIFY(backend.asked.contains(QStringLiteral("https://us-api.asm.skype.com/v1/objects/0-wus-d1-abc/views/imgpsh_fullsize")));
+        QQuickItem *full = viewer->findChild<QQuickItem *>(QStringLiteral("viewerFullPicture"));
+        QVERIFY(full && !full->isVisible());
+        backend.mediaRevision = 1; // downloaded
+        emit backend.mediaChanged();
+        QTRY_VERIFY(full->isVisible());
+        QCOMPARE(full->property("implicitWidth").toInt(), 2400);
+        // Still fitted to the window, same shape.
+        QTRY_COMPARE(picture()->width(), 400.0);
+        QCOMPARE(picture()->height(), 200.0);
+        QMetaObject::invokeMethod(viewer, "setZoom", Q_ARG(QVariant, 2.0), Q_ARG(QVariant, 0), Q_ARG(QVariant, 0));
+        QTRY_COMPARE(picture()->width(), 800.0); // zoomed: sharp, there are 2400 pixels behind it
+        QObject *save = nullptr;
+        for (QObject *o : viewer->findChildren<QObject *>())
+            if (o->property("glyph").toString() == QLatin1String("save")) save = o;
+        QVERIFY(save);
+        QMetaObject::invokeMethod(save, "clicked");
+        QCOMPARE(backend.saved, QStringList{QStringLiteral("https://us-api.asm.skype.com/v1/objects/0-wus-d1-abc/views/imgpsh_fullsize")});
+    }
+
     void zoomingStaysBetweenFitAndEightTimes()
     {
         QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QString()));
