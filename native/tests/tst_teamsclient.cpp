@@ -135,6 +135,27 @@ private slots:
         QCOMPARE(spy[0].at(2).toBool(), true);
     }
 
+    void aHistoryPageIsAskedForApartFromTheOpenChat()
+    {
+        // The "Keep full history" crawl: pages of its own size, answered on a signal of their own, so
+        // they never mix with the pages of the chat on screen.
+        server.answer = R"({"messages":[{"id":"1"},{"id":"2"}]})";
+        QSignalSpy pages(&client, &TeamsClient::historyPageFetched);
+        QSignalSpy chat(&client, &TeamsClient::messagesFetched);
+        const Request &r = send([&] { client.fetchHistoryPage("19:abc@thread.v2", 1700000000000, 25); }, &pages);
+        QCOMPARE(r.path(), QStringLiteral("/v1/users/ME/conversations/19%3Aabc%40thread.v2/messages"));
+        QCOMPARE(r.query("pageSize"), QStringLiteral("25"));
+        QCOMPARE(r.query("endTime"), QStringLiteral("1700000000000"));
+        QCOMPARE(pages[0].at(0).toString(), QStringLiteral("19:abc@thread.v2"));
+        QCOMPARE(pages[0].at(1).toLongLong(), qint64(1700000000000));
+        QCOMPARE(pages[0].at(2).toJsonArray().size(), 2);
+        QCOMPARE(chat.count(), 0);
+        // The newest page: no endTime.
+        pages.clear();
+        const Request &newest = send([&] { client.fetchHistoryPage("19:abc@thread.v2", 0, 25); }, &pages);
+        QVERIFY(newest.query("endTime").isEmpty());
+    }
+
     void fetchReadHorizons()
     {
         server.answer = R"({"id":"19:t","consumptionhorizons":[]})";

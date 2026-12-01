@@ -18,6 +18,7 @@
 #include "nativecall.h"
 #include "demo.h"
 #include "screencast.h"
+#include "historycrawler.h"
 #include "messagestore.h"
 #include "models.h"
 #include "chatexclusions.h"
@@ -202,6 +203,13 @@ public:
     Q_INVOKABLE void sendMessageWithMentions(const QString &text, const QVariantList &mentions, bool inThread);
     // Loads the previous history page of the open conversation (scrolling up).
     Q_INVOKABLE void loadOlder();
+    // "Keep full history" of the open conversation (historycrawler.h), and how far it has got:
+    // "Keeping full history: back to 3 March 2024", "Full history kept"; empty when not kept.
+    Q_PROPERTY(bool keepFullHistory READ keepFullHistory NOTIFY fullHistoryChanged)
+    Q_PROPERTY(QString fullHistoryStatus READ fullHistoryStatus NOTIFY fullHistoryChanged)
+    bool keepFullHistory() const;
+    QString fullHistoryStatus() const;
+    Q_INVOKABLE void setKeepFullHistory(bool keep);
     Q_INVOKABLE void openThread(const QString &postId);
     Q_INVOKABLE void closeThread();
     Q_INVOKABLE void sendReply(const QString &text);
@@ -289,6 +297,7 @@ signals:
     void currentConversationChanged();
     void currentChatRemovedChanged();
     void historyChanged();
+    void fullHistoryChanged();
     void currentThreadChanged();
     void calendarChanged();
     void avatarsChanged();
@@ -377,7 +386,9 @@ private:
     static constexpr int kOlderPosts = 20;
     bool loadMessagesCache(const QString &conversationId);
     // Offline, an older page from the database instead of the service.
-    void loadOlderFromStore();
+    // online: the conversation is kept whole that far back (HistoryState), so the store answers.
+    void loadOlderFromStore(bool online = false);
+    bool storeCoversOlder() const;
     static QString storePath();
     QTimer m_cacheSaveTimer;
     ChatExclusions m_exclusions;
@@ -458,6 +469,7 @@ private:
     bool m_cameraWhenConnected = false;
     bool m_peopleLoaded = false;
     std::unique_ptr<MessageStore> m_store; // every message fetched, and search over them
+    std::unique_ptr<HistoryCrawler> m_crawler; // "Keep full history"
     QVariantList m_messageResults;
     QStringList m_indexQueue;
     QString m_searchQuery;

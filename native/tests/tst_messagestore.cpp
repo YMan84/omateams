@@ -10,6 +10,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -196,6 +198,58 @@ private slots:
         MessageStore again(dir.filePath("messages.db"));
         QCOMPARE(ids(again.newest("19:a", 10)), QStringList{"1"});
         QCOMPARE(again.search("kept", 10).size(), 1);
+    }
+
+    void keptConversationsAndHowFarTheyAreWholeAreRemembered()
+    {
+        QTemporaryDir dir;
+        {
+            MessageStore store(dir.filePath("messages.db"));
+            QVERIFY(!store.keepsFullHistory("19:a"));
+            store.setKeepFullHistory("19:dev@thread.tacv2", true);
+            store.setKeepFullHistory("19:a", true);
+            HistoryState s;
+            s.newest = 900; s.oldest = 100; s.beginning = true; s.gapBefore = 950; s.gapTop = 990; s.checkedAt = 42;
+            store.setHistory("19:a", s);
+            store.setKeepFullHistory("19:a", false); // unmarked: what was gathered stays
+            store.setKeepFullHistory("19:a", true);
+        }
+        MessageStore again(dir.filePath("messages.db"));
+        QVERIFY(again.keepsFullHistory("19:a"));
+        QCOMPARE(again.keptConversations(), (QStringList{"19:dev@thread.tacv2", "19:a"})); // in the order marked
+        QCOMPARE(again.history("19:a").oldest, qint64(100));
+        QVERIFY(again.history("19:a").beginning);
+        QCOMPARE(again.history("19:a").gapTop, qint64(990));
+        QCOMPARE(again.history("19:none"), HistoryState());
+    }
+
+    void aDatabaseOfTheFirstSchemaIsUpgraded()
+    {
+        // Version 1 (installed 2026-11-30) had another history table, never written to.
+        QTemporaryDir dir;
+        {
+            MessageStore store(dir.filePath("messages.db"));
+            store.save("19:a", {msg("1", 1, "kept across the upgrade")});
+        }
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", "v1");
+            db.setDatabaseName(dir.filePath("messages.db"));
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec("DROP TABLE history"));
+            QVERIFY(q.exec("CREATE TABLE history (conversation_id TEXT PRIMARY KEY, complete_back_to INTEGER NOT NULL DEFAULT 0, "
+                           "reached_beginning INTEGER NOT NULL DEFAULT 0, crawl_before INTEGER NOT NULL DEFAULT 0)"));
+            QVERIFY(q.exec("PRAGMA user_version = 1"));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase("v1");
+        MessageStore upgraded(dir.filePath("messages.db"));
+        QVERIFY(upgraded.isOpen());
+        HistoryState s;
+        s.oldest = 5;
+        upgraded.setHistory("19:a", s);
+        QCOMPARE(upgraded.history("19:a").oldest, qint64(5));
+        QCOMPARE(upgraded.newest("19:a", 10).size(), 1);
     }
 
     void signingOutDeletesIt()

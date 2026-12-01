@@ -54,6 +54,9 @@ public:
     static constexpr int kHistoryPageSize = 50;
     // Newest page, or with beforeMs > 0 the page of messages older than that time.
     void fetchMessages(const QString &conversationId, qint64 beforeMs = 0);
+    // A page of `pageSize` messages older than `beforeMs` (0: the newest) for the "Keep full history"
+    // crawl: answered with historyPageFetched, failing as "history".
+    void fetchHistoryPage(const QString &conversationId, qint64 beforeMs, int pageSize);
     // With replyToId (channels): a reply in the thread of that post.
     void sendMessage(const QString &conversationId, const QString &html, const QString &displayName,
                      const QString &replyToId = QString(), const QJsonObject &properties = QJsonObject());
@@ -104,6 +107,7 @@ signals:
     void selfPropertiesFetched(const QJsonObject &properties);
     void conversationsFetched(const QJsonArray &conversations, bool incremental);
     void messagesFetched(const QString &conversationId, const QJsonArray &messages, bool older);
+    void historyPageFetched(const QString &conversationId, qint64 beforeMs, const QJsonArray &messages);
     void messageSent(const QString &conversationId);
     void chatsAndTeamsFetched(const QJsonObject &summary);
     void profilesFetched(const QJsonArray &profiles);
@@ -122,6 +126,7 @@ signals:
 private:
     using Callback = std::function<void(const QJsonDocument &, QNetworkReply *)>;
     QUrl chatUrl(const QString &path) const;
+    QUrl messagesUrl(const QString &conversationId, qint64 beforeMs, int pageSize) const;
     QNetworkRequest makeChatRequest(const QUrl &url) const;
     // teams.microsoft.com/api/{csa,mt}: Bearer token plus skypetoken (purple-teams, teams_connection.c).
     QNetworkRequest makeTeamsApiRequest(const QUrl &url, const QString &bearer) const;

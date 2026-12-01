@@ -37,6 +37,13 @@ QtObject {
     property string chatFilter: ""
     property bool hasMoreHistory: false
     property bool loadingOlder: false
+    property bool keepFullHistory: false
+    property string fullHistoryStatus: ""
+    function setKeepFullHistory(keep) {
+        record("keepFullHistory:" + keep)
+        keepFullHistory = keep
+        fullHistoryStatus = keep ? "Keeping full history: back to 3 March 2024" : ""
+    }
     property string typingText: ""
     property string quoteWho: ""
     property string quoteText: ""

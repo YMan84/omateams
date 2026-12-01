@@ -408,6 +408,31 @@ private slots:
         delete entry;
     }
 
+    void keepFullHistoryIsInTheMenuOfEveryChat()
+    {
+        // A one-to-one chat: its More menu has only "Keep full history" (adding people, renaming and
+        // leaving are for group chats).
+        const QVariant members = backend->property("currentMembers");
+        backend->setProperty("currentMembers", QVariantList{QVariantMap{{"name", "Ada Lovelace"}, {"mri", "8:orgid:ada"}}});
+        selectChat("19:falcon@thread.v2", "Ada Lovelace");
+        QTRY_VERIFY(shown("chatMoreButton"));
+        QQuickItem *button = item("chatMoreButton");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+        QTRY_VERIFY(shown("keepFullHistory"));
+        QQuickItem *entry = item("keepFullHistory");
+        QVERIFY(!entry->property("marked").toBool());
+        QTRY_VERIFY(entry->height() > 0);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, entry->mapToScene(QPointF(entry->width() / 2, entry->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("keepFullHistory:true"));
+        QVERIFY(entry->property("marked").toBool());
+        // How far it has got shows under the chat's title.
+        QCOMPARE(item("chatHeader")->property("subtitle").toString(), QStringLiteral("Keeping full history: back to 3 March 2024"));
+        screenshot("keep-full-history");
+        QVERIFY(QMetaObject::invokeMethod(backend, "setKeepFullHistory", Q_ARG(QVariant, false)));
+        QCOMPARE(item("chatHeader")->property("subtitle").toString(), QString());
+        backend->setProperty("currentMembers", members);
+    }
+
     void aChannelThreadOpensBesideTheChat()
     {
         selectChat("19:general@thread.tacv2", "Engineering › General");

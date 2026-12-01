@@ -56,10 +56,8 @@ const char *const kSchema[] = {
     R"(CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE ON messages BEGIN
         INSERT INTO messages_fts (messages_fts, rowid, content, author) VALUES ('delete', old.rowid, old.content, old.author);
         INSERT INTO messages_fts (rowid, content, author) VALUES (new.rowid, new.content, new.author); END)",
-    // For "Keep full history": which conversations are crawled, and how far back each is complete.
+    // For "Keep full history": which conversations are crawled (the history table: kUpgrade2).
     "CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, keep_full_history INTEGER NOT NULL DEFAULT 0)",
-    R"(CREATE TABLE IF NOT EXISTS history (conversation_id TEXT PRIMARY KEY, complete_back_to INTEGER NOT NULL DEFAULT 0,
-        reached_beginning INTEGER NOT NULL DEFAULT 0, crawl_before INTEGER NOT NULL DEFAULT 0))",
     // Each post (a chat's message is its own post) with its reply count and last reply.
     R"(CREATE VIEW IF NOT EXISTS threads AS
         SELECT p.conversation_id, p.id AS root_id, p.author, p.timestamp, p.content,
@@ -67,6 +65,16 @@ const char *const kSchema[] = {
                (SELECT max(r.timestamp) FROM messages r WHERE r.conversation_id = p.conversation_id AND r.root_id = p.id AND r.id <> p.id) AS last_reply
         FROM messages p WHERE p.root_id = p.id OR p.root_id = '')",
     "PRAGMA user_version = 1",
+};
+
+// Version 2: how far each kept conversation is whole (HistoryState); version 1's history table was
+// never written to.
+const char *const kUpgrade2[] = {
+    "DROP TABLE IF EXISTS history",
+    R"(CREATE TABLE history (conversation_id TEXT PRIMARY KEY, newest INTEGER NOT NULL DEFAULT 0, oldest INTEGER NOT NULL DEFAULT 0,
+        beginning INTEGER NOT NULL DEFAULT 0, gap_before INTEGER NOT NULL DEFAULT 0, gap_top INTEGER NOT NULL DEFAULT 0,
+        checked_at INTEGER NOT NULL DEFAULT 0))",
+    "PRAGMA user_version = 2",
 };
 
 const char kColumns[] = "conversation_id, id, root_id, client_message_id, timestamp, time, author, author_id, mine, content, rich_text, "
@@ -139,8 +147,12 @@ MessageStore::MessageStore(const QString &path) : m_path(path), m_connection(QSt
     exec(QStringLiteral("PRAGMA synchronous = NORMAL"));
     QSqlQuery version(QSqlDatabase::database(m_connection));
     const int schema = version.exec(QStringLiteral("PRAGMA user_version")) && version.next() ? version.value(0).toInt() : 0;
+    version.finish(); // a statement left open would lock the tables the upgrade drops
     if (schema < 1)
         for (const char *sql : kSchema)
+            if (!exec(QString::fromUtf8(sql))) return;
+    if (schema < 2)
+        for (const char *sql : kUpgrade2)
             if (!exec(QString::fromUtf8(sql))) return;
     m_open = true;
 }
@@ -291,6 +303,66 @@ int MessageStore::importJsonFolder(const QString &folder)
     }
     QDir().rmdir(folder);
     return count;
+}
+
+void MessageStore::setKeepFullHistory(const QString &conversationId, bool keep)
+{
+    if (!m_open) return;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("INSERT INTO conversations (id, keep_full_history) VALUES (?, ?) "
+                             "ON CONFLICT (id) DO UPDATE SET keep_full_history = excluded.keep_full_history"));
+    q.addBindValue(text(conversationId));
+    q.addBindValue(keep);
+    q.exec();
+}
+
+bool MessageStore::keepsFullHistory(const QString &conversationId) const
+{
+    if (!m_open) return false;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT keep_full_history FROM conversations WHERE id = ?"));
+    q.addBindValue(conversationId);
+    return q.exec() && q.next() && q.value(0).toBool();
+}
+
+QStringList MessageStore::keptConversations() const
+{
+    if (!m_open) return {};
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.exec(QStringLiteral("SELECT id FROM conversations WHERE keep_full_history = 1 ORDER BY rowid"));
+    QStringList out;
+    while (q.next()) out << q.value(0).toString();
+    return out;
+}
+
+HistoryState MessageStore::history(const QString &conversationId) const
+{
+    HistoryState s;
+    if (!m_open) return s;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT newest, oldest, beginning, gap_before, gap_top, checked_at FROM history WHERE conversation_id = ?"));
+    q.addBindValue(conversationId);
+    if (q.exec() && q.next()) {
+        s.newest = q.value(0).toLongLong();
+        s.oldest = q.value(1).toLongLong();
+        s.beginning = q.value(2).toBool();
+        s.gapBefore = q.value(3).toLongLong();
+        s.gapTop = q.value(4).toLongLong();
+        s.checkedAt = q.value(5).toLongLong();
+    }
+    return s;
+}
+
+void MessageStore::setHistory(const QString &conversationId, const HistoryState &s)
+{
+    if (!m_open) return;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO history (conversation_id, newest, oldest, beginning, gap_before, gap_top, checked_at) "
+                             "VALUES (?, ?, ?, ?, ?, ?, ?)"));
+    for (const QVariant &v : {text(conversationId), QVariant(s.newest), QVariant(s.oldest), QVariant(s.beginning), QVariant(s.gapBefore),
+                              QVariant(s.gapTop), QVariant(s.checkedAt)})
+        q.addBindValue(v);
+    q.exec();
 }
 
 void MessageStore::destroy()

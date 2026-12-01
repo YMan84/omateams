@@ -33,7 +33,9 @@ Item {
         visible: backend.currentConversationId !== ""
 
         PageHeader {
+            objectName: "chatHeader"
             title: backend.currentConversationTitle || qsTr("Chat")
+            subtitle: backend.fullHistoryStatus
             showBack: page.showBack
             onBack: page.back()
             IconButton {
@@ -58,15 +60,23 @@ Item {
                 onClicked: backend.startNativeVideoCall()
             }
             IconButton {
+                objectName: "chatMoreButton"
                 glyph: "menu"
                 tip: qsTr("More")
-                visible: page.groupChat
                 onClicked: chatMenu.popup()
                 PopupMenu {
                     id: chatMenu
-                    MenuEntry { glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(backend.currentConversationId) }
-                    MenuEntry { glyph: "edit"; text: qsTr("Rename chat…"); onTriggered: page.app.renameChat(backend.currentConversationId, backend.currentConversationTitle) }
-                    MenuEntry { glyph: "leave"; text: qsTr("Leave chat"); onTriggered: page.app.confirmLeave(backend.currentConversationId, backend.currentConversationTitle) }
+                    // Fetches every message into the database, slowly; choosing it again stops (what was kept stays).
+                    MenuEntry {
+                        objectName: "keepFullHistory"
+                        glyph: "history"
+                        text: qsTr("Keep full history")
+                        marked: backend.keepFullHistory
+                        onTriggered: backend.setKeepFullHistory(!backend.keepFullHistory)
+                    }
+                    MenuEntry { visible: page.groupChat; glyph: "add-person"; text: qsTr("Add people…"); onTriggered: page.app.addPeople(backend.currentConversationId) }
+                    MenuEntry { visible: page.groupChat; glyph: "edit"; text: qsTr("Rename chat…"); onTriggered: page.app.renameChat(backend.currentConversationId, backend.currentConversationTitle) }
+                    MenuEntry { visible: page.groupChat; glyph: "leave"; text: qsTr("Leave chat"); onTriggered: page.app.confirmLeave(backend.currentConversationId, backend.currentConversationTitle) }
                 }
             }
         }

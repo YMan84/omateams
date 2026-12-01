@@ -43,6 +43,8 @@ add_library(omateams_core STATIC
     src/mediacache.h
     src/mediadevices.cpp
     src/mediadevices.h
+    src/historycrawler.cpp
+    src/historycrawler.h
     src/messagestore.cpp
     src/messagestore.h
     src/trouter.cpp

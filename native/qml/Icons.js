@@ -10,7 +10,7 @@ const codes = {
     "clock": 0xf017, "close": 0xf00d, "copy": 0xf0c5, "delete": 0xf1f8, "download": 0xf019, "edit": 0xf040,
     "email": 0xf0e0, "emoji": 0xf118, "error": 0xf057, "file": 0xf016, "file-archive": 0xf1c6, "file-image": 0xf1c5,
     "file-pdf": 0xf1c1, "file-presentation": 0xf1c4, "file-spreadsheet": 0xf1c3, "file-text": 0xf0f6,
-    "file-video": 0xf1c8, "file-word": 0xf1c2, "filter": 0xf0b0, "fit": 0xf0b2, "hang-up": 0xf0402, "hide": 0xf070,
+    "file-video": 0xf1c8, "file-word": 0xf1c2, "filter": 0xf0b0, "fit": 0xf0b2, "hang-up": 0xf0402, "hide": 0xf070, "history": 0xf1da,
     "image": 0xf03e, "info": 0xf05a, "leave": 0xf235, "menu": 0xf142, "mic": 0xf130, "mic-off": 0xf131,
     "new-chat": 0xf044, "open": 0xf08e, "person": 0xf007, "pin": 0xf08d, "power": 0xf011, "refresh": 0xf021,
     "reply": 0xf112, "save": 0xf0c7, "screen": 0xf108, "search": 0xf002, "send": 0xf1d8, "settings": 0xf013,

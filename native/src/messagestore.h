@@ -3,8 +3,23 @@
 #include "models.h"
 
 #include <QString>
+#include <QStringList>
 #include <QVariantMap>
 #include <QVector>
+
+// How much of a conversation's history is kept whole, for "Keep full history" (historycrawler.h):
+// every message from `newest` back to `oldest` is in the database, back to the first one when
+// `beginning`. A gap (more new messages arrived than a page holds) is filled from `gapBefore` down to
+// `newest`; `gapTop` becomes `newest` once it is closed. All times are ms since the epoch; 0 is none.
+struct HistoryState {
+    qint64 newest = 0;
+    qint64 oldest = 0;
+    bool beginning = false;
+    qint64 gapBefore = 0;
+    qint64 gapTop = 0;
+    qint64 checkedAt = 0; // the last look for new messages above `newest`
+    bool operator==(const HistoryState &) const = default;
+};
 
 // Every message OmaTeams has fetched, kept in an SQLite database (~/.local/share/omateams/omateams/
 // messages.db, readable by the user only), with no cap: what was scrolled to, crawled ("Keep full
@@ -47,6 +62,14 @@ public:
     // The old JSON cache (one file per conversation, statecache.h): every file in `folder` is
     // imported and then deleted, and the folder with it. Returns how many messages came in.
     int importJsonFolder(const QString &folder);
+
+    // "Keep full history": the conversations marked (in the order they were), and how far each is kept.
+    // Unmarking keeps what was gathered.
+    void setKeepFullHistory(const QString &conversationId, bool keep);
+    bool keepsFullHistory(const QString &conversationId) const;
+    QStringList keptConversations() const;
+    HistoryState history(const QString &conversationId) const;
+    void setHistory(const QString &conversationId, const HistoryState &state);
 
     // Deletes the database and its journal (signing out), leaving the store closed.
     void destroy();

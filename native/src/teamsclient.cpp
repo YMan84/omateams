@@ -132,7 +132,7 @@ void TeamsClient::fetchConversations(qint64 sinceMs)
     });
 }
 
-void TeamsClient::fetchMessages(const QString &conversationId, qint64 beforeMs)
+QUrl TeamsClient::messagesUrl(const QString &conversationId, qint64 beforeMs, int pageSize) const
 {
     // purple-teams: teams_get_conversation_history_since(); older pages add endTime.
     const QString enc = QString::fromLatin1(QUrl::toPercentEncoding(conversationId));
@@ -140,13 +140,27 @@ void TeamsClient::fetchMessages(const QString &conversationId, qint64 beforeMs)
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("startTime"), QStringLiteral("0"));
     if (beforeMs > 0) q.addQueryItem(QStringLiteral("endTime"), QString::number(beforeMs));
-    q.addQueryItem(QStringLiteral("pageSize"), QString::number(kHistoryPageSize));
+    q.addQueryItem(QStringLiteral("pageSize"), QString::number(pageSize));
     q.addQueryItem(QStringLiteral("view"), QStringLiteral("msnp24Equivalent"));
     q.addQueryItem(QStringLiteral("targetType"), QString::fromLatin1(kTargetTypes));
     url.setQuery(q);
-    chatGet(QStringLiteral("messages"), url, [this, conversationId, beforeMs](const QJsonDocument &doc, QNetworkReply *) {
-        emit messagesFetched(conversationId, doc.object().value(QLatin1String("messages")).toArray(), beforeMs > 0);
-    });
+    return url;
+}
+
+void TeamsClient::fetchMessages(const QString &conversationId, qint64 beforeMs)
+{
+    chatGet(QStringLiteral("messages"), messagesUrl(conversationId, beforeMs, kHistoryPageSize),
+            [this, conversationId, beforeMs](const QJsonDocument &doc, QNetworkReply *) {
+                emit messagesFetched(conversationId, doc.object().value(QLatin1String("messages")).toArray(), beforeMs > 0);
+            });
+}
+
+void TeamsClient::fetchHistoryPage(const QString &conversationId, qint64 beforeMs, int pageSize)
+{
+    chatGet(QStringLiteral("history"), messagesUrl(conversationId, beforeMs, pageSize),
+            [this, conversationId, beforeMs](const QJsonDocument &doc, QNetworkReply *) {
+                emit historyPageFetched(conversationId, beforeMs, doc.object().value(QLatin1String("messages")).toArray());
+            });
 }
 
 void TeamsClient::sendMessage(const QString &conversationId, const QString &html, const QString &displayName,

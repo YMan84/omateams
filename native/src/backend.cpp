@@ -314,6 +314,18 @@ Backend::Backend(QObject *parent) : QObject(parent)
     m_store = std::make_unique<MessageStore>(storePath());
     if (const int imported = m_store->importJsonFolder(cacheDir() + QStringLiteral("/messages")))
         qInfo() << "imported" << imported << "cached messages into the database";
+    m_crawler = std::make_unique<HistoryCrawler>(
+        [this](const QString &cid, qint64 before, int size) { m_client.fetchHistoryPage(cid, before, size); },
+        [this](const QString &cid, const QJsonArray &arr) {
+            qint64 oldestRaw = 0;
+            m_store->save(cid, parseMessages(selfContext(), arr, &oldestRaw));
+        });
+    m_crawler->setStore(m_store.get());
+    connect(&m_client, &TeamsClient::historyPageFetched, m_crawler.get(), &HistoryCrawler::pageArrived);
+    connect(m_crawler.get(), &HistoryCrawler::historyChanged, this, [this](const QString &cid) {
+        if (cid == m_currentConversationId) emit fullHistoryChanged();
+    });
+    connect(this, &Backend::currentConversationChanged, this, &Backend::fullHistoryChanged);
     loadStateCache();
     m_indexTimeout.setSingleShot(true);
     m_indexTimeout.setInterval(std::chrono::seconds(8));
@@ -332,6 +344,7 @@ void Backend::setState(State s)
 
 void Backend::updateConnection()
 {
+    if (m_crawler) m_crawler->setActive(m_state == State::Connected && m_listLoaded && !m_offline);
     const bool signedOut = m_state == State::SignedOut || m_state == State::WaitingForCode;
     const QString line = Connection::statusLine(!signedOut, m_listLoaded, m_offline, m_sessionEnded, m_status);
     const bool login = Connection::showLoginPage(signedOut, m_sessionEnded, m_state == State::WaitingForCode && !m_userCode.isEmpty());
@@ -496,6 +509,12 @@ void Backend::onAuthFailed(const QString &message, bool sessionLost)
 
 void Backend::onClientError(const QString &context, int httpStatus, const QString &message)
 {
+    // A page of "Keep full history": it waits and asks again, quietly.
+    if (context == QLatin1String("history")) {
+        qInfo().noquote() << "full history page failed:" << QStringLiteral("HTTP %1").arg(httpStatus) << message.left(200);
+        m_crawler->pageFailed();
+        return;
+    }
     // Asked before the connection is up (a chat opened from the cache, say): it is asked again once
     // connected, so this is neither an error nor a failed connection.
     if (m_state != State::Connected && Connection::isNotConnectedYet(message)) return;
@@ -625,6 +644,7 @@ void Backend::logout()
     QDir(cacheDir()).removeRecursively(); // nothing of the account stays on disk
     m_store->destroy();                   // its messages neither
     m_store = std::make_unique<MessageStore>(storePath());
+    m_crawler->setStore(m_store.get());
     resetChatState();
     setError({});
     setStatus({});
@@ -847,8 +867,10 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 void Backend::loadOlder()
 {
     if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory) return;
-    // Not connected: the older messages the database has.
+    // Not connected: the older messages the database has. Connected, the same while the conversation
+    // is kept whole that far back.
     if (!m_listLoaded) { loadOlderFromStore(); return; }
+    if (storeCoversOlder()) { loadOlderFromStore(true); return; }
     m_loadingOlder = true;
     emit historyChanged();
     m_client.fetchMessages(m_currentConversationId, m_oldestLoadedMs);
@@ -2029,23 +2051,56 @@ bool Backend::loadMessagesCache(const QString &conversationId)
     return true;
 }
 
-void Backend::loadOlderFromStore()
+bool Backend::storeCoversOlder() const
+{
+    const QVector<MessageItem> &shown = m_messages.items();
+    if (shown.isEmpty()) return false;
+    const qint64 before = shown.constLast().timestamp;
+    const HistoryState s = m_store->history(m_currentConversationId);
+    return s.newest > 0 && before <= s.newest && (s.beginning || before > s.oldest);
+}
+
+void Backend::loadOlderFromStore(bool online)
 {
     const QVector<MessageItem> &shown = m_messages.items();
     if (shown.isEmpty()) { m_hasMoreHistory = false; emit historyChanged(); return; }
     const qint64 before = shown.constLast().timestamp;
     QVector<MessageItem> older;
+    int limit = kOlderMessages;
     if (currentIsChannel()) {
         ChannelMessages split = splitChannelMessages(m_store->newestPosts(m_currentConversationId, kOlderPosts, before));
         for (auto it = split.replies.cbegin(); it != split.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
         older = split.posts;
-        m_hasMoreHistory = older.size() >= kOlderPosts;
+        limit = kOlderPosts;
     } else {
         older = m_store->newest(m_currentConversationId, kOlderMessages, before);
-        m_hasMoreHistory = older.size() >= kOlderMessages;
+    }
+    m_hasMoreHistory = older.size() >= limit;
+    if (online) {
+        // Past what is kept whole, the next page comes from the service, from here back.
+        if (!older.isEmpty() && (m_oldestLoadedMs == 0 || older.constLast().timestamp < m_oldestLoadedMs))
+            m_oldestLoadedMs = older.constLast().timestamp;
+        if (!m_store->history(m_currentConversationId).beginning) m_hasMoreHistory = true;
     }
     if (!older.isEmpty()) m_messages.appendOlder(older);
     emit historyChanged();
+}
+
+bool Backend::keepFullHistory() const
+{
+    return !m_currentConversationId.isEmpty() && m_store->keepsFullHistory(m_currentConversationId);
+}
+
+QString Backend::fullHistoryStatus() const
+{
+    if (m_currentConversationId.isEmpty()) return {};
+    return HistoryCrawler::statusText(m_store->history(m_currentConversationId), m_store->keepsFullHistory(m_currentConversationId));
+}
+
+void Backend::setKeepFullHistory(bool keep)
+{
+    if (m_currentConversationId.isEmpty()) return;
+    m_crawler->setKeep(m_currentConversationId, keep);
 }
 
 void Backend::searchMessages(const QString &text)

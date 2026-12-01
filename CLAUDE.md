@@ -41,7 +41,11 @@ there. No test checks the translations.
     `src/statecache.*`: the local cache's JSON format (the chat list; the messages' old format, imported once);
     `src/messagestore.*`: every message fetched, in SQLite (`~/.local/share/omateams/omateams/messages.db`,
     mode 600, deleted on sign-out), with no cap, a channel's posts and replies side by side (`root_id`), and
-    FTS5 trigram search; opening a conversation and scrolling up offline read from it; `src/trouterframes.*`: Trouter's frames,
+    FTS5 trigram search; opening a conversation and scrolling up offline read from it;
+    `src/historycrawler.*`: "Keep full history" (the open chat's ⋮ menu): one page of 25 every 10 seconds
+    while connected, back to the first message, new ones caught up every 5 minutes, failures waiting 1 to
+    10 minutes; how far each conversation is whole (`HistoryState`, the `history` table) survives a restart,
+    and scrolling up within it reads the database; `src/trouterframes.*`: Trouter's frames,
     gzip bodies and routing; `src/calljson.*`: SDP, media links, roster streams, call end text, the incoming call notification and the attach answer;
     `src/sdpdialect.*`: the SDP translation to and from Microsoft's dialect;
     `src/presenceinfo.*`: presence icon, colour, words and the tray icon with the dot;
@@ -72,7 +76,7 @@ there. No test checks the translations.
 ## Tests: the regression suite
 
 Qt Test executables in `native/tests/` (`tst_content`, `tst_chatparser`, `tst_models`,
-`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
+`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_historycrawler`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
 
     cmake -S native -B native/build && cmake --build native/build
     ctest --test-dir native/build --output-on-failure
