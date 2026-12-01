@@ -1119,16 +1119,6 @@ void Backend::handleCalendar(const QJsonArray &events)
     if (m_calendarWeekOffset == 0) scheduleReminders(items);
 }
 
-QVariantList Backend::quickReactions() const
-{
-    QVariantList list;
-    for (const char *key : {"like", "heart", "laugh", "surprised", "sad", "angry"}) {
-        const QString k = QString::fromLatin1(key);
-        list << QVariantMap{{QStringLiteral("key"), k}, {QStringLiteral("emoji"), emojiForKey(k)}};
-    }
-    return list;
-}
-
 void Backend::toggleReaction(const QString &messageId, const QString &key)
 {
     if (m_currentConversationId.isEmpty()) return;

@@ -148,47 +148,19 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: theme.smallSpacing
 
-        // Emoji picker: common emoji, inserted at the cursor.
+        // Emoji, from the window's picker (searchable, the most used first), put in at the cursor.
         IconButton {
+            id: emojiButton
+            objectName: "composerEmojiButton"
             Layout.alignment: Qt.AlignBottom
             glyph: "emoji"
             tip: qsTr("Emoji")
             tint: theme.dim
             enabled: composer.enabled
-            onClicked: emojiPopup.open()
-            QQC2.Popup {
-                id: emojiPopup
-                y: -height - theme.smallSpacing
-                padding: theme.smallSpacing
-                background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
-                contentItem: Grid {
-                    columns: 8
-                    spacing: 2
-                    Repeater {
-                        model: ["😀","😂","😊","😉","😍","🤔","😎","😅","👍","👎","👏","🙏","💪","🙌","👋","🤝",
-                                "❤️","🔥","✅","❌","⚠️","⭐","🎉","☕","😢","😡","😮","🤷","👀","💡","📌","📎"]
-                        delegate: QQC2.AbstractButton {
-                            id: emoji
-                            required property string modelData
-                            implicitWidth: theme.controlHeight
-                            implicitHeight: theme.controlHeight
-                            hoverEnabled: true
-                            onClicked: {
-                                input.insert(input.cursorPosition, modelData)
-                                emojiPopup.close()
-                                input.forceActiveFocus()
-                            }
-                            contentItem: QQC2.Label {
-                                text: emoji.modelData
-                                font.pixelSize: theme.largeTextSize
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            background: Rectangle { radius: theme.radius; color: emoji.hovered ? theme.hover : "transparent" }
-                        }
-                    }
-                }
-            }
+            onClicked: QQC2.ApplicationWindow.window.pickEmoji(emojiButton, false, (key, emoji) => {
+                input.insert(input.cursorPosition, emoji)
+                input.forceActiveFocus()
+            })
         }
         IconButton {
             Layout.alignment: Qt.AlignBottom

@@ -239,7 +239,6 @@ public:
     // Adds the user's reaction `key` to a message of the open conversation, or removes it.
     Q_INVOKABLE void toggleReaction(const QString &messageId, const QString &key);
     // The six classic Teams reactions, for the picker: [{key, emoji}].
-    Q_INVOKABLE QVariantList quickReactions() const;
     Q_INVOKABLE void editMessage(const QString &messageId, const QString &text);
     Q_INVOKABLE void deleteMessage(const QString &messageId);
     // Called while the user types; sends "is typing" at most every few seconds.

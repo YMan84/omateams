@@ -43,8 +43,19 @@ Item {
 
     function like() {
         if (msg.deleted || msg.reactions.some(r => r.key === "like" && r.mine)) return
-        backend.toggleReaction(msg.id, "like")
+        msg.react("like")
     }
+    // Adds or takes back a reaction; one added counts toward the quick reactions (emojis.quick).
+    function react(key) {
+        if (!msg.reactions.some(r => r.key === key && r.mine)) emojis.recordUse(key)
+        backend.toggleReaction(msg.id, key)
+    }
+    // The picker opens at `button`; its pick reacts (the picker counts it already).
+    function pickReaction(button) {
+        msg.app.pickEmoji(button, msg.mine, key => backend.toggleReaction(msg.id, key))
+    }
+    readonly property bool picking: msg.app && msg.app.emojiAnchor !== null
+                                    && (msg.app.emojiAnchor === reactButton || msg.app.emojiAnchor === addReaction)
     readonly property real avatarSize: theme.avatarSize
     readonly property real imageMaxWidth: theme.textSize * 22
     readonly property real gutter: theme.largeSpacing
@@ -60,16 +71,18 @@ Item {
     // React, and the message's menu: beside the bubble while the mouse is over the message.
     Row {
         id: tools
-        visible: (hover.hovered || picker.opened || messageMenu.opened) && !msg.deleted
+        visible: (hover.hovered || msg.picking || messageMenu.opened) && !msg.deleted
         anchors.verticalCenter: bubble.verticalCenter
         x: msg.mine ? bubble.x - width - theme.smallSpacing : bubble.x + bubble.width + theme.smallSpacing
         layoutDirection: msg.mine ? Qt.RightToLeft : Qt.LeftToRight
         spacing: 0
         IconButton {
+            id: reactButton
+            objectName: "reactButton"
             glyph: "emoji"
             tip: qsTr("React")
             tint: theme.dim
-            onClicked: picker.open()
+            onClicked: msg.pickReaction(reactButton)
         }
         // Reply (quote), copy; own messages also edit and delete.
         IconButton {
@@ -84,39 +97,6 @@ Item {
                 MenuLine { visible: msg.mine }
                 MenuEntry { visible: msg.mine; glyph: "edit"; text: qsTr("Edit"); onTriggered: msg.app.editMessage(msg.id, msg.content) }
                 MenuEntry { visible: msg.mine; glyph: "delete"; text: qsTr("Delete"); onTriggered: msg.app.confirmDelete(msg.id) }
-            }
-        }
-    }
-
-    // The quick reactions, over the bubble's corner: from the React button and the add-reaction chip.
-    QQC2.Popup {
-        id: picker
-        x: msg.mine ? bubble.x + bubble.width - width : bubble.x
-        y: bubble.y - height - theme.smallSpacing
-        padding: theme.smallSpacing
-        background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
-        contentItem: Row {
-            spacing: theme.smallSpacing
-            Repeater {
-                model: backend.quickReactions()
-                delegate: QQC2.AbstractButton {
-                    id: emoji
-                    required property var modelData
-                    implicitWidth: theme.controlHeight
-                    implicitHeight: theme.controlHeight
-                    hoverEnabled: true
-                    onClicked: {
-                        backend.toggleReaction(msg.id, modelData.key)
-                        picker.close()
-                    }
-                    contentItem: QQC2.Label {
-                        text: emoji.modelData.emoji
-                        font.pixelSize: theme.largeTextSize
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    background: Rectangle { radius: theme.radius; color: emoji.hovered ? theme.hover : "transparent" }
-                }
             }
         }
     }
@@ -404,7 +384,7 @@ Item {
                 leftPadding: theme.spacing + 2
                 rightPadding: theme.spacing + 2
                 hoverEnabled: true
-                onClicked: backend.toggleReaction(msg.id, modelData.key)
+                onClicked: msg.react(modelData.key)
                 background: Rectangle {
                     radius: height / 2
                     color: chip.modelData.mine ? theme.accentSoft : (chip.hovered ? theme.raised : theme.panel)
@@ -446,10 +426,11 @@ Item {
             }
         }
         QQC2.AbstractButton {
+            id: addReaction
             implicitHeight: theme.controlHeight
             implicitWidth: implicitHeight + theme.spacing
             hoverEnabled: true
-            onClicked: picker.open()
+            onClicked: msg.pickReaction(addReaction)
             background: Rectangle {
                 radius: height / 2
                 color: parent.hovered ? theme.raised : theme.panel

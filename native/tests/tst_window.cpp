@@ -19,6 +19,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "emojicatalog.h"
 #include "backend.h"
 #include "chatparser.h"
 #include "models.h"
@@ -92,6 +93,7 @@ class WindowTest : public QObject
     MessageModel messages;
     MessageModel thread;
     MessageModel chatHits;
+    EmojiCatalog *emojis = nullptr;
 
     // A named item of the window; a missing one is a failure, never a crash.
     QQuickItem *item(const char *name) const
@@ -251,6 +253,8 @@ private slots:
         engine->rootContext()->setContextProperty("theme", theme);
         preferences = new Preferences(files.filePath("settings.ini"), this);
         engine->rootContext()->setContextProperty("preferences", preferences);
+        emojis = new EmojiCatalog(files.filePath("settings.ini"), {}, this);
+        engine->rootContext()->setContextProperty("emojis", emojis);
         engine->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml")));
         QVERIFY(!engine->rootObjects().isEmpty());
         window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
@@ -388,6 +392,64 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 1)));
         QVERIFY(QMetaObject::invokeMethod(row, "like"));
         QVERIFY(backend->property("calls").toStringList().filter("react:").isEmpty());
+    }
+
+    void theEmojiPickerOpensAtTheReactButtonAndFindsWhatIsTyped()
+    {
+        // React: the picker opens beside the button, its search focused; typed words find Teams'
+        // emoji and Enter reacts with the first. The quick row is the learned one (👍 ❤️ 😆 😮 to
+        // start), and the message box's emoji button puts the pick in the text.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_VERIFY(shown("messageList"));
+        backend->setProperty("calls", QVariantList());
+        QQuickItem *row = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 2)));
+        QVERIFY(row);
+        QTest::mouseMove(window, row->mapToScene(QPointF(row->width() / 3, row->height() / 2)).toPoint());
+        QQuickItem *react = nullptr;
+        QTRY_VERIFY([&] {
+            for (QQuickItem *b : row->findChildren<QQuickItem *>("reactButton")) if (b->isVisible()) react = b;
+            return react != nullptr;
+        }());
+        const QPointF button = react->mapToScene(QPointF(react->width() / 2, react->height() / 2));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, button.toPoint());
+        QTRY_VERIFY(shown("emojiSearch"));
+        QQuickItem *search = item("emojiSearch");
+        QTRY_VERIFY(search->hasActiveFocus());
+        // Beside the button: the picker's nearest corner within a few rows of it.
+        QQuickItem *grid = item("emojiGrid");
+        const QRectF picker = QRectF(search->mapToScene(QPointF(0, 0)), grid->mapToScene(QPointF(grid->width(), grid->height())));
+        const qreal dx = qMax(0.0, qMax(picker.left() - button.x(), button.x() - picker.right()));
+        const qreal dy = qMax(0.0, qMax(picker.top() - button.y(), button.y() - picker.bottom()));
+        QVERIFY2(dx < 60 && dy < 120, qPrintable(QString("picker %1,%2 %3x%4, button %5,%6").arg(picker.x()).arg(picker.y())
+                                                       .arg(picker.width()).arg(picker.height()).arg(button.x()).arg(button.y())));
+        int quickShown = 0;
+        for (QQuickItem *c : item("emojiQuick")->childItems()) quickShown += c->isVisible() && c->width() > 0;
+        QCOMPARE(quickShown, 4);
+        QVariantList quick = emojis->quick();
+        QStringList quickKeys;
+        for (const auto &q : quick) quickKeys << q.toMap().value("key").toString();
+        QCOMPARE(quickKeys, (QStringList{"like", "heart", "laugh", "surprised"}));
+        screenshot("emoji-picker");
+        for (const char c : QByteArray("fire")) QTest::keyClick(window, c);
+        QTRY_COMPARE(emojis->query(), QStringLiteral("fire"));
+        screenshot("emoji-picker-search");
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_COMPARE(backend->property("calls").toStringList().filter("react:").value(0), QStringLiteral("react:m4:fire"));
+        QTRY_VERIFY(!shown("emojiSearch"));
+        QCOMPARE(emojis->query(), QString());
+
+        // The message box: the pick goes into the text at the cursor.
+        QQuickItem *emojiButton = item("composerEmojiButton");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, emojiButton->mapToScene(QPointF(emojiButton->width() / 2, emojiButton->height() / 2)).toPoint());
+        QTRY_VERIFY(shown("emojiSearch") && item("emojiSearch")->hasActiveFocus());
+        for (const char c : QByteArray("party popper")) QTest::keyClick(window, c);
+        QTRY_VERIFY(emojis->count() > 0);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(item("composerInput")->property("text").toString().contains(QStringLiteral("🎉")));
+        QTRY_VERIFY(!shown("emojiSearch"));
+        item("composerInput")->setProperty("text", "");
+        QTest::keyClick(window, Qt::Key_Escape);
     }
 
     void aMenuEntryShowsTheStateItStandsFor()

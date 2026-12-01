@@ -234,6 +234,12 @@ QQC2.ApplicationWindow {
     NewChatDialog { id: newChatDialog }
     PersonCard { id: personCard }
     ImageViewer { id: imageViewer }
+    // The emoji picker of every React button and of the message box: opened at `anchor`, it
+    // calls `callback(key, emoji)` with the pick (EmojiPicker.qml).
+    EmojiPicker { id: emojiPicker }
+    function pickEmoji(anchor, towardStart, callback) { emojiPicker.show(anchor, towardStart, callback) }
+    // The button the picker is open at (its message keeps its tools shown meanwhile), or null.
+    readonly property var emojiAnchor: emojiPicker.opened ? emojiPicker.parent : null
     NewMeetingDialog { id: newMeetingDialog }
     function showImage(url, remote) { imageViewer.show(url, remote) }
     function showPerson(mri) { if (mri) personCard.show(mri) }

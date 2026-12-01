@@ -39,6 +39,10 @@ add_library(omateams_core STATIC
     src/connection.h
     src/content.cpp
     src/content.h
+    src/emojicatalog.cpp
+    src/emojicatalog.h
+    # Teams' emoji list for the picker (refreshed by tools/update-emoticons.py).
+    data/data.qrc
     src/mediacache.cpp
     src/mediacache.h
     src/mediadevices.cpp

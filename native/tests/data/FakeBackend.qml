@@ -113,10 +113,6 @@ QtObject {
     // The animated version, a GIF, when the test sets one.
     property string animatedFile: ""
     function reactionPicture(key, animated) { return key.indexOf(";") < 0 ? "" : (animated && animatedFile !== "" ? animatedFile : pictureFile) }
-    function quickReactions() {
-        return [{ key: "like", emoji: "👍" }, { key: "heart", emoji: "❤️" }, { key: "laugh", emoji: "😆" },
-                { key: "surprised", emoji: "😮" }, { key: "sad", emoji: "😢" }, { key: "angry", emoji: "😡" }]
-    }
     function personInfo(mri) { return { name: "Ada Lovelace", jobTitle: "Analyst", department: "Engines", email: "ada@example.com" } }
 
     signal currentConversationChanged()

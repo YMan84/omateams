@@ -16,6 +16,7 @@
 #include <QTranslator>
 #include <QQuickWindow>
 
+#include "emojicatalog.h"
 #include "backend.h"
 #include "desktopintegration.h"
 #include "instance.h"
@@ -108,6 +109,7 @@ int main(int argc, char *argv[])
 
     Backend backend;
     DesktopIntegration desktop;
+    EmojiCatalog emojis;
     // Closing the window keeps the app in the tray (notifications and push keep working).
     app.setQuitOnLastWindowClosed(false);
 
@@ -116,6 +118,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
     engine.rootContext()->setContextProperty(QStringLiteral("preferences"), &preferences);
+    engine.rootContext()->setContextProperty(QStringLiteral("emojis"), &emojis);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));
     if (!engine.rootObjects().isEmpty())

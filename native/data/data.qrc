@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/OmaTeams/data">
+    <file>emoticons.json</file>
+  </qresource>
+</RCC>
