@@ -1,5 +1,6 @@
 #include "content.h"
 
+#include <QUuid>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -24,6 +25,36 @@ QString htmlToText(const QString &html)
 }
 
 namespace {
+// Web addresses in HTML-escaped text, set aside as placeholders (U+E400 on) and kept in `links`, so
+// formatting does not touch them; restoreLinks puts them back as links, as Teams sends one
+// (OST docs/spec/messages-and-composer.md, "Insert link"). "&amp;" in an address stays, right
+// for an href too; an address ends before an escaped quote or bracket and its closing punctuation.
+QString setLinksAside(const QString &escaped, QStringList &links)
+{
+    static const QRegularExpression url(QStringLiteral("https?://[^\\s<>\"]+"));
+    static const QRegularExpression entityEnd(QStringLiteral("&(quot|gt|lt|#39|apos);?.*$"));
+    QString out;
+    qsizetype from = 0;
+    for (auto it = url.globalMatch(escaped); it.hasNext() && links.size() < 1000;) {
+        const auto m = it.next();
+        if (m.capturedStart() < from) continue;
+        QString link = m.captured();
+        link.remove(entityEnd);
+        while (!link.isEmpty() && QStringLiteral(".,;:!?)]'").contains(link.back())) link.chop(1);
+        if (link.size() <= 8) continue; // "https://" alone
+        out += escaped.mid(from, m.capturedStart() - from) + QChar(char16_t(0xE400 + links.size()));
+        links << link;
+        from = m.capturedStart() + link.size();
+    }
+    return out + escaped.mid(from);
+}
+void restoreLinks(QString &text, const QStringList &links)
+{
+    for (int i = 0; i < links.size(); ++i)
+        text.replace(QChar(char16_t(0xE400 + i)),
+                     QStringLiteral("<a href=\"%1\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"%1\">%1</a>").arg(links[i]));
+}
+
 // Inline markup of one line, on text that is already HTML-escaped: `code`, **bold**, ~~strike~~,
 // *italic* and _italic_. A marker must touch the text it wraps (so "2 * 3 * 4" stays as it is) and
 // the single ones must not touch a word character outside (so snake_case_names stay as they are).
@@ -35,7 +66,8 @@ QString inlineMarkdown(const QString &escaped)
     static const QRegularExpression strike(QStringLiteral("~~(?=\\S)(.+?)(?<=\\S)~~"));
     static const QRegularExpression italicStar(QStringLiteral("(?<![\\w*])\\*(?=[^\\s*])(.+?)(?<=[^\\s*])\\*(?![\\w*])"));
     static const QRegularExpression italicUnderscore(QStringLiteral("(?<!\\w)_(?=[^\\s_])(.+?)(?<=[^\\s_])_(?!\\w)"));
-    // Code spans are set aside first, so what is inside them is not formatted.
+    // Code spans are set aside first, so what is inside them is not formatted; then web addresses,
+    // which go out as links (an address's "_" or "*" is no formatting either).
     QStringList codes;
     QString text;
     qsizetype last = 0;
@@ -46,12 +78,15 @@ QString inlineMarkdown(const QString &escaped)
         last = m.capturedEnd();
     }
     text += escaped.mid(last);
+    QStringList links;
+    text = setLinksAside(text, links);
     text.replace(boldItalic, QStringLiteral("<b><i>\\1</i></b>"));
     text.replace(bold, QStringLiteral("<b>\\1</b>"));
     text.replace(strike, QStringLiteral("<s>\\1</s>"));
     text.replace(italicStar, QStringLiteral("<i>\\1</i>"));
     text.replace(italicUnderscore, QStringLiteral("<i>\\1</i>"));
     for (int i = 0; i < codes.size(); ++i) text.replace(QChar(char16_t(0xE000 + i)), QStringLiteral("<code>%1</code>").arg(codes[i]));
+    restoreLinks(text, links);
     // Markers that cross each other ("**a *b** c*") would give tags in the wrong order: then the
     // line is left as it was typed.
     static const QRegularExpression markup(QStringLiteral("<(/?)(b|i|s|code)>"));
@@ -59,10 +94,38 @@ QString inlineMarkdown(const QString &escaped)
     for (auto it = markup.globalMatch(text); it.hasNext();) {
         const auto m = it.next();
         if (m.captured(1).isEmpty()) open << m.captured(2);
-        else if (open.isEmpty() || open.takeLast() != m.captured(2)) return escaped;
+        else if (open.isEmpty() || open.takeLast() != m.captured(2)) { open << QStringLiteral("x"); break; }
     }
-    return open.isEmpty() ? text : escaped;
+    if (!open.isEmpty()) {
+        // Unbalanced formatting: the line as typed, its addresses still links.
+        QStringList plainLinks;
+        QString plain = setLinksAside(escaped, plainLinks);
+        restoreLinks(plain, plainLinks);
+        return plain;
+    }
+    return text;
 }
+}
+
+QString codeBlockHtml(const QString &code, const QString &language)
+{
+    // Teams' own code block (OST docs/spec/message-types.md): an empty CodeBlockEditor paragraph,
+    // then the code in a <pre class="language-…"> tied to it, so Teams shows a code block. The
+    // language after the opening ``` is kept when it is one of Teams' (else plain text).
+    static const QSet<QString> languages{
+        "bash", "c", "cpp", "csharp", "css", "dart", "dockerfile", "go", "graphql", "html", "java", "javascript", "json",
+        "kotlin", "lua", "markdown", "objectivec", "perl", "php", "powershell", "python", "r", "ruby", "rust", "scala",
+        "scss", "shell", "sql", "swift", "typescript", "vbnet", "xml", "yaml"};
+    static const QHash<QString, QString> aliases{{"sh", "bash"}, {"zsh", "bash"}, {"js", "javascript"}, {"ts", "typescript"},
+                                                  {"py", "python"}, {"c++", "cpp"}, {"cs", "csharp"}, {"yml", "yaml"},
+                                                  {"ps1", "powershell"}, {"rs", "rust"}, {"md", "markdown"}};
+    QString id = language.toLower();
+    id = aliases.value(id, id);
+    if (!languages.contains(id)) id = QStringLiteral("plaintext");
+    const QString block = QStringLiteral("codeBlockEditor-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+    return QStringLiteral("<p itemtype=\"http://schema.skype.com/CodeBlockEditor\" id=\"x_%1\">&nbsp;</p>"
+                          "<pre class=\"language-%2\" itemid=\"%1\"><code>%3</code></pre>")
+        .arg(block, id, code.toHtmlEscaped());
 }
 
 QString textToHtml(const QString &text)
@@ -89,7 +152,7 @@ QString textToHtml(const QString &text)
             flushPlain();
             QStringList code;
             for (++i; i < lines.size() && !lines[i].trimmed().startsWith(QLatin1String("```")); ++i) code << lines[i];
-            html += QStringLiteral("<pre>%1</pre>").arg(code.join(QLatin1Char('\n')).toHtmlEscaped());
+            html += codeBlockHtml(code.join(QLatin1Char('\n')), line.trimmed().mid(3).trimmed());
             continue;
         }
         QRegularExpressionMatch m;
@@ -143,6 +206,10 @@ ParsedContent parseContent(const QString &source)
     static const QRegularExpression author(QStringLiteral("<strong\\b[^>]*>(.*?)</strong>"), QRegularExpression::DotMatchesEverythingOption);
     static const QRegularExpression preview(QStringLiteral("<p\\b[^>]*itemprop=\"preview\"[^>]*>(.*?)</p>"), QRegularExpression::DotMatchesEverythingOption);
     QString html = source;
+    // Teams' code block starts with an empty CodeBlockEditor paragraph: not drawn (as in Teams).
+    static const QRegularExpression codeBlockMarker(QStringLiteral("<p\\b[^>]*schema\\.skype\\.com/CodeBlockEditor[^>]*>.*?</p>"),
+                                                    QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption);
+    html.remove(codeBlockMarker);
     if (const auto q = reply.match(html); q.hasMatch()) {
         const QString inner = q.captured(2);
         result.quoteFrom = htmlToText(author.match(inner).captured(1)).trimmed();

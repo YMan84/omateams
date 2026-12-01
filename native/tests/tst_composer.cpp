@@ -1,5 +1,7 @@
 // The message composer (qml/Composer.qml) in a QML engine with a stand-in backend:
 // files wait as attachments until Enter, and never follow the user to another chat.
+#include "markdownhighlighter.h"
+
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -65,6 +67,7 @@ private slots:
     void initTestCase()
     {
         QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
+        qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("preferences", &preferences);
@@ -126,6 +129,78 @@ private slots:
         QCOMPARE(attachments().size(), 1);
         composer->setProperty("target", "chat-b");
         QCOMPARE(attachments().size(), 0);
+    }
+
+    // --- code blocks ------------------------------------------------------------------------
+
+    QQuickItem *input() const { return composer->findChild<QQuickItem *>("composerInput"); }
+    void focusInput()
+    {
+        QTRY_VERIFY(window.isExposed());
+        window.requestActivate();
+        QMetaObject::invokeMethod(composer, "focusInput");
+        QTRY_VERIFY(input()->hasActiveFocus());
+    }
+
+    void theCodeButtonPutsTheSelectedLinesInABlock()
+    {
+        typeInto("before\nls -la\ncat x\nafter");
+        // "ls" to "ca": the two whole lines go in, the fences on lines of their own.
+        const QString text = input()->property("text").toString();
+        QVERIFY(QMetaObject::invokeMethod(input(), "select", Q_ARG(int, int(text.indexOf("ls"))), Q_ARG(int, int(text.indexOf("cat") + 2))));
+        QVERIFY(QMetaObject::invokeMethod(composer, "insertCodeBlock"));
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("before\n```\nls -la\ncat x\n```\nafter"));
+    }
+
+    void withNothingSelectedAnEmptyBlockStartsAtTheCursor()
+    {
+        typeInto("look:");
+        input()->setProperty("cursorPosition", 5);
+        QVERIFY(QMetaObject::invokeMethod(composer, "insertCodeBlock"));
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("look:\n```\n\n```"));
+        QCOMPARE(input()->property("cursorPosition").toInt(), 10); // on the empty line inside
+        QVERIFY(composer->property("visible").toBool());
+        QVariant inside;
+        QVERIFY(QMetaObject::invokeMethod(composer, "inCodeBlock", Q_RETURN_ARG(QVariant, inside)));
+        QVERIFY(inside.toBool());
+    }
+
+    void enterInsideACodeBlockAddsALineAndCtrlEnterSends()
+    {
+        focusInput();
+        QSignalSpy sent(composer, SIGNAL(send(QString)));
+        // Ctrl+Shift+C starts a block; Enter in it adds a line, not a message.
+        QTest::keyClick(&window, Qt::Key_C, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("```\n\n```"));
+        for (const char c : QByteArray("ls")) QTest::keyClick(&window, c);
+        QTest::keyClick(&window, Qt::Key_Return);
+        QCOMPARE(sent.count(), 0);
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("```\nls\n\n```"));
+        // Ctrl+Enter sends from anywhere.
+        QTest::keyClick(&window, Qt::Key_Return, Qt::ControlModifier);
+        QCOMPARE(sent.count(), 1);
+        QCOMPARE(sent.first().first().toString(), QStringLiteral("```\nls\n\n```"));
+        // Outside a block Enter sends, as before.
+        typeInto("hi");
+        input()->setProperty("cursorPosition", 2);
+        QTest::keyClick(&window, Qt::Key_Return);
+        QCOMPARE(sent.count(), 2);
+    }
+
+    void theButtonsAndSendAreInsideTheCard()
+    {
+        QQuickItem *card = composer->findChild<QQuickItem *>("composerCard");
+        QVERIFY(card);
+        const QRectF frame(card->mapToScene(QPointF(0, 0)), card->size());
+        for (const char *name : {"composerInput", "composerEmojiButton", "codeBlockButton", "sendButton"}) {
+            QQuickItem *i = composer->findChild<QQuickItem *>(name);
+            QVERIFY2(i && i->isVisible(), name);
+            const QRectF r(i->mapToScene(QPointF(0, 0)), i->size());
+            QVERIFY2(frame.contains(r), qPrintable(QString("%1 outside the card").arg(name)));
+        }
+        // Text first, Send last.
+        QVERIFY(composer->findChild<QQuickItem *>("composerInput")->mapToScene(QPointF(0, 0)).x()
+                < composer->findChild<QQuickItem *>("sendButton")->mapToScene(QPointF(0, 0)).x());
     }
 
     // --- sending ----------------------------------------------------------------------------

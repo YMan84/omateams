@@ -45,6 +45,9 @@ there. No test checks the translations.
     `src/messagestore.*`: every message fetched, in SQLite (`~/.local/share/omateams/omateams/messages.db`,
     mode 600, deleted on sign-out), with no cap, a channel's posts and replies side by side (`root_id`), and
     FTS5 trigram search; opening a conversation and scrolling up offline read from it;
+    `src/markdownhighlighter.*`: colors the message box's plain text as `textToHtml` will send it (code
+    blocks, `code`, web addresses); `textToHtml` sends a ``` block in Teams' own code-block format
+    (`codeBlockHtml`: the CodeBlockEditor paragraph and `<pre class="language-…">`) and web addresses as links;
     `src/emojicatalog.*`: the emoji picker's list, Teams' own (`data/emoticons.json`, refreshed by
     `tools/update-emoticons.py`, so reactions go out with ids every Teams client shows), its search, and
     the quick reactions learned from use (`EmojiUsage`: points fading by half in 30 days, Teams'
@@ -89,7 +92,7 @@ there. No test checks the translations.
 ## Tests: the regression suite
 
 Qt Test executables in `native/tests/` (`tst_content`, `tst_chatparser`, `tst_models`,
-`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_historycrawler`, `tst_emojicatalog`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
+`tst_statecache`, `tst_trouterframes`, `tst_calljson`, `tst_sdpdialect`, `tst_caches`, `tst_teamsclient`, `tst_oauth`, `tst_websignin`, `tst_signinhelper`, `tst_fileuploader`, `tst_composer`, `tst_presence`, `tst_mediadevices`, `tst_settingspage`, `tst_imageviewer`, `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_historycrawler`, `tst_emojicatalog`, `tst_markdownhighlighter`, `tst_window`, `tst_desktopintegration`, `tst_callengine` (opt-in), `tst_backendlogic`, `tst_demo`, plus `qml_syntax`; see `native/tests/README.md`), run by ctest; built by default:
 
     cmake -S native -B native/build && cmake --build native/build
     ctest --test-dir native/build --output-on-failure

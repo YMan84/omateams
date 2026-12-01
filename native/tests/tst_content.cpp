@@ -172,7 +172,7 @@ private slots:
         QTest::newRow("a product") << "2 * 3 * 4 = 24";
         QTest::newRow("stars inside words") << "5*3 and 2*4";
         QTest::newRow("snake case") << "use my_variable_name here";
-        QTest::newRow("a path with underscores") << "see https://example.com/a_b_c/d_e_f";
+        QTest::newRow("a path with underscores") << "see /srv/example/a_b_c/d_e_f";
         QTest::newRow("markers with spaces inside") << "** not bold ** and * not italic *";
         QTest::newRow("a single marker") << "a * b and c_ and ~ d";
         QTest::newRow("an empty pair") << "**** and ``";
@@ -219,9 +219,57 @@ private slots:
 
     void codeBlocks()
     {
-        QCOMPARE(textToHtml("```\nint a = 1;\nif (a < 2) {}\n```"), QStringLiteral("<pre>int a = 1;\nif (a &lt; 2) {}</pre>"));
-        QCOMPARE(textToHtml("text\n```cpp\nx\n```\nmore"), QStringLiteral("<p>text</p><pre>x</pre><p>more</p>")); // the language is ignored
-        QCOMPARE(textToHtml("```\nnever closed\n**not bold**"), QStringLiteral("<pre>never closed\n**not bold**</pre>"));
+        // Teams' own code block: an empty CodeBlockEditor paragraph, then <pre class="language-…"
+        // itemid> with the code, tied by one id (OST docs/spec/message-types.md).
+        static const QRegularExpression block(QStringLiteral(
+            "^<p itemtype=\"http://schema.skype.com/CodeBlockEditor\" id=\"x_(codeBlockEditor-[0-9a-f-]{36})\">&nbsp;</p>"
+            "<pre class=\"language-([a-z]+)\" itemid=\"\\1\"><code>(.*)</code></pre>$"),
+            QRegularExpression::DotMatchesEverythingOption);
+        auto m = block.match(textToHtml("```\nint a = 1;\nif (a < 2) {}\n```"));
+        QVERIFY(m.hasMatch());
+        QCOMPARE(m.captured(2), QString("plaintext"));
+        QCOMPARE(m.captured(3), QString("int a = 1;\nif (a &lt; 2) {}"));
+        // The language after the fence, when Teams knows it (an alias too); plain text otherwise.
+        QCOMPARE(block.match(textToHtml("```python\nx\n```")).captured(2), QString("python"));
+        QCOMPARE(block.match(textToHtml("```sh\nls\n```")).captured(2), QString("bash"));
+        QCOMPARE(block.match(textToHtml("```klingon\nx\n```")).captured(2), QString("plaintext"));
+        // Text around it stays paragraphs; an unclosed block runs to the end, unformatted.
+        const QString around = textToHtml("text\n```cpp\nx\n```\nmore");
+        QVERIFY(around.startsWith("<p>text</p><p itemtype="));
+        QVERIFY(around.endsWith("<code>x</code></pre><p>more</p>"));
+        QCOMPARE(block.match(textToHtml("```\nnever closed\n**not bold**")).captured(3), QString("never closed\n**not bold**"));
+        // Two blocks get two ids.
+        const QString two = textToHtml("```\na\n```\n```\nb\n```");
+        QCOMPARE(two.count("CodeBlockEditor"), 2);
+    }
+
+    void aReceivedCodeBlocksMarkerParagraphIsNotShown()
+    {
+        const ParsedContent p = parseContent(codeBlockHtml("echo hi", "bash"));
+        QCOMPARE(p.text, QString("echo hi"));
+        QVERIFY(!p.richText.contains("CodeBlockEditor"));
+        QVERIFY(p.richText.contains("<pre"));
+    }
+
+    void webAddressesGoOutAsLinks()
+    {
+        const auto link = [](const QString &url) {
+            return QStringLiteral("<a href=\"%1\" rel=\"noreferrer noopener\" target=\"_blank\" title=\"%1\">%1</a>").arg(url);
+        };
+        QCOMPARE(textToHtml("see https://example.com/runs/42"), "<p>see " + link("https://example.com/runs/42") + "</p>");
+        // An address's "_", "*" and "&" are no formatting; closing punctuation and quotes are not part of it.
+        QCOMPARE(textToHtml("https://x.com/a_b_c?q=1&r=*2*"), "<p>" + link("https://x.com/a_b_c?q=1&amp;r=*2*") + "</p>");
+        QCOMPARE(textToHtml("(see https://x.com/page)."), "<p>(see " + link("https://x.com/page") + ").</p>");
+        QCOMPARE(textToHtml("\"https://x.com\" and <https://y.com>"),
+                 "<p>&quot;" + link("https://x.com") + "&quot; and &lt;" + link("https://y.com") + "&gt;</p>");
+        // Formatting around an address still works; in a list, a quote and crossed markers too.
+        QCOMPARE(textToHtml("**look** https://x.com"), "<p><b>look</b> " + link("https://x.com") + "</p>");
+        QCOMPARE(textToHtml("- https://x.com"), "<ul><li>" + link("https://x.com") + "</li></ul>");
+        QCOMPARE(textToHtml("**a *b** https://x.com c*"), "<p>**a *b** " + link("https://x.com") + " c*</p>");
+        // Inside code it stays code.
+        QCOMPARE(textToHtml("`https://x.com`"), QStringLiteral("<p><code>https://x.com</code></p>"));
+        QVERIFY(!textToHtml("```\nhttps://x.com\n```").contains("<a "));
+        QCOMPARE(textToHtml("https://"), QStringLiteral("<p>https://</p>"));
     }
 
     void lineBreaksOfPlainTextAreAsBefore()
@@ -277,6 +325,7 @@ private slots:
         QTest::newRow("plain lines") << "one\ntwo\nthree";
         QTest::newRow("a mix") << "intro\n- a\n- b\n> q\nend";
         QTest::newRow("accents and symbols") << "è così: 5 < 6 & \"quoted\"";
+        QTest::newRow("a link") << "see https://example.com/a_b?x=1&y=2";
     }
     void editingDoesNotLoseTheFormatting()
     {
@@ -286,7 +335,9 @@ private slots:
         const QString html = textToHtml(typed);
         const QString back = htmlToMarkdown(html);
         QCOMPARE(back, typed);
-        QCOMPARE(textToHtml(back), html);
+        // (A code block's id is new each time it is sent.)
+        static const QRegularExpression id(QStringLiteral("codeBlockEditor-[0-9a-f-]{36}"));
+        QCOMPARE(QString(textToHtml(back)).replace(id, "codeBlockEditor-id"), QString(html).replace(id, "codeBlockEditor-id"));
     }
 
     void linkify_data()

@@ -16,6 +16,7 @@
 #include <QTranslator>
 #include <QQuickWindow>
 
+#include "markdownhighlighter.h"
 #include "emojicatalog.h"
 #include "backend.h"
 #include "desktopintegration.h"
@@ -106,6 +107,7 @@ int main(int argc, char *argv[])
     Preferences preferences;
 
     qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
+    qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
 
     Backend backend;
     DesktopIntegration desktop;

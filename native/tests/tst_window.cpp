@@ -19,6 +19,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include "markdownhighlighter.h"
 #include "emojicatalog.h"
 #include "backend.h"
 #include "chatparser.h"
@@ -211,6 +212,7 @@ private slots:
     {
         QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
+        qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
         writeColors(themeDir.path(), kDark);
         theme = new Theme(themeDir.path(), this);
         theme->setRadius(8);
@@ -521,6 +523,35 @@ private slots:
         screenshot("emoji-picker-own-message");
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!shown("emojiSearch"));
+    }
+
+    void theMessageBoxFloatsOverTheBottomOfTheChat()
+    {
+        // A card in from the chat's edges (in line with the bubbles), its placeholder naming the chat.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QQuickItem *card = item("composerCard");
+        QQuickItem *chat = item("chat");
+        QTRY_VERIFY(card->isVisible() && card->height() > 0);
+        const QRectF c(card->mapToItem(chat, QPointF(0, 0)), card->size());
+        QVERIFY2(chat->height() - c.bottom() >= 10, qPrintable(QString("%1 px from the bottom").arg(chat->height() - c.bottom())));
+        QVERIFY(c.left() >= 40 && chat->width() - c.right() >= 10);
+        QCOMPARE(item("composerInput")->property("placeholderText").toString(), QStringLiteral("Message in Project Falcon"));
+        // One person: "Message Ada Lovelace".
+        const QVariant members = backend->property("currentMembers");
+        backend->setProperty("currentMembers", QVariantList{QVariantMap{{"name", "Ada Lovelace"}, {"mri", "8:orgid:ada"}}});
+        selectChat("19:ada@unq.gbl.spaces", "Ada Lovelace");
+        QTRY_COMPARE(item("composerInput")->property("placeholderText").toString(), QStringLiteral("Message Ada Lovelace"));
+        backend->setProperty("currentMembers", members);
+        // A code block being written, colored as it will be sent.
+        item("composerInput")->setProperty("text", "see https://ci.example.com/runs/42 and `make`\n```bash\nansible-playbook site.yml\n```");
+        // The box grew: the newest message is still in full view above it.
+        QQuickItem *list = item("messageList");
+        QQuickItem *newest = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, newest), Q_ARG(int, 0)) && newest);
+        QTRY_VERIFY2(newest->mapToItem(list, QPointF(0, newest->height())).y() <= list->height() + 1,
+                     qPrintable(QString("newest ends at %1 of %2").arg(newest->mapToItem(list, QPointF(0, newest->height())).y()).arg(list->height())));
+        screenshot("message-box-code");
+        item("composerInput")->setProperty("text", "");
     }
 
     void aMenuEntryShowsTheStateItStandsFor()

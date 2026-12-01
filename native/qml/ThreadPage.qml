@@ -62,8 +62,6 @@ Item {
             }
         }
 
-        Divider { Layout.fillWidth: true }
-
         // The message being quoted in the next one (Teams "reply").
         Banner {
             Layout.fillWidth: true
@@ -79,10 +77,14 @@ Item {
             id: composer
             target: backend.currentConversationId + "/" + backend.currentThreadId
             Layout.fillWidth: true
-            Layout.margins: theme.spacing
+            // Floating over the bottom of the thread, as the chat's.
+            Layout.leftMargin: theme.largeSpacing
+            Layout.rightMargin: theme.largeSpacing
+            Layout.topMargin: theme.smallSpacing
+            Layout.bottomMargin: theme.largeSpacing
             enabled: backend.state === Backend.Connected
             placeholderText: backend.state !== Backend.Connected ? qsTr("Connecting… you can write once it is connected")
-                : qsTr("Reply (Shift+Enter for a new line)")
+                : qsTr("Reply")
             inThread: true
             onSend: text => backend.sendReply(text)
         }

@@ -32,6 +32,9 @@ QString htmlToText(const QString &html);
 // **bold**, *italic* or _italic_, ~~strike~~, `code`, ``` code blocks ```, "- " and "1. " lists and
 // "> " quotes; everything else is text (escaped), one <p> with <br> for the line breaks.
 QString textToHtml(const QString &text);
+// A code block as Teams sends it (the CodeBlockEditor paragraph and <pre class="language-…"><code>),
+// `language` one of Teams' ids or an alias ("py", "sh"), plain text otherwise.
+QString codeBlockHtml(const QString &code, const QString &language = {});
 // The opposite, for editing a message: the HTML of a message (as our own and the sanitized
 // ones are) back to the markup above, so editing does not lose the formatting.
 QString htmlToMarkdown(const QString &html);

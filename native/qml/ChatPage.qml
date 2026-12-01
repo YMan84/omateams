@@ -169,6 +169,13 @@ Item {
                 onClicked: backend.jumpToNewest()
             }
 
+            // At the newest message when the list gets shorter (the message box grows with its lines):
+            // it stays there, instead of the newest sliding under the box.
+            property bool atNewest: true
+            onMovementEnded: atNewest = atYEnd
+            onContentYChanged: if (!moving) atNewest = atYEnd
+            onHeightChanged: if (atNewest) Qt.callLater(() => messages.positionViewAtBeginning())
+
             // Showing a stretch of older history (a jump): reaching the bottom loads the next messages.
             onAtYEndChanged: if (atYEnd && backend.awayFromNewest && backend.chatFilter === "") backend.loadNewer()
 
@@ -205,8 +212,6 @@ Item {
             elide: Text.ElideRight
         }
 
-        Divider { Layout.fillWidth: true }
-
         // The service refuses this chat's messages: we are no longer in it (removed, or the chat was recreated).
         Banner {
             Layout.fillWidth: true
@@ -230,16 +235,21 @@ Item {
             closable: true
             onClosed: backend.clearQuote()
         }
+        // Floating over the bottom of the chat, as in Teams: in line with the messages' bubbles.
         Composer {
             id: composer
             target: backend.currentConversationId
             Layout.fillWidth: true
-            Layout.margins: theme.spacing
+            Layout.leftMargin: theme.largeSpacing + theme.avatarSize + theme.spacing
+            Layout.rightMargin: theme.largeSpacing
+            Layout.topMargin: theme.smallSpacing
+            Layout.bottomMargin: theme.largeSpacing
             // Nothing can be sent before the connection is up: the box waits, and says so.
             enabled: backend.currentConversationId !== "" && !backend.currentChatRemoved && backend.state === Backend.Connected
+            // As Teams: "Message in DEVOPS" (a group or a channel), "Message Sean" (one person).
             placeholderText: backend.state !== Backend.Connected ? qsTr("Connecting… you can write once it is connected")
-                : backend.currentIsChannel ? qsTr("New post (Shift+Enter for a new line)")
-                : qsTr("Write a message (Shift+Enter for a new line)")
+                : backend.currentIsChannel || page.groupChat ? qsTr("Message in %1").arg(backend.currentConversationTitle)
+                : qsTr("Message %1").arg(backend.currentConversationTitle)
             onSend: text => backend.sendMessage(text)
         }
     }

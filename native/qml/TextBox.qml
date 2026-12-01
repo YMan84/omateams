@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 
-// A text field of several lines that wraps, framed like InputField.
+// A text field of several lines that wraps, framed like InputField (unless `framed` is false: the
+// message box draws its own frame around the field and its buttons).
 QQC2.TextArea {
     id: area
+    property bool framed: true
     color: theme.text
     placeholderTextColor: theme.faint
     selectionColor: theme.selection
@@ -13,6 +15,7 @@ QQC2.TextArea {
     leftPadding: theme.spacing + 2
     rightPadding: theme.spacing + 2
     background: Rectangle {
+        visible: area.framed
         implicitHeight: theme.controlHeight
         radius: theme.radius
         color: theme.panel
