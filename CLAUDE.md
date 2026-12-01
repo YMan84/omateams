@@ -33,7 +33,10 @@ there. No test checks the translations.
   - `src/nativecall.*` + `src/callengine.*`: native calls (audio, camera, screen sharing),
     see `native/docs/calling-protocol.md`; `src/screencast.*`: the ScreenCast portal.
   - `tests/offer_dump.cpp` (`omateams-offer-test`): prints the SDP offer and runs the
-    camera without calling anyone; the way to check the media pipeline.
+    camera without calling anyone; the way to check the media pipeline. `loop` runs a call
+    between two engines in one process; `share-error` checks that a failing screen share stops
+    only the share (a GStreamer error from the camera or share bin is not a call error, and one
+    from a bin already taken off is ignored: `CallEngine::handleError`).
   - `src/backend.*`: state, notifications, everything QML sees as `backend`.
   - `src/content.*`: Teams message HTML to text/rich text, files (pure functions);
     `src/chatparser.*`: chat service JSON to conversations, messages, reactions, team channels,

@@ -215,6 +215,12 @@ Backend::Backend(QObject *parent) : QObject(parent)
     });
     connect(&m_screenCast, &ScreenCastPortal::failed, this, [this](const QString &message) { setError(message); emit nativeCallChanged(); });
     connect(&m_screenCast, &ScreenCastPortal::closed, this, [this] { m_nativeCall.stopScreenShare(); emit nativeCallChanged(); });
+    // A camera or share that failed during a call: only it stopped, said in the error line.
+    connect(&m_nativeCall, &NativeCall::sourceFailed, this, [this](const QString &message) {
+        if (!m_nativeCall.screenShareEnabled()) m_screenCast.stop();
+        setError(message);
+        emit nativeCallChanged();
+    });
     connect(&m_nativeCall, &NativeCall::activeChanged, this, [this] { if (!m_nativeCall.isActive()) m_screenCast.stop(); });
     connect(&m_trouter, &Trouter::callAgentRequest, this, [this](const QString &url, const QJsonObject &body) {
         m_nativeCall.handleCallback(url, body);
@@ -1582,8 +1588,10 @@ void Backend::startScreenShare()
 
 void Backend::stopScreenShare()
 {
-    m_screenCast.stop();
+    // The share comes off the call before the portal ends its stream: the other way round, the
+    // stream's end ("target not found") reached a share still in the call and ended the call.
     m_nativeCall.stopScreenShare();
+    m_screenCast.stop();
     emit nativeCallChanged();
 }
 

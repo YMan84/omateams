@@ -75,6 +75,8 @@ signals:
     void activeChanged();
     void incomingChanged();
     void videoChanged();
+    // The camera or the screen share failed and was stopped; the call goes on.
+    void sourceFailed(const QString &message);
 
 private:
     void setState(const QString &state);

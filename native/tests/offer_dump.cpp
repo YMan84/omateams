@@ -1,7 +1,7 @@
 // Starts the call engine without any signaling (no TURN, no call) and prints the SDP
 // offer it would send, in the Teams dialect; then turns the camera on and off. A check
 // that the media pipeline negotiates and describes itself as intended, runnable without
-// calling anyone:  QT_FORCE_STDERR_LOGGING=1 ./omateams-offer-test [camera]
+// calling anyone:  QT_FORCE_STDERR_LOGGING=1 ./omateams-offer-test [camera|loop|share-error]
 #include <QCoreApplication>
 #include <QRegularExpression>
 #include <QTimer>
@@ -30,11 +30,50 @@ static int loopback(QCoreApplication &app)
     return app.exec();
 }
 
+// The loopback, with a screen share whose source fails (as the portal's stream does when it
+// ends): the share stops, the call goes on. Once while sharing (one sourceFailed), and once with
+// the share taken off before the error is handled (ignored: the call dropped on this, 2026-11-30).
+static int shareError(QCoreApplication &app)
+{
+    qputenv("OMATEAMS_TEST_SHARE_SOURCE", "filesrc location=/nonexistent/omateams-share-error-test");
+    CallEngine a, b;
+    int sourceFailures = 0;
+    bool callFailed = false;
+    QObject::connect(&a, &CallEngine::offerReady, [&](const QString &sdp) { b.setRemoteOffer(sdp); });
+    QObject::connect(&b, &CallEngine::answerReady, [&](const QString &sdp) { a.setRemoteAnswer(sdp); });
+    QObject::connect(&a, &CallEngine::sourceFailed, [&](const QString &m) { ++sourceFailures; printf("A source failed: %s\n", qPrintable(m)); });
+    for (CallEngine *e : {&a, &b})
+        QObject::connect(e, &CallEngine::failed, [&, e](const QString &m) { callFailed = true; printf("%s CALL FAILED: %s\n", e == &a ? "A" : "B", qPrintable(m)); });
+    QObject::connect(&a, &CallEngine::connectionStateChanged, [&](const QString &s) {
+        if (s != QStringLiteral("connected")) return;
+        QTimer::singleShot(500, &app, [&] {
+            printf("share with a failing source\n");
+            a.startScreenShare(-1, 0);
+        });
+        QTimer::singleShot(2500, &app, [&] {
+            printf("share with a failing source, taken off at once\n");
+            a.startScreenShare(-1, 0);
+            a.stopScreenShare();
+        });
+        QTimer::singleShot(5000, &app, [&] {
+            const bool ok = !callFailed && sourceFailures == 1 && !a.screenShareEnabled();
+            printf("%s: call %s, %d source failure(s), sharing %s\n", ok ? "PASS" : "FAIL", callFailed ? "ended" : "still up",
+                   sourceFailures, a.screenShareEnabled() ? "on" : "off");
+            app.exit(ok ? 0 : 1);
+        });
+    });
+    if (!b.start({}, true, 102, 107, QStringLiteral("42e01f"), 107)) return 1;
+    if (!a.start({})) return 1;
+    QTimer::singleShot(20000, &app, [&] { printf("FAIL: never connected\n"); app.exit(1); });
+    return app.exec();
+}
+
 int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     const bool camera = argc > 1 && QByteArray(argv[1]) == "camera";
     if (argc > 1 && QByteArray(argv[1]) == "loop") return loopback(app);
+    if (argc > 1 && QByteArray(argv[1]) == "share-error") return shareError(app);
     CallEngine engine;
     QObject::connect(&engine, &CallEngine::offerReady, [&](const QString &sdp) {
         QString masked = sdp;

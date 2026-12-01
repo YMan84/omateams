@@ -79,7 +79,8 @@ NativeCall::NativeCall(QObject *parent) : QObject(parent)
         postJson(QStringLiteral("mediaAnswer (renegotiation)"), "POST", m_renegotiationAnswerLink, body);
         m_renegotiationAnswerLink.clear();
     });
-    connect(&m_engine, &CallEngine::failed, this, [this](const QString &m) { finish(tr("Audio error: ") + m); });
+    connect(&m_engine, &CallEngine::failed, this, [this](const QString &m) { finish(tr("Call error: ") + m); });
+    connect(&m_engine, &CallEngine::sourceFailed, this, &NativeCall::sourceFailed);
     connect(&m_engine, &CallEngine::reofferReady, this, [this](const QString &sdp) {
         // Teams web (vX): a renegotiation we start goes to the call's mediaRenegotiation
         // link; the answer comes back on our mediaAnswer link, a refusal on rejection.

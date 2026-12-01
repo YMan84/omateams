@@ -111,7 +111,8 @@ Then "OmaTeams" from the menu, or `omateams`.
   (Microsoft's SDP dialect, video source requests, meetings).
 - `native/tests/offer_dump.cpp` → `omateams-offer-test`: prints the SDP offer, turns the
   camera on, and with `loop` runs a call between two engines in one process, without calling
-  anyone. `cmake --build native/build --target omateams-offer-test`.
+  anyone; `share-error` checks that a screen share whose source fails stops without ending the
+  call. `cmake --build native/build --target omateams-offer-test`.
 - Screenshots: `OMATEAMS_DEMO=1` replaces every name, title and message with made-up ones;
   `OMATEAMS_SCREENSHOT=file.png` (with `OMATEAMS_START_TAB=0..3`) saves the window after
   `OMATEAMS_SCREENSHOT_DELAY` seconds and quits. `docs/screenshots/` was made that way.

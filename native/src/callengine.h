@@ -12,6 +12,7 @@ typedef struct _GstPad GstPad;
 typedef struct _GstPromise GstPromise;
 typedef struct _GstSample GstSample;
 typedef struct _GstCaps GstCaps;
+typedef struct _GstObject GstObject;
 typedef struct _GParamSpec GParamSpec;
 typedef void *gpointer;
 typedef unsigned int guint;
@@ -73,7 +74,10 @@ signals:
     void reofferReady(const QString &sdp);
     void answerReady(const QString &sdp);
     void connectionStateChanged(const QString &state);
+    // The call cannot go on (an error in the audio or the connection).
     void failed(const QString &message);
+    // The camera or the screen share failed and was stopped; the call goes on.
+    void sourceFailed(const QString &message);
     void remoteVideoChanged(bool active);
     void remoteShareChanged(bool active);
     void cameraChanged(bool on);
@@ -103,6 +107,9 @@ private:
     // Puts a live source bin on a section (input-selector + valve), or takes it off.
     bool attachSource(GstElement *&bin, GstPad *&pad, GstElement *selector, GstElement *valve, const QByteArray &description);
     void detachSource(GstElement *&bin, GstPad *&pad, GstElement *selector, GstElement *valve);
+    // A GStreamer error from `source`: one from a camera or screen share already taken off is
+    // ignored, one from the camera or share in use stops only that, any other ends the call.
+    void handleError(GstObject *source, const QString &text);
     QString mediaMid(int videoIndex) const;
     // Media sections webrtcbin cannot handle (Microsoft "x-data"), kept out of the offer
     // it sees and put back rejected in the answer: {mid, "m=" line}.

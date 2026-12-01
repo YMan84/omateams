@@ -231,7 +231,12 @@ bool CallEngine::start(const QStringList &turnServers, bool answerer, int opusPt
             qCWarning(lcCallEngine) << "GStreamer error:" << text << (debug ? debug : "");
             g_clear_error(&err);
             g_free(debug);
-            QMetaObject::invokeMethod(static_cast<CallEngine *>(self), [self, text] { emit static_cast<CallEngine *>(self)->failed(text); }, Qt::QueuedConnection);
+            // Judged later, on the engine's turn: a source being taken off right now is gone by then.
+            GstObject *source = GST_MESSAGE_SRC(msg) ? GST_OBJECT(gst_object_ref(GST_MESSAGE_SRC(msg))) : nullptr;
+            QMetaObject::invokeMethod(static_cast<CallEngine *>(self), [self, source, text] {
+                static_cast<CallEngine *>(self)->handleError(source, text);
+                if (source) gst_object_unref(source);
+            }, Qt::QueuedConnection);
         }
         return TRUE;
     }, this);
@@ -372,6 +377,31 @@ void CallEngine::detachSource(GstElement *&bin, GstPad *&pad, GstElement *select
     bin = nullptr;
 }
 
+void CallEngine::handleError(GstObject *source, const QString &text)
+{
+    if (!m_pipeline) return; // the call already ended
+    const auto within = [source](GstElement *bin) {
+        return bin && source && (source == GST_OBJECT(bin) || gst_object_has_as_ancestor(source, GST_OBJECT(bin)));
+    };
+    // A camera or share taken off since: its stream ending (the portal closing it, "target not
+    // found") is no error of the call.
+    if (source && !gst_object_has_as_ancestor(source, GST_OBJECT(m_pipeline))) {
+        qCInfo(lcCallEngine) << "error from a source already taken off, ignored:" << text;
+        return;
+    }
+    if (within(m_shareBin)) {
+        stopScreenShare();
+        emit sourceFailed(tr("Screen sharing stopped: %1").arg(text));
+        return;
+    }
+    if (within(m_cameraBin)) {
+        setCameraEnabled(false);
+        emit sourceFailed(tr("Camera turned off: %1").arg(text));
+        return;
+    }
+    emit failed(text);
+}
+
 void CallEngine::setCameraEnabled(bool on)
 {
     if (!m_pipeline || on == m_camera) return;
@@ -401,9 +431,10 @@ void CallEngine::startScreenShare(int fd, unsigned nodeId)
 {
     if (!m_pipeline || m_share || !m_connected) { qCInfo(lcCallEngine) << "screen sharing: not connected yet, ignored"; if (fd >= 0) ::close(fd); return; }
     // The portal's stream, letterboxed (add-borders) into the fixed size the encoder expects;
-    // without a stream (fd < 0: the loopback test) a moving test pattern stands in.
-    const QString source = fd < 0 ? QStringLiteral("videotestsrc is-live=true pattern=ball")
-                                  : QStringLiteral("pipewiresrc fd=%1 path=%2 do-timestamp=true").arg(fd).arg(nodeId);
+    // without a stream (fd < 0: the loopback test) a moving test pattern stands in, or the
+    // source in $OMATEAMS_TEST_SHARE_SOURCE (one that fails, for the loopback test's "share-error").
+    const QString testSource = qEnvironmentVariable("OMATEAMS_TEST_SHARE_SOURCE", QStringLiteral("videotestsrc is-live=true pattern=ball"));
+    const QString source = fd < 0 ? testSource : QStringLiteral("pipewiresrc fd=%1 path=%2 do-timestamp=true").arg(fd).arg(nodeId);
     const QByteArray description = (source + QStringLiteral(" ! videoconvert ! videoscale add-borders=true ! videorate "
                                                             "! capsfilter caps=\"video/x-raw,format=I420,width=%1,height=%2,framerate=%3/1\"")
                                        .arg(kShareWidth).arg(kShareHeight).arg(kShareFps)).toLatin1();
