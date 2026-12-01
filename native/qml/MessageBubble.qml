@@ -13,6 +13,7 @@ Item {
     required property var timestamp
     required property bool mine
     required property int replyCount
+    required property string rootId // channels: the post a reply belongs to (a search hit can be a reply)
     required property string fromId
     required property string richText
     required property var images   // remote URLs
@@ -29,6 +30,7 @@ Item {
     required property var quoteTime
     // Show the thread link (channel posts in the conversation view).
     property bool showThreadLink: false
+    readonly property bool inThread: msg.rootId !== "" && msg.rootId !== msg.id
     signal threadRequested(string postId)
 
     readonly property var app: QQC2.ApplicationWindow.window
@@ -467,7 +469,7 @@ Item {
         leftPadding: theme.spacing + 2
         rightPadding: theme.spacing + 4
         hoverEnabled: true
-        onClicked: msg.threadRequested(msg.id)
+        onClicked: msg.threadRequested(msg.inThread ? msg.rootId : msg.id)
         background: Rectangle {
             radius: height / 2
             color: replyChip.hovered ? theme.raised : theme.panel
@@ -479,7 +481,8 @@ Item {
             Glyph { anchors.verticalCenter: parent.verticalCenter; name: "reply"; size: theme.smallTextSize; color: theme.link }
             QQC2.Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: msg.replyCount > 0 ? (msg.replyCount === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(msg.replyCount)) : qsTr("Reply")
+                text: msg.inThread ? qsTr("In a thread")
+                      : msg.replyCount > 0 ? (msg.replyCount === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(msg.replyCount)) : qsTr("Reply")
                 font.pixelSize: theme.smallTextSize
                 color: theme.link
             }

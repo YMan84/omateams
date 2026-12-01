@@ -48,7 +48,9 @@ there. No test checks the translations.
     `src/historycrawler.*`: "Keep full history" (the open chat's ⋮ menu): one page of 25 every 10 seconds
     while connected, back to the first message, new ones caught up every 5 minutes, failures waiting 1 to
     10 minutes; how far each conversation is whole (`HistoryState`, the `history` table) survives a restart,
-    and scrolling up within it reads the database; `src/trouterframes.*`: Trouter's frames,
+    and scrolling up within it reads the database; Ctrl+F in a chat searches all of that chat in the
+    database (`MessageStore::searchConversation`, `Backend::runChatSearch`, the `chatHits` model),
+    and a reply found opens its thread from the database (`refreshThread`); `src/trouterframes.*`: Trouter's frames,
     gzip bodies and routing; `src/calljson.*`: SDP, media links, roster streams, call end text, the incoming call notification and the attach answer;
     `src/sdpdialect.*`: the SDP translation to and from Microsoft's dialect;
     `src/presenceinfo.*`: presence icon, colour, words and the tray icon with the dot;

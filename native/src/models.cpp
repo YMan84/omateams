@@ -212,6 +212,7 @@ QVariant MessageModel::data(const QModelIndex &index, int role) const
     case QuoteFromRole: return Demo::enabled() && !it.quoteFrom.isEmpty() ? Demo::name(it.quoteFrom) : it.quoteFrom;
     case QuoteTextRole: return Demo::enabled() && !it.quoteText.isEmpty() ? Demo::text(it.quoteText) : it.quoteText;
     case QuoteTimeRole: return it.quoteTime;
+    case RootIdRole: return it.rootId;
     }
     return {};
 }
@@ -223,7 +224,7 @@ QHash<int, QByteArray> MessageModel::roleNames() const
             {RichTextRole, "richText"}, {ImagesRole, "images"}, {FilesRole, "files"}, {ReactionsRole, "reactions"},
             {EditedRole, "edited"}, {DeletedRole, "deleted"}, {MentionsMeRole, "mentionsMe"},
             {SeenCountRole, "seenCount"}, {SeenTotalRole, "seenTotal"},
-            {QuoteFromRole, "quoteFrom"}, {QuoteTextRole, "quoteText"}, {QuoteTimeRole, "quoteTime"}};
+            {QuoteFromRole, "quoteFrom"}, {QuoteTextRole, "quoteText"}, {QuoteTimeRole, "quoteTime"}, {RootIdRole, "rootId"}};
 }
 
 void MessageModel::setItems(const QVector<MessageItem> &items)

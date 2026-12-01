@@ -250,26 +250,86 @@ bool MessageStore::has(const QString &conversationId) const
     return q.exec() && q.next();
 }
 
-QVariantList MessageStore::search(const QString &query, int limit) const
+namespace {
+// The FROM and WHERE of a search for every word of `query` (deleted messages never), in one
+// conversation when `conversationId` is set, and the values to bind in order. Words of three
+// letters or more go through the trigram index; shorter ones (which it cannot match) are looked
+// for in the text and the author as they are. Empty when there is no word.
+struct SearchSql {
+    QString fromWhere;
+    QVariantList binds;
+};
+SearchSql searchSql(const QString &query, const QString &conversationId)
 {
-    if (!m_open) return {};
-    // Words of three letters or more go through the trigram index; shorter ones (which it cannot
-    // match) are looked for in the text and the author as they are.
     QStringList match, likes;
     for (const QString &word : query.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
         if (word.size() >= 3) match << ftsWord(word);
         else likes << likeWord(word);
     }
     if (match.isEmpty() && likes.isEmpty()) return {};
-    QString sql = match.isEmpty()
-        ? QStringLiteral("SELECT m.* FROM messages m WHERE m.deleted = 0")
-        : QStringLiteral("SELECT m.* FROM messages_fts f JOIN messages m ON m.rowid = f.rowid WHERE messages_fts MATCH ? AND m.deleted = 0");
-    for (int i = 0; i < likes.size(); ++i) sql += QStringLiteral(" AND (m.content LIKE ? ESCAPE '\\' OR m.author LIKE ? ESCAPE '\\')");
-    sql += QStringLiteral(" ORDER BY m.timestamp DESC LIMIT ?");
+    SearchSql s;
+    s.fromWhere = match.isEmpty()
+        ? QStringLiteral("FROM messages m WHERE m.deleted = 0")
+        : QStringLiteral("FROM messages_fts f JOIN messages m ON m.rowid = f.rowid WHERE messages_fts MATCH ? AND m.deleted = 0");
+    if (!match.isEmpty()) s.binds << match.join(QLatin1Char(' '));
+    if (!conversationId.isEmpty()) {
+        s.fromWhere += QStringLiteral(" AND m.conversation_id = ?");
+        s.binds << conversationId;
+    }
+    for (const QString &like : std::as_const(likes)) {
+        s.fromWhere += QStringLiteral(" AND (m.content LIKE ? ESCAPE '\\' OR m.author LIKE ? ESCAPE '\\')");
+        s.binds << like << like;
+    }
+    return s;
+}
+} // namespace
+
+QVector<MessageItem> MessageStore::searchConversation(const QString &conversationId, const QString &query, int limit, int *total) const
+{
+    if (total) *total = 0;
+    if (!m_open || conversationId.isEmpty()) return {};
+    const SearchSql s = searchSql(query, conversationId);
+    if (s.fromWhere.isEmpty()) return {};
     QSqlQuery q(QSqlDatabase::database(m_connection));
-    q.prepare(sql);
-    if (!match.isEmpty()) q.addBindValue(match.join(QLatin1Char(' ')));
-    for (const QString &like : std::as_const(likes)) { q.addBindValue(like); q.addBindValue(like); }
+    if (total) {
+        q.prepare(QStringLiteral("SELECT count(*) ") + s.fromWhere);
+        for (const QVariant &v : s.binds) q.addBindValue(v);
+        if (q.exec() && q.next()) *total = q.value(0).toInt();
+    }
+    q.prepare(QStringLiteral("SELECT m.* ") + s.fromWhere + QStringLiteral(" ORDER BY m.timestamp DESC, m.id DESC LIMIT ?"));
+    for (const QVariant &v : s.binds) q.addBindValue(v);
+    q.addBindValue(limit);
+    if (!q.exec()) {
+        qCWarning(lcStore) << "search in a conversation:" << q.lastError().text();
+        return {};
+    }
+    return rows(q);
+}
+
+QHash<QString, int> MessageStore::replyCounts(const QString &conversationId, const QStringList &postIds) const
+{
+    QHash<QString, int> counts;
+    if (!m_open || postIds.isEmpty()) return counts;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    QStringList marks;
+    for (qsizetype i = 0; i < postIds.size(); ++i) marks << QStringLiteral("?");
+    q.prepare(QStringLiteral("SELECT root_id, count(*) FROM messages WHERE conversation_id = ? AND root_id != id AND root_id IN (%1) GROUP BY root_id")
+                  .arg(marks.join(QLatin1Char(','))));
+    q.addBindValue(conversationId);
+    for (const QString &id : postIds) q.addBindValue(id);
+    if (q.exec())
+        while (q.next()) counts.insert(q.value(0).toString(), q.value(1).toInt());
+    return counts;
+}
+
+QVariantList MessageStore::search(const QString &query, int limit) const
+{
+    if (!m_open) return {};
+    const SearchSql s = searchSql(query, {});
+    if (s.fromWhere.isEmpty()) return {};
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT m.* ") + s.fromWhere + QStringLiteral(" ORDER BY m.timestamp DESC LIMIT ?"));
+    for (const QVariant &v : s.binds) q.addBindValue(v);
     q.addBindValue(limit);
     if (!q.exec()) {
         qCWarning(lcStore) << "search:" << q.lastError().text();

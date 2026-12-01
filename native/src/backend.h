@@ -53,8 +53,11 @@ private:
     // The service says we are no longer a member of the open chat: its messages cannot be read.
     Q_PROPERTY(bool currentChatRemoved READ currentChatRemoved NOTIFY currentChatRemovedChanged)
     // Search inside the open chat: the messages loaded so far, filtered by text.
-    Q_PROPERTY(QSortFilterProxyModel* filteredMessages READ filteredMessages CONSTANT)
+    // Ctrl+F: the open conversation's messages in the database that hold every word of
+    // chatFilter, newest first (at most kChatHits), and how many match in all.
     Q_PROPERTY(QString chatFilter READ chatFilter WRITE setChatFilter NOTIFY chatFilterChanged)
+    Q_PROPERTY(MessageModel* chatHits READ chatHits CONSTANT)
+    Q_PROPERTY(int chatHitCount READ chatHitCount NOTIFY chatHitsChanged)
     Q_PROPERTY(bool hasMoreHistory READ hasMoreHistory NOTIFY historyChanged)
     Q_PROPERTY(bool loadingOlder READ loadingOlder NOTIFY historyChanged)
     // Channels: the open thread (post + replies), newest first like `messages`.
@@ -130,7 +133,8 @@ public:
     bool currentIsChannel() const { return m_channelIds.contains(m_currentConversationId); }
     bool currentChatRemoved() const { return m_exclusions.isNotMember(m_currentConversationId); }
     bool hasMoreHistory() const { return m_hasMoreHistory; }
-    QSortFilterProxyModel *filteredMessages() { return &m_filteredMessages; }
+    MessageModel *chatHits() { return &m_chatHits; }
+    int chatHitCount() const { return m_chatHitCount; }
     QString chatFilter() const { return m_chatFilter; }
     void setChatFilter(const QString &text);
     bool loadingOlder() const { return m_loadingOlder; }
@@ -209,6 +213,9 @@ public:
     // "Keeping full history: back to 3 March 2024", "Full history kept"; empty when not kept.
     Q_PROPERTY(bool keepFullHistory READ keepFullHistory NOTIFY fullHistoryChanged)
     Q_PROPERTY(QString fullHistoryStatus READ fullHistoryStatus NOTIFY fullHistoryChanged)
+    // Every message of the open conversation is in the database ("Full history kept").
+    Q_PROPERTY(bool fullHistoryComplete READ fullHistoryComplete NOTIFY fullHistoryChanged)
+    bool fullHistoryComplete() const;
     bool keepFullHistory() const;
     QString fullHistoryStatus() const;
     Q_INVOKABLE void setKeepFullHistory(bool keep);
@@ -316,6 +323,7 @@ signals:
     void quoteChanged();
     void messageResultsChanged();
     void chatFilterChanged();
+    void chatHitsChanged();
     void peopleResultsChanged();
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.
@@ -430,7 +438,10 @@ private:
     QHash<QString, Person> m_people;          // MRI -> names
     ConversationModel m_conversations;
     ConversationFilter m_filteredConversations;
-    QSortFilterProxyModel m_filteredMessages;
+    MessageModel m_chatHits;
+    int m_chatHitCount = 0;
+    static constexpr int kChatHits = 500;
+    void runChatSearch();
     QString m_chatFilter;
     bool m_unreadOnly = false;
     ChannelModel m_channels;

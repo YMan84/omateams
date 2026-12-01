@@ -154,6 +154,37 @@ private slots:
         QVERIFY(store.search("   ", 10).isEmpty());
     }
 
+    void searchInOneConversationCoversAllOfItsHistory()
+    {
+        // Ctrl+F in a chat: every message kept for it, however old, and no other chat's.
+        QTemporaryDir dir;
+        MessageStore store(dir.filePath("messages.db"));
+        QVector<MessageItem> chat;
+        for (int i = 1; i <= 600; ++i) chat << msg(QString::number(i), i * 1000, i % 100 == 0 ? QString("redeployed the cluster %1").arg(i) : QString("chatter %1").arg(i));
+        store.save("19:devops", chat);
+        store.save("19:other", {msg("x", 999'000, "deploy elsewhere")});
+        int total = 0;
+        const QVector<MessageItem> hits = store.searchConversation("19:devops", "deploy", 4, &total);
+        QCOMPARE(total, 6);                                         // 100, 200 ... 600
+        QCOMPARE(ids(hits), (QStringList{"600", "500", "400", "300"})); // newest first, at most the limit
+        QCOMPARE(hits.first().content, QString("redeployed the cluster 600")); // whole messages, ready to show
+        QCOMPARE(store.searchConversation("19:devops", "chatter 1", 1000, &total).size(), total);
+        QVERIFY(total >= 1);                                        // a short word goes through LIKE
+        QVERIFY(store.searchConversation("19:devops", "  ", 10, &total).isEmpty());
+        QCOMPARE(total, 0);
+    }
+
+    void replyCountsOfChannelPosts()
+    {
+        QTemporaryDir dir;
+        MessageStore store(dir.filePath("messages.db"));
+        store.save("19:ch@thread.tacv2", {msg("p1", 1, "post one", "p1"), msg("r1", 2, "a reply", "p1"), msg("r2", 3, "another", "p1"),
+                                          msg("p2", 4, "post two", "p2")});
+        const QHash<QString, int> counts = store.replyCounts("19:ch@thread.tacv2", {"p1", "p2"});
+        QCOMPARE(counts.value("p1"), 2);
+        QVERIFY(!counts.contains("p2"));
+    }
+
     void deletedMessagesAreNeverFound()
     {
         QTemporaryDir dir;

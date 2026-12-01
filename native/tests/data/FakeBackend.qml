@@ -22,7 +22,9 @@ QtObject {
     property var channels: null
     property var activity: null
     property var messages: null
-    property var filteredMessages: null
+    property var chatHits: null
+    property int chatHitCount: 0
+    property bool fullHistoryComplete: false
     property var thread: null
     property var calendar: null
     property int activityUnread: 2

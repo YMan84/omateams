@@ -2,6 +2,7 @@
 
 #include "models.h"
 
+#include <QHash>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -58,6 +59,11 @@ public:
     // Messages holding every word of `query` (in their text or author), newest first, at most
     // `limit`; deleted ones never. Each is {conversationId, messageId, rootId, who, fromMri, text, timestamp}.
     QVariantList search(const QString &query, int limit) const;
+    // The same search in one conversation (Ctrl+F): its matching messages, newest first, at most
+    // `limit`; `total` gets how many match in all.
+    QVector<MessageItem> searchConversation(const QString &conversationId, const QString &query, int limit, int *total = nullptr) const;
+    // How many replies are kept for each of these channel posts (those with none are left out).
+    QHash<QString, int> replyCounts(const QString &conversationId, const QStringList &postIds) const;
 
     // The old JSON cache (one file per conversation, statecache.h): every file in `folder` is
     // imported and then deleted, and the folder with it. Returns how many messages came in.

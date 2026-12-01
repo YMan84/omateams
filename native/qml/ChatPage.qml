@@ -96,18 +96,20 @@ Item {
                 Keys.onEscapePressed: page.searching = false
             }
             QQC2.Label {
+                objectName: "chatHitCount"
                 visible: backend.chatFilter !== ""
-                text: qsTr("%1 found").arg(messages.count)
+                text: backend.chatHitCount > messages.count ? qsTr("%1 found, newest %2 shown").arg(backend.chatHitCount).arg(messages.count)
+                                                            : qsTr("%1 found").arg(backend.chatHitCount)
                 color: theme.dim
             }
             TextButton {
-                // The filter only sees the messages loaded so far: older pages on request.
-                visible: backend.chatFilter !== "" && backend.hasMoreHistory
-                enabled: !backend.loadingOlder
+                // The search covers what the database holds: all of it once the full history is kept.
+                objectName: "searchKeepFullHistory"
+                visible: backend.chatFilter !== "" && !backend.fullHistoryComplete && !backend.keepFullHistory
                 flat: true
-                glyph: "chevron-up"
-                text: qsTr("Older messages")
-                onClicked: backend.loadOlder()
+                glyph: "history"
+                text: qsTr("Search older too")
+                onClicked: backend.setKeepFullHistory(true)
             }
             IconButton { glyph: "close"; tip: qsTr("Close"); onClicked: page.searching = false }
         }
@@ -118,7 +120,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            model: backend.chatFilter !== "" ? backend.filteredMessages : backend.messages
+            model: backend.chatFilter !== "" ? backend.chatHits : backend.messages
             // Model rows are newest first: row 0 sits at the bottom, older rows above.
             verticalLayoutDirection: ListView.BottomToTop
             // No highlight gliding after the current row (it kept the window drawing while a row's

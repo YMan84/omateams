@@ -197,7 +197,7 @@ public:
     enum Roles { IdRole = Qt::UserRole + 1, FromRole, ContentRole, TimeRole, TimestampRole, MineRole, ReplyCountRole, FromIdRole,
                  RichTextRole, ImagesRole, FilesRole, ReactionsRole,
                  EditedRole, DeletedRole, MentionsMeRole, SeenCountRole, SeenTotalRole,
-                 QuoteFromRole, QuoteTextRole, QuoteTimeRole };
+                 QuoteFromRole, QuoteTextRole, QuoteTimeRole, RootIdRole };
     explicit MessageModel(QObject *parent = nullptr);
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;

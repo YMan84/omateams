@@ -152,9 +152,6 @@ Backend::Backend(QObject *parent) : QObject(parent)
     });
 
     m_filteredConversations.setSourceModel(&m_conversations);
-    m_filteredMessages.setSourceModel(&m_messages);
-    m_filteredMessages.setFilterRole(MessageModel::ContentRole);
-    m_filteredMessages.setFilterCaseSensitivity(Qt::CaseInsensitive);
     const auto recount = [this] {
         const int n = m_conversations.unreadCount();
         if (n == m_unreadCount) return;
@@ -329,7 +326,9 @@ Backend::Backend(QObject *parent) : QObject(parent)
     m_crawler->setStore(m_store.get());
     connect(&m_client, &TeamsClient::historyPageFetched, m_crawler.get(), &HistoryCrawler::pageArrived);
     connect(m_crawler.get(), &HistoryCrawler::historyChanged, this, [this](const QString &cid) {
-        if (cid == m_currentConversationId) emit fullHistoryChanged();
+        if (cid != m_currentConversationId) return;
+        emit fullHistoryChanged();
+        if (!m_chatFilter.isEmpty()) runChatSearch(); // the crawl brought older messages to search
     });
     connect(this, &Backend::currentConversationChanged, this, &Backend::fullHistoryChanged);
     loadStateCache();
@@ -662,8 +661,29 @@ void Backend::setChatFilter(const QString &text)
 {
     if (m_chatFilter == text) return;
     m_chatFilter = text;
-    m_filteredMessages.setFilterFixedString(text);
     emit chatFilterChanged();
+    runChatSearch();
+}
+
+void Backend::runChatSearch()
+{
+    QVector<MessageItem> hits;
+    int total = 0;
+    if (!m_chatFilter.trimmed().isEmpty() && !m_currentConversationId.isEmpty()) {
+        hits = m_store->searchConversation(m_currentConversationId, m_chatFilter, kChatHits, &total);
+        if (currentIsChannel()) {
+            // A post found shows its count of replies; a reply found links to its thread (rootId).
+            QStringList posts;
+            for (const auto &m : std::as_const(hits))
+                if (m.rootId.isEmpty() || m.rootId == m.id) posts << m.id;
+            const QHash<QString, int> counts = m_store->replyCounts(m_currentConversationId, posts);
+            for (auto &m : hits)
+                if (m.rootId.isEmpty() || m.rootId == m.id) m.replyCount = counts.value(m.id);
+        }
+    }
+    m_chatHits.setItems(hits);
+    m_chatHitCount = total;
+    emit chatHitsChanged();
 }
 
 void Backend::selectConversation(const QString &id, const QString &fallbackTitle)
@@ -820,6 +840,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     QVector<MessageItem> items = parseMessages(selfContext(), arr, &oldestRaw);
     // Every page is kept as fetched (a channel's posts and replies side by side), newest or older.
     m_store->save(conversationId, items);
+    if (current && !m_chatFilter.isEmpty()) runChatSearch(); // new or older messages to search
     if (!current) {
         // A page fetched for the search index only (no chat open on it): kept above.
         if (!m_indexQueue.isEmpty() && m_indexQueue.first() == conversationId) { m_indexQueue.removeFirst(); indexNext(); }
@@ -902,10 +923,17 @@ void Backend::refreshThread()
     if (m_currentThreadId.isEmpty()) return;
     // Newest first, the post itself last: shown bottom-to-top it reads post, then replies.
     QVector<MessageItem> items = m_replies.value(m_currentThreadId);
-    for (const auto &m : m_messages.items()) {
-        if (m.id != m_currentThreadId) continue;
-        items.push_back(m);
-        break;
+    const MessageItem *post = m_messages.find(m_currentThreadId);
+    if (post) {
+        items.push_back(*post);
+    } else {
+        // A post not loaded (a thread opened from a search hit, years back): from the database.
+        const QVector<MessageItem> stored = m_store->thread(m_currentConversationId, m_currentThreadId); // oldest first
+        items.clear();
+        for (auto it = stored.crbegin(); it != stored.crend(); ++it)
+            if (it->id != m_currentThreadId) items << *it;
+        for (const auto &m : stored)
+            if (m.id == m_currentThreadId) { items << m; break; }
     }
     m_thread.setItems(items);
 }
@@ -2092,6 +2120,13 @@ void Backend::loadOlderFromStore(bool online)
     }
     if (!older.isEmpty()) m_messages.appendOlder(older);
     emit historyChanged();
+}
+
+bool Backend::fullHistoryComplete() const
+{
+    if (m_currentConversationId.isEmpty()) return false;
+    const HistoryState s = m_store->history(m_currentConversationId);
+    return s.newest > 0 && s.beginning && s.gapBefore == 0;
 }
 
 bool Backend::keepFullHistory() const

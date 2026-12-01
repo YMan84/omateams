@@ -91,6 +91,7 @@ class WindowTest : public QObject
     ActivityModel activity;
     MessageModel messages;
     MessageModel thread;
+    MessageModel chatHits;
 
     // A named item of the window; a missing one is a failure, never a crash.
     QQuickItem *item(const char *name) const
@@ -234,7 +235,7 @@ private slots:
         backend->setProperty("calendar", QVariant::fromValue<QObject *>(&calendar));
         backend->setProperty("activity", QVariant::fromValue<QObject *>(&activity));
         backend->setProperty("messages", QVariant::fromValue<QObject *>(&messages));
-        backend->setProperty("filteredMessages", QVariant::fromValue<QObject *>(&messages));
+        backend->setProperty("chatHits", QVariant::fromValue<QObject *>(&chatHits));
         backend->setProperty("thread", QVariant::fromValue<QObject *>(&thread));
         backend->setProperty("pictureFile", QUrl::fromLocalFile(picture).toString());
         backend->setProperty("animatedFile", QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/emoji.gif")).toString());
@@ -422,7 +423,8 @@ private slots:
         QQuickItem *entry = item("keepFullHistory");
         QVERIFY(!entry->property("marked").toBool());
         QTRY_VERIFY(entry->height() > 0);
-        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, entry->mapToScene(QPointF(entry->width() / 2, entry->height() / 2)).toPoint());
+        // Clicked as a menu entry is (a mouse click could land while the menu still opens).
+        QVERIFY(QMetaObject::invokeMethod(entry, "click"));
         QTRY_VERIFY(backend->property("calls").toStringList().contains("keepFullHistory:true"));
         QVERIFY(entry->property("marked").toBool());
         // How far it has got shows under the chat's title.
@@ -448,6 +450,53 @@ private slots:
         QTRY_VERIFY(backend->property("calls").toStringList().contains("dismissCallState"));
         QCOMPARE(backend->property("nativeCallState").toString(), QString());
         QTRY_VERIFY(!shown("dismissCallState")); // the bar is gone with its line
+    }
+
+    void ctrlFShowsTheChatsMatchesFromTheWholeDatabase()
+    {
+        // The hits come from the database (Backend::runChatSearch), not from the messages loaded:
+        // the count is of every match, the list the newest of them; a reply found links to its thread.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        MessageItem post = message("p1", "Grace Hopper", "8:orgid:grace", "Redeployed the cluster", 60 * 24 * 400);
+        post.rootId = "p1";
+        post.replyCount = 3;
+        MessageItem reply = message("r9", "Alan Turing", "8:orgid:alan", "deploy is done", 60 * 24 * 700);
+        reply.rootId = "p0";
+        chatHits.setItems({post, reply});
+        backend->setProperty("chatHitCount", 742);
+        backend->setProperty("calls", QVariantList());
+        call("openChat");
+        QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(shown("chatHitCount") || item("chatHitCount")->parentItem()->isVisible());
+        backend->setProperty("chatFilter", "deploy");
+        QTRY_COMPARE(item("messageList")->property("count").toInt(), 2);
+        QCOMPARE(item("chatHitCount")->property("text").toString(), QStringLiteral("742 found, newest 2 shown"));
+        // Not everything is in the database yet: one click keeps the full history.
+        QTRY_VERIFY(shown("searchKeepFullHistory"));
+        backend->setProperty("fullHistoryComplete", true);
+        QTRY_VERIFY(!shown("searchKeepFullHistory"));
+        // The reply's chip ("In a thread") opens the thread it belongs to.
+        // (Delegates are in the list's visual tree, not among its QObject children.)
+        const std::function<QQuickItem *(QQuickItem *, const QString &)> replyChipIn = [&](QQuickItem *parent, const QString &messageId) -> QQuickItem * {
+            for (QQuickItem *child : parent->childItems()) {
+                if (child->objectName() == QLatin1String("replyChip") && child->isVisible() && child->parentItem()
+                    && child->parentItem()->property("id").toString() == messageId)
+                    return child;
+                if (QQuickItem *found = replyChipIn(child, messageId)) return found;
+            }
+            return nullptr;
+        };
+        const auto replyChipOf = [&](const QString &messageId) { return replyChipIn(item("messageList"), messageId); };
+        QQuickItem *chip = nullptr;
+        QTRY_VERIFY((chip = replyChipOf("r9")));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("thread:p0"));
+        screenshot("chat-search-history");
+        call("closeThread");
+        QTest::keyClick(window, Qt::Key_Escape);
+        backend->setProperty("chatFilter", "");
+        backend->setProperty("fullHistoryComplete", false);
+        chatHits.setItems({});
     }
 
     void aChannelThreadOpensBesideTheChat()
