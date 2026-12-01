@@ -509,6 +509,34 @@ private slots:
         chatHits.setItems({});
     }
 
+    void aLongCodeLineWrapsInsideItsBubble()
+    {
+        // Terminal output comes as <pre>: its long lines (and a run of 300 asterisks with no space)
+        // wrap inside the bubble instead of running out of it.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        MessageItem code = message("c1", "Sean Daigneault", "8:orgid:sean", "PLAY [all]", 5);
+        code.richText = "<pre>PLAY [all] " + QString(300, '*') + "\nfatal: [prod-tt-devwkst-171.example.local]: UNREACHABLE! => "
+                        "{\"changed\": false, \"msg\": \"Failed to connect to the host via ssh\"}</pre>";
+        chatHits.setItems({code});
+        backend->setProperty("chatFilter", "PLAY");
+        const std::function<QQuickItem *(QQuickItem *)> body = [&](QQuickItem *parent) -> QQuickItem * {
+            for (QQuickItem *child : parent->childItems()) {
+                if (child->objectName() == QLatin1String("messageBody")) return child;
+                if (QQuickItem *found = body(child)) return found;
+            }
+            return nullptr;
+        };
+        QQuickItem *text = nullptr;
+        QTRY_VERIFY((text = body(item("messageList"))));
+        QTRY_VERIFY(text->width() > 0);
+        QVERIFY2(text->property("contentWidth").toReal() <= text->width() + 1,
+                 qPrintable(QString("text %1 wide in %2").arg(text->property("contentWidth").toReal()).arg(text->width())));
+        QVERIFY(text->property("lineCount").toInt() > 4); // wrapped, not two endless lines
+        screenshot("long-code-line");
+        backend->setProperty("chatFilter", "");
+        chatHits.setItems({});
+    }
+
     void aChannelThreadOpensBesideTheChat()
     {
         selectChat("19:general@thread.tacv2", "Engineering › General");

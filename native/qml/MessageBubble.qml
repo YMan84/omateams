@@ -246,7 +246,7 @@ Item {
                 visible: msg.content.length > 0
                 readOnly: true
                 selectByMouse: true
-                // richText is built by the backend: escaped text, links, bold. The style gives links
+                // richText is built by the backend: escaped text, links, bold, code blocks. The style gives links
                 // the theme's color (a TextEdit has no property for it). An organization's emoji
                 // (its name between markers) becomes its picture, a little taller than the text, as
                 // in Teams, once downloaded; its name until then. The picture is the animated one (a
@@ -260,7 +260,9 @@ Item {
                         return picture === "" ? name
                             : "<img src=\"" + picture + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
                     })
-                    return "<style>a { color: " + theme.link + "; }</style>" + withEmoji
+                    // A code block (<pre>, terminal output) wraps like the rest: Qt never wraps a
+                    // plain <pre>, and its long lines ran out of the bubble.
+                    return "<style>a { color: " + theme.link + "; } pre { white-space: pre-wrap; }</style>" + withEmoji
                 }
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
