@@ -185,6 +185,27 @@ private slots:
         QVERIFY(!counts.contains("p2"));
     }
 
+    void theStretchAfterAMessageForJumpingToIt()
+    {
+        QTemporaryDir dir;
+        MessageStore store(dir.filePath("messages.db"));
+        QVector<MessageItem> chat;
+        for (int i = 1; i <= 10; ++i) chat << msg(QString::number(i), i * 1000, QString("m%1").arg(i));
+        store.save("19:a", chat);
+        // The three after message 4, newest first; then the last ones, fewer than asked.
+        QCOMPARE(ids(store.newer("19:a", 4000, 3)), (QStringList{"7", "6", "5"}));
+        QCOMPARE(ids(store.newer("19:a", 8000, 5)), (QStringList{"10", "9"}));
+        QVERIFY(store.newer("19:a", 10000, 5).isEmpty());
+        QCOMPARE(store.message("19:a", "6")->content, QString("m6"));
+        QVERIFY(!store.message("19:a", "nope"));
+        QVERIFY(!store.message("19:b", "6"));
+
+        // A channel: the posts after a time, each with its replies (even replies older than it).
+        store.save("19:ch@thread.tacv2", {msg("p1", 1000, "post 1", "p1"), msg("p2", 2000, "post 2", "p2"), msg("r2", 5000, "reply to 2", "p2"),
+                                          msg("p3", 3000, "post 3", "p3"), msg("p4", 4000, "post 4", "p4")});
+        QCOMPARE(ids(store.newerPosts("19:ch@thread.tacv2", 1000, 2)), (QStringList{"r2", "p3", "p2"}));
+    }
+
     void deletedMessagesAreNeverFound()
     {
         QTemporaryDir dir;

@@ -455,10 +455,12 @@ private slots:
     void ctrlFShowsTheChatsMatchesFromTheWholeDatabase()
     {
         // The hits come from the database (Backend::runChatSearch), not from the messages loaded:
-        // the count is of every match, the list the newest of them; a reply found links to its thread.
+        // the count is of every match, the list the newest of them. Each hit's chip shows it in the
+        // chat (Backend::jumpToMessage): the search closes, the message is outlined, and a button
+        // leads back to the newest messages.
         selectChat("19:releases@thread.tacv2", "Releases");
-        MessageItem post = message("p1", "Grace Hopper", "8:orgid:grace", "Redeployed the cluster", 60 * 24 * 400);
-        post.rootId = "p1";
+        MessageItem post = message("m5", "Grace Hopper", "8:orgid:grace", "Redeployed the cluster", 60 * 24 * 400);
+        post.rootId = "m5";
         post.replyCount = 3;
         MessageItem reply = message("r9", "Alan Turing", "8:orgid:alan", "deploy is done", 60 * 24 * 700);
         reply.rootId = "p0";
@@ -467,7 +469,6 @@ private slots:
         backend->setProperty("calls", QVariantList());
         call("openChat");
         QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
-        QTRY_VERIFY(shown("chatHitCount") || item("chatHitCount")->parentItem()->isVisible());
         backend->setProperty("chatFilter", "deploy");
         QTRY_COMPARE(item("messageList")->property("count").toInt(), 2);
         QCOMPARE(item("chatHitCount")->property("text").toString(), QStringLiteral("742 found, newest 2 shown"));
@@ -475,26 +476,35 @@ private slots:
         QTRY_VERIFY(shown("searchKeepFullHistory"));
         backend->setProperty("fullHistoryComplete", true);
         QTRY_VERIFY(!shown("searchKeepFullHistory"));
-        // The reply's chip ("In a thread") opens the thread it belongs to.
+
         // (Delegates are in the list's visual tree, not among its QObject children.)
-        const std::function<QQuickItem *(QQuickItem *, const QString &)> replyChipIn = [&](QQuickItem *parent, const QString &messageId) -> QQuickItem * {
+        const std::function<QQuickItem *(QQuickItem *, const QString &, const char *)> find = [&](QQuickItem *parent, const QString &messageId,
+                                                                                               const char *name) -> QQuickItem * {
             for (QQuickItem *child : parent->childItems()) {
-                if (child->objectName() == QLatin1String("replyChip") && child->isVisible() && child->parentItem()
+                const bool bubble = child->property("id").toString() == messageId && child->property("highlighted").isValid();
+                if (bubble && !*name) return child;
+                if (*name && child->objectName() == QLatin1String(name) && child->isVisible() && child->parentItem()
                     && child->parentItem()->property("id").toString() == messageId)
                     return child;
-                if (QQuickItem *found = replyChipIn(child, messageId)) return found;
+                if (QQuickItem *found = find(child, messageId, name)) return found;
             }
             return nullptr;
         };
-        const auto replyChipOf = [&](const QString &messageId) { return replyChipIn(item("messageList"), messageId); };
         QQuickItem *chip = nullptr;
-        QTRY_VERIFY((chip = replyChipOf("r9")));
-        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
-        QTRY_VERIFY(backend->property("calls").toStringList().contains("thread:p0"));
+        QTRY_VERIFY((chip = find(item("messageList"), "r9", "replyChip")));
+        QCOMPARE(chip->findChildren<QQuickItem *>().size() > 0, true);
         screenshot("chat-search-history");
-        call("closeThread");
-        QTest::keyClick(window, Qt::Key_Escape);
-        backend->setProperty("chatFilter", "");
+        QTRY_VERIFY((chip = find(item("messageList"), "m5", "replyChip")));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("jump:m5"));
+        QTRY_VERIFY(!shown("chatHitCount"));                         // the search closed
+        QTRY_VERIFY(find(item("messageList"), "m5", "") && find(item("messageList"), "m5", "")->property("highlighted").toBool());
+        QTRY_VERIFY(shown("jumpToNewest"));
+        screenshot("jumped-to-message");
+        QQuickItem *back = item("jumpToNewest");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, back->mapToScene(QPointF(back->width() / 2, back->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("jumpToNewest"));
+        QTRY_VERIFY(!shown("jumpToNewest"));
         backend->setProperty("fullHistoryComplete", false);
         chatHits.setItems({});
     }

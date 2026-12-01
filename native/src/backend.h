@@ -209,6 +209,16 @@ public:
     Q_INVOKABLE void sendMessageWithMentions(const QString &text, const QVariantList &mentions, bool inThread);
     // Loads the previous history page of the open conversation (scrolling up).
     Q_INVOKABLE void loadOlder();
+    // Jump to a message (a Ctrl+F hit): the view shows the stretch of history around it, from the
+    // database, and jumpedTo says where to scroll; a channel reply opens its thread beside its post.
+    // While that stretch is shown (awayFromNewest), new messages are kept but not added to it;
+    // scrolling down loads the next messages (loadNewer) until it meets the newest, and
+    // jumpToNewest goes straight back.
+    Q_PROPERTY(bool awayFromNewest READ awayFromNewest NOTIFY historyChanged)
+    bool awayFromNewest() const { return m_awayFromNewest; }
+    Q_INVOKABLE void jumpToMessage(const QString &messageId);
+    Q_INVOKABLE void loadNewer();
+    Q_INVOKABLE void jumpToNewest();
     // "Keep full history" of the open conversation (historycrawler.h), and how far it has got:
     // "Keeping full history: back to 3 March 2024", "Full history kept"; empty when not kept.
     Q_PROPERTY(bool keepFullHistory READ keepFullHistory NOTIFY fullHistoryChanged)
@@ -324,6 +334,8 @@ signals:
     void messageResultsChanged();
     void chatFilterChanged();
     void chatHitsChanged();
+    // After jumpToMessage: the message to scroll to and mark, and the thread opened for it ("" for none).
+    void jumpedTo(const QString &messageId, const QString &threadId);
     void peopleResultsChanged();
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.
@@ -438,6 +450,9 @@ private:
     QHash<QString, Person> m_people;          // MRI -> names
     ConversationModel m_conversations;
     ConversationFilter m_filteredConversations;
+    bool m_awayFromNewest = false;
+    static constexpr int kJumpMessages = 40; // on each side of the message jumped to (posts: half)
+    void showNewest();
     MessageModel m_chatHits;
     int m_chatHitCount = 0;
     static constexpr int kChatHits = 500;

@@ -213,6 +213,8 @@ public:
     // Read position (message id) of every other member: drives the "seen" line.
     void setReadHorizons(const QList<qint64> &horizons);
     const MessageItem *find(const QString &id) const;
+    // The row of a message (for positioning the view on it), or -1.
+    Q_INVOKABLE int rowOf(const QString &id) const;
     const QVector<MessageItem> &items() const { return m_items; }
 private:
     void updateSeen();

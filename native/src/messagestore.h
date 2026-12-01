@@ -7,6 +7,7 @@
 #include <QStringList>
 #include <QVariantMap>
 #include <QVector>
+#include <optional>
 
 // How much of a conversation's history is kept whole, for "Keep full history" (historycrawler.h):
 // every message from `newest` back to `oldest` is in the database, back to the first one when
@@ -52,6 +53,13 @@ public:
     // A channel's newest posts (with `before` > 0, those older than it), at most `limit`, each with all
     // its replies: newest first, ready for splitChannelMessages.
     QVector<MessageItem> newestPosts(const QString &conversationId, int limit, qint64 before = 0) const;
+    // The `limit` messages right after `after` (a chat's; for a channel newerPosts), newest first:
+    // the next page down from a stretch of history shown (jump to a message).
+    QVector<MessageItem> newer(const QString &conversationId, qint64 after, int limit) const;
+    // A channel's `limit` posts right after `after`, each with all its replies, newest first.
+    QVector<MessageItem> newerPosts(const QString &conversationId, qint64 after, int limit) const;
+    // One message, if kept.
+    std::optional<MessageItem> message(const QString &conversationId, const QString &id) const;
     // A thread: the post `rootId` and its replies, oldest first.
     QVector<MessageItem> thread(const QString &conversationId, const QString &rootId) const;
     bool has(const QString &conversationId) const;

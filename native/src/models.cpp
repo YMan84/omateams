@@ -359,6 +359,13 @@ void MessageModel::setReactions(const QString &id, const QVariantList &reactions
     }
 }
 
+int MessageModel::rowOf(const QString &id) const
+{
+    for (qsizetype i = 0; i < m_items.size(); ++i)
+        if (m_items[i].id == id) return int(i);
+    return -1;
+}
+
 const MessageItem *MessageModel::find(const QString &id) const
 {
     for (const auto &m : m_items)

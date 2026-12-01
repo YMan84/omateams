@@ -18,6 +18,25 @@ Item {
     function startSearch() { searching = true; chatSearch.forceActiveFocus() }
     function focusComposer() { composer.focusInput() }
 
+    // Jumping to a message (a Ctrl+F hit's "Show in chat"): the view scrolls to it once the
+    // stretch around it is loaded, and it is outlined for a moment.
+    property string highlightedId: ""
+    Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
+    Connections {
+        target: backend
+        function onJumpedTo(messageId, threadId) {
+            page.searching = false
+            if (threadId !== "") page.app.openThread()
+            if (messageId === "") return
+            page.highlightedId = messageId
+            highlightTimer.restart()
+            Qt.callLater(() => {
+                const row = backend.messages.rowOf(messageId)
+                if (row >= 0) messages.positionViewAtIndex(row, ListView.Center)
+            })
+        }
+    }
+
     Placeholder {
         anchors.centerIn: parent
         width: parent.width - theme.largeSpacing * 4
@@ -136,6 +155,22 @@ Item {
             // Reaching the oldest row (top of the view) loads the previous page.
             onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "") backend.loadOlder()
             onAtYBeginningChanged: if (atYBeginning && backend.chatFilter === "") backend.loadOlder()
+            // Over the messages, not scrolled with them: back to the newest after a jump.
+            TextButton {
+                objectName: "jumpToNewest"
+                parent: messages
+                visible: backend.awayFromNewest && backend.chatFilter === ""
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: theme.largeSpacing
+                primary: true
+                glyph: "chevron-down"
+                text: qsTr("Jump to newest")
+                onClicked: backend.jumpToNewest()
+            }
+
+            // Showing a stretch of older history (a jump): reaching the bottom loads the next messages.
+            onAtYEndChanged: if (atYEnd && backend.awayFromNewest && backend.chatFilter === "") backend.loadNewer()
 
             // With BottomToTop the footer sits above the oldest message.
             footer: Item {
@@ -148,7 +183,11 @@ Item {
             }
 
             delegate: MessageBubble {
-                showThreadLink: backend.currentIsChannel
+                id: row
+                showThreadLink: backend.currentIsChannel && backend.chatFilter === ""
+                searchHit: backend.chatFilter !== ""
+                highlighted: page.highlightedId !== "" && row.id === page.highlightedId
+                onJumpRequested: messageId => backend.jumpToMessage(messageId)
                 onThreadRequested: postId => {
                     backend.openThread(postId)
                     page.app.openThread()

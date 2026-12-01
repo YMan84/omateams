@@ -703,6 +703,7 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
     m_hasMoreHistory = false;
     m_loadingOlder = false;
     m_autoFillPages = 0;
+    m_awayFromNewest = false;
     loadMessagesCache(id);
     emit historyChanged();
     closeThread();
@@ -879,6 +880,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     }
 
     if (older) m_messages.appendOlder(items);
+    else if (m_awayFromNewest) { /* an older stretch is shown (jumpToMessage): the newest wait in the database */ }
     else if (m_messages.items().isEmpty() || m_messagesFromCache) m_messages.setItems(items);
     else m_messages.merge(items);
     m_messagesFromCache = false;
@@ -946,6 +948,7 @@ void Backend::sendReply(const QString &text)
 
 void Backend::markCurrentRead()
 {
+    if (m_awayFromNewest) return; // the view's newest row is not the chat's newest message
     if (QGuiApplication::applicationState() != Qt::ApplicationActive) return;
     if (!isUnread(m_currentConversationId) || m_messages.items().isEmpty()) return;
     const MessageItem &newest = m_messages.items().first();
@@ -2065,6 +2068,91 @@ void Backend::loadStateCache()
         emit selfChanged();
         setStatus(tr("Saved data: %1 conversations (refreshing)").arg(conversations.size()));
     }
+}
+
+void Backend::jumpToMessage(const QString &messageId)
+{
+    const QString cid = m_currentConversationId;
+    std::optional<MessageItem> hit = m_store->message(cid, messageId);
+    if (!hit) return;
+    const bool channel = currentIsChannel();
+    // A channel reply: the view goes to its post, and the thread opens beside it.
+    QString threadId;
+    if (channel && !hit->rootId.isEmpty() && hit->rootId != hit->id) {
+        threadId = hit->rootId;
+        hit = m_store->message(cid, threadId);
+        if (!hit) { openThread(threadId); emit jumpedTo(QString(), threadId); return; }
+    }
+    QVector<MessageItem> older, newer;
+    if (channel) {
+        ChannelMessages before = splitChannelMessages(m_store->newestPosts(cid, kJumpMessages / 2, hit->timestamp + 1));
+        ChannelMessages after = splitChannelMessages(m_store->newerPosts(cid, hit->timestamp, kJumpMessages / 2));
+        for (auto it = before.replies.cbegin(); it != before.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
+        for (auto it = after.replies.cbegin(); it != after.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
+        older = before.posts;
+        newer = after.posts;
+        m_awayFromNewest = newer.size() >= kJumpMessages / 2;
+    } else {
+        older = m_store->newest(cid, kJumpMessages, hit->timestamp + 1); // the message and those before it
+        newer = m_store->newer(cid, hit->timestamp, kJumpMessages);
+        m_awayFromNewest = newer.size() >= kJumpMessages;
+    }
+    // The search closes: the view is the chat again, at that point of its history.
+    if (!m_chatFilter.isEmpty()) {
+        m_chatFilter.clear();
+        emit chatFilterChanged();
+        runChatSearch();
+    }
+    m_messages.setItems(newer + older);
+    m_messagesFromCache = false;
+    m_loadingOlder = false;
+    m_autoFillPages = kMaxAutoFillPages; // no automatic older pages under the stretch shown
+    m_oldestLoadedMs = older.isEmpty() ? hit->timestamp : older.constLast().timestamp;
+    m_hasMoreHistory = !m_store->newest(cid, 1, m_oldestLoadedMs).isEmpty() || (m_listLoaded && !fullHistoryComplete());
+    emit historyChanged();
+    if (!threadId.isEmpty()) openThread(threadId);
+    emit jumpedTo(hit->id, threadId);
+}
+
+void Backend::loadNewer()
+{
+    if (!m_awayFromNewest || m_messages.items().isEmpty()) return;
+    const QString cid = m_currentConversationId;
+    const qint64 after = m_messages.items().constFirst().timestamp;
+    QVector<MessageItem> newer;
+    int limit = kJumpMessages;
+    if (currentIsChannel()) {
+        limit = kJumpMessages / 2;
+        ChannelMessages split = splitChannelMessages(m_store->newerPosts(cid, after, limit));
+        for (auto it = split.replies.cbegin(); it != split.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
+        newer = split.posts;
+    } else {
+        newer = m_store->newer(cid, after, limit);
+    }
+    if (!newer.isEmpty()) m_messages.merge(newer);
+    if (newer.size() < limit) showNewest(); // met the newest kept: back to following the chat live
+    else emit historyChanged();
+}
+
+void Backend::jumpToNewest()
+{
+    if (!m_awayFromNewest) return;
+    m_messages.setItems({});
+    showNewest();
+}
+
+void Backend::showNewest()
+{
+    // The newest messages from the database, then from the service (merged into what is shown).
+    m_awayFromNewest = false;
+    m_autoFillPages = 0;
+    if (m_messages.items().isEmpty()) {
+        m_oldestLoadedMs = 0;
+        m_hasMoreHistory = false;
+        loadMessagesCache(m_currentConversationId);
+    }
+    if (m_listLoaded && !currentChatRemoved()) m_client.fetchMessages(m_currentConversationId);
+    emit historyChanged();
 }
 
 bool Backend::loadMessagesCache(const QString &conversationId)

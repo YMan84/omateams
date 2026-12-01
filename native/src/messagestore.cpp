@@ -229,6 +229,47 @@ QVector<MessageItem> MessageStore::newestPosts(const QString &conversationId, in
     return rows(q);
 }
 
+QVector<MessageItem> MessageStore::newer(const QString &conversationId, qint64 after, int limit) const
+{
+    if (!m_open) return {};
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT * FROM (SELECT * FROM messages WHERE conversation_id = ? AND timestamp > ? ORDER BY timestamp, id LIMIT ?) "
+                             "ORDER BY timestamp DESC, id DESC"));
+    q.addBindValue(conversationId);
+    q.addBindValue(after);
+    q.addBindValue(limit);
+    q.exec();
+    return rows(q);
+}
+
+QVector<MessageItem> MessageStore::newerPosts(const QString &conversationId, qint64 after, int limit) const
+{
+    if (!m_open) return {};
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("WITH posts AS (SELECT id FROM messages WHERE conversation_id = ? AND (root_id = '' OR root_id = id) AND timestamp > ? "
+                             "ORDER BY timestamp, id LIMIT ?) "
+                             "SELECT * FROM messages WHERE conversation_id = ? AND (id IN posts OR root_id IN posts) ORDER BY timestamp DESC, id DESC"));
+    q.addBindValue(conversationId);
+    q.addBindValue(after);
+    q.addBindValue(limit);
+    q.addBindValue(conversationId);
+    q.exec();
+    return rows(q);
+}
+
+std::optional<MessageItem> MessageStore::message(const QString &conversationId, const QString &id) const
+{
+    if (!m_open) return std::nullopt;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT * FROM messages WHERE conversation_id = ? AND id = ?"));
+    q.addBindValue(conversationId);
+    q.addBindValue(id);
+    q.exec();
+    const QVector<MessageItem> found = rows(q);
+    if (found.isEmpty()) return std::nullopt;
+    return found.first();
+}
+
 QVector<MessageItem> MessageStore::thread(const QString &conversationId, const QString &rootId) const
 {
     if (!m_open) return {};

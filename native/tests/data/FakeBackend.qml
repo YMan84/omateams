@@ -25,6 +25,11 @@ QtObject {
     property var chatHits: null
     property int chatHitCount: 0
     property bool fullHistoryComplete: false
+    property bool awayFromNewest: false
+    signal jumpedTo(string messageId, string threadId)
+    function jumpToMessage(id) { record("jump:" + id); chatFilter = ""; awayFromNewest = true; jumpedTo(id, "") }
+    function loadNewer() { record("loadNewer") }
+    function jumpToNewest() { record("jumpToNewest"); awayFromNewest = false }
     property var thread: null
     property var calendar: null
     property int activityUnread: 2

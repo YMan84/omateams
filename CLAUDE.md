@@ -50,7 +50,10 @@ there. No test checks the translations.
     10 minutes; how far each conversation is whole (`HistoryState`, the `history` table) survives a restart,
     and scrolling up within it reads the database; Ctrl+F in a chat searches all of that chat in the
     database (`MessageStore::searchConversation`, `Backend::runChatSearch`, the `chatHits` model),
-    and a reply found opens its thread from the database (`refreshThread`); `src/trouterframes.*`: Trouter's frames,
+    and a reply found opens its thread from the database (`refreshThread`); a hit's "Show in chat"
+    (`Backend::jumpToMessage`) shows the stretch of history around it from the database
+    (`awayFromNewest`: newest pages are kept but not merged into the view, scrolling down runs
+    `loadNewer`, "Jump to newest" goes back); `src/trouterframes.*`: Trouter's frames,
     gzip bodies and routing; `src/calljson.*`: SDP, media links, roster streams, call end text, the incoming call notification and the attach answer;
     `src/sdpdialect.*`: the SDP translation to and from Microsoft's dialect;
     `src/presenceinfo.*`: presence icon, colour, words and the tray icon with the dot;

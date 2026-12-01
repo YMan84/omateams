@@ -32,6 +32,11 @@ Item {
     property bool showThreadLink: false
     readonly property bool inThread: msg.rootId !== "" && msg.rootId !== msg.id
     signal threadRequested(string postId)
+    // A Ctrl+F hit: its chip shows it in the chat (jumpRequested) instead of opening a thread.
+    property bool searchHit: false
+    signal jumpRequested(string messageId)
+    // The message jumped to: outlined for a moment.
+    property bool highlighted: false
 
     readonly property var app: QQC2.ApplicationWindow.window
     readonly property bool animate: app ? app.animate === true : false
@@ -153,8 +158,8 @@ Item {
         radius: theme.bubbleRadius
         color: msg.deleted ? "transparent" : (msg.mine ? theme.mineBubble : theme.otherBubble)
         // Mentions of me stand out, as in Teams; a deleted message is only an outline.
-        border.width: msg.mentionsMe || msg.deleted ? 1 : 0
-        border.color: msg.mentionsMe ? theme.bad : theme.line
+        border.width: msg.highlighted ? 2 : (msg.mentionsMe || msg.deleted ? 1 : 0)
+        border.color: msg.highlighted ? theme.accent : (msg.mentionsMe ? theme.bad : theme.line)
 
         ColumnLayout {
             id: layout
@@ -461,7 +466,7 @@ Item {
     QQC2.AbstractButton {
         id: replyChip
         objectName: "replyChip"
-        visible: msg.showThreadLink && !msg.deleted
+        visible: (msg.showThreadLink || msg.searchHit) && !msg.deleted
         z: 1
         x: bubble.x + bubble.width - width - bubble.padding
         y: bubble.y + bubble.height - Math.round(height / 2)
@@ -469,7 +474,7 @@ Item {
         leftPadding: theme.spacing + 2
         rightPadding: theme.spacing + 4
         hoverEnabled: true
-        onClicked: msg.threadRequested(msg.inThread ? msg.rootId : msg.id)
+        onClicked: msg.searchHit ? msg.jumpRequested(msg.id) : msg.threadRequested(msg.inThread ? msg.rootId : msg.id)
         background: Rectangle {
             radius: height / 2
             color: replyChip.hovered ? theme.raised : theme.panel
@@ -478,10 +483,11 @@ Item {
         }
         contentItem: Row {
             spacing: theme.smallSpacing + 1
-            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "reply"; size: theme.smallTextSize; color: theme.link }
+            Glyph { anchors.verticalCenter: parent.verticalCenter; name: msg.searchHit ? "open" : "reply"; size: theme.smallTextSize; color: theme.link }
             QQC2.Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: msg.inThread ? qsTr("In a thread")
+                text: msg.searchHit ? (msg.inThread ? qsTr("Show in thread") : qsTr("Show in chat"))
+                      : msg.inThread ? qsTr("In a thread")
                       : msg.replyCount > 0 ? (msg.replyCount === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(msg.replyCount)) : qsTr("Reply")
                 font.pixelSize: theme.smallTextSize
                 color: theme.link
