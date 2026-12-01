@@ -202,26 +202,34 @@ QQC2.ApplicationWindow {
                 visible: root.showThread
             }
         }
+    }
 
-        // What the app is doing while it connects, or that it is offline and trying again; gone once the
-        // chat list has been fetched.
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: statusText.implicitHeight + theme.smallSpacing * 2
-            visible: backend.connectionStatus !== ""
-            color: theme.background
-            Divider { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top }
-            QQC2.Label {
-                id: statusText
-                objectName: "statusLine"
-                anchors.verticalCenter: parent.verticalCenter
-                x: theme.largeSpacing
-                width: parent.width - theme.largeSpacing * 2
-                text: backend.connectionStatus
-                color: theme.dim
-                font.pixelSize: theme.smallTextSize
-                elide: Text.ElideRight
-            }
+    // What the app is doing while it connects, or that it is offline and trying again; gone once the
+    // chat list has been fetched. It floats over the bottom-left corner (the chat list's) instead of
+    // taking a row, so nothing moves when it comes and goes.
+    Rectangle {
+        objectName: "statusBar"
+        visible: root.signedIn && backend.connectionStatus !== ""
+        z: 5
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: theme.spacing
+        width: Math.min(statusText.implicitWidth + theme.spacing * 2, (root.twoColumns ? root.listWidth : parent.width) - theme.spacing * 2)
+        height: statusText.implicitHeight + theme.smallSpacing * 2
+        radius: theme.radius
+        color: theme.panel
+        border.width: 1
+        border.color: theme.line
+        QQC2.Label {
+            id: statusText
+            objectName: "statusLine"
+            anchors.verticalCenter: parent.verticalCenter
+            x: theme.spacing
+            width: parent.width - theme.spacing * 2
+            text: backend.connectionStatus
+            color: theme.dim
+            font.pixelSize: theme.smallTextSize
+            elide: Text.ElideRight
         }
     }
 

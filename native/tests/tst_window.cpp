@@ -1114,9 +1114,19 @@ private slots:
     void whileConnectingTheCachedChatsShowAndTheBoxWaits()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
+        // The chat and the list keep their size whether the status shows or not (it floats).
+        QTRY_VERIFY(!shown("statusLine"));
+        const QSizeF chatBefore = item("chat")->size(), listBefore = item("conversations")->size();
         backend->setProperty("state", 3); // Connecting
         backend->setProperty("connectionStatus", "Loading profile...");
         QTRY_VERIFY(shown("statusLine"));
+        QCOMPARE(item("chat")->size(), chatBefore);
+        QCOMPARE(item("conversations")->size(), listBefore);
+        // Over the bottom-left corner, inside the chat list's column.
+        QQuickItem *bar = item("statusBar");
+        const QPointF corner = bar->mapToScene(QPointF(0, bar->height()));
+        QVERIFY(corner.x() < 20 && window->height() - corner.y() < 20);
+        QVERIFY(bar->mapToScene(QPointF(bar->width(), 0)).x() <= item("conversations")->width());
         QCOMPARE(item("statusLine")->property("text").toString(), QStringLiteral("Loading profile..."));
         QVERIFY(shown("conversations"));
         QVERIFY(shown("messageList")); // cached messages can be read
