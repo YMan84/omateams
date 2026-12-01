@@ -294,25 +294,38 @@ private slots:
         screenshot("dark-list");
     }
 
-    void theSidebarsAvatarsHaveABigAvailabilityDot()
+    void theSidebarsAvatarsShowAvailabilityAsARing()
     {
-        // In the chat list the dot is 45% of the avatar (30% in a chat), hanging a little past its edge.
+        // In the left column a person's availability is a ring around the picture in its color
+        // (no dot); a chat without one (a group, a channel) keeps the same size, without a ring.
         call("selectTab", 0);
         QQuickItem *list = item("chatList");
-        QQuickItem *avatar = nullptr, *dot = nullptr;
+        QList<QQuickItem *> avatars;
         const std::function<void(QQuickItem *)> walk = [&](QQuickItem *parent) {
             for (QQuickItem *child : parent->childItems()) {
-                if (dot) return;
-                if (child->objectName() == QLatin1String("sidebarAvatar") && child->isVisible())
-                    for (QQuickItem *d : child->childItems())
-                        if (d->objectName() == QLatin1String("presenceDot") && d->isVisible()) { avatar = child; dot = d; return; }
+                if (child->objectName() == QLatin1String("sidebarAvatar") && child->isVisible()) avatars << child;
                 walk(child);
             }
         };
-        QTRY_VERIFY((walk(list), dot != nullptr));
-        QVERIFY2(dot->width() >= avatar->width() * 0.44, qPrintable(QString("dot %1 on avatar %2").arg(dot->width()).arg(avatar->width())));
-        QVERIFY(dot->mapToItem(avatar, QPointF(dot->width(), 0)).x() > avatar->width());
-        screenshot("sidebar-presence-dots");
+        QTRY_VERIFY((avatars.clear(), walk(list), avatars.size() >= 5));
+        int rings = 0;
+        for (QQuickItem *a : avatars) {
+            QQuickItem *ring = nullptr, *dot = nullptr, *initials = nullptr;
+            for (QQuickItem *c : a->childItems()) {
+                if (c->objectName() == QLatin1String("presenceRing")) ring = c;
+                if (c->objectName() == QLatin1String("presenceDot")) dot = c;
+                if (c->objectName() == QLatin1String("initials")) initials = c;
+            }
+            QVERIFY(ring && dot && initials);
+            QVERIFY(!dot->isVisible());
+            QVERIFY(initials->width() < a->width() - 4); // inset inside the ring's room, ring or not
+            if (ring->isVisible()) {
+                ++rings;
+                QCOMPARE(ring->width(), a->width());
+            }
+        }
+        QVERIFY(rings >= 3); // Ada, Grace, Alan, Linus have an availability; the groups none
+        screenshot("sidebar-presence-rings");
     }
 
     void openingAChatShowsItsMessages()
@@ -837,6 +850,7 @@ private slots:
         QVERIFY(item("initials")->property("color").value<QColor>() != darkAvatar);
         selectChat("19:falcon@thread.v2", "Project Falcon");
         screenshot("light-chat");
+        screenshot("light-presence-rings");
         QVERIFY(QMetaObject::invokeMethod(backend, "setQuote", Q_ARG(QVariant, "m5")));
         screenshot("light-quote");
         QVERIFY(QMetaObject::invokeMethod(backend, "clearQuote"));

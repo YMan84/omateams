@@ -12,8 +12,6 @@ Item {
     // Nothing of the column draws over the chat beside it.
     clip: true
     readonly property var app: QQC2.ApplicationWindow.window
-    // The availability dot on this column's avatars: bigger than in the chat (0.3), to be seen at a glance.
-    readonly property real dotRatio: 0.45
 
     // The chat search sits behind the search button: shown, it takes the focus; hidden, it is emptied,
     // so the list is never filtered by words out of sight.
@@ -59,8 +57,7 @@ Item {
                     spacing: theme.spacing
                     PresenceAvatar {
                         objectName: "sidebarAvatar"
-                        dotRatio: page.dotRatio
-                        dotOverhang: 2
+                        presenceStyle: "ring"
                         Layout.preferredWidth: theme.avatarSize
                         Layout.preferredHeight: theme.avatarSize
                         name: backend.selfDisplayName
@@ -390,8 +387,7 @@ Item {
                         spacing: theme.spacing
                         PresenceAvatar {
                             objectName: "sidebarAvatar"
-                            dotRatio: page.dotRatio
-                            dotOverhang: 2
+                            presenceStyle: "ring"
                             Layout.preferredWidth: theme.avatarSize
                             Layout.preferredHeight: theme.avatarSize
                             name: act.who
@@ -439,8 +435,7 @@ Item {
                         spacing: theme.spacing
                         PresenceAvatar {
                             objectName: "sidebarAvatar"
-                            dotRatio: page.dotRatio
-                            dotOverhang: 2
+                            presenceStyle: "ring"
                             Layout.preferredWidth: theme.avatarSize
                             Layout.preferredHeight: theme.avatarSize
                             name: hit.modelData.who
@@ -518,8 +513,7 @@ Item {
             spacing: theme.spacing
             PresenceAvatar {
                 objectName: "sidebarAvatar"
-                dotRatio: page.dotRatio
-                dotOverhang: 2
+                presenceStyle: "ring"
                 Layout.preferredWidth: theme.avatarSize
                 Layout.preferredHeight: theme.avatarSize
                 // A channel's picture is its team's initial.

@@ -3,8 +3,9 @@ import QtQuick.Controls as QQC2
 import QtQuick.Effects
 import "Icons.js" as Icons
 
-// A profile picture, cut round, with the availability dot, as in Teams. Without a picture (or for
-// group chats, which have no `mri`) the initials on a color worked out from the name.
+// A profile picture, cut round, with the availability as a dot (as in Teams) or, with
+// presenceStyle "ring", as a ring around the picture in the availability's color. Without a
+// picture (or for group chats, which have no `mri`) the initials on a color worked out from the name.
 Item {
     id: root
     property string name
@@ -14,6 +15,13 @@ Item {
     // (the sidebar's lists show a bigger one, easier to see at a glance).
     property real dotRatio: 0.3
     property real dotOverhang: 0
+    // "dot" or "ring". A ring keeps the picture inset by its width and a small gap even when there
+    // is no availability to show, so every avatar of a list is the same size.
+    property string presenceStyle: "dot"
+    readonly property bool ringStyle: presenceStyle === "ring"
+    readonly property real ringWidth: Math.max(2, root.width * 0.075)
+    readonly property real inset: ringStyle ? ringWidth + Math.max(1.5, root.width * 0.05) : 0
+    readonly property bool hasPresence: root.presence !== "" && root.presence !== "PresenceUnknown"
 
     readonly property string presence: { backend.presenceRevision; return mri ? backend.presenceOf(mri) : "" }
     readonly property string picture: { backend.avatarRevision; return mri ? backend.avatarUrl(mri) : "" }
@@ -24,6 +32,7 @@ Item {
     Rectangle {
         objectName: "initials"
         anchors.fill: parent
+        anchors.margins: root.inset
         radius: width / 2
         visible: image.status !== Image.Ready
         color: { theme.colors; return theme.person(root.name) }
@@ -31,7 +40,7 @@ Item {
             anchors.centerIn: parent
             text: Icons.initials(root.name)
             color: theme.light ? "white" : theme.background
-            font.pixelSize: Math.max(8, root.height * 0.38)
+            font.pixelSize: Math.max(8, (root.height - root.inset * 2) * 0.38)
             font.bold: true
         }
     }
@@ -39,6 +48,7 @@ Item {
     Image {
         id: image
         anchors.fill: parent
+        anchors.margins: root.inset
         source: root.picture
         visible: false
         asynchronous: true
@@ -49,12 +59,14 @@ Item {
     Item {
         id: mask
         anchors.fill: parent
+        anchors.margins: root.inset
         visible: false
         layer.enabled: true
         Rectangle { anchors.fill: parent; radius: width / 2; color: "black" }
     }
     MultiEffect {
         anchors.fill: parent
+        anchors.margins: root.inset
         visible: image.status === Image.Ready
         source: image
         maskEnabled: true
@@ -64,8 +76,18 @@ Item {
     }
 
     Rectangle {
+        objectName: "presenceRing"
+        visible: root.ringStyle && root.hasPresence
+        anchors.fill: parent
+        radius: width / 2
+        color: "transparent"
+        border.width: root.ringWidth
+        border.color: { theme.colors; return theme.presenceColor(root.presence) }
+    }
+
+    Rectangle {
         objectName: "presenceDot"
-        visible: root.presence !== "" && root.presence !== "PresenceUnknown"
+        visible: !root.ringStyle && root.hasPresence
         width: Math.max(8, Math.round(root.width * root.dotRatio))
         height: width
         radius: width / 2
