@@ -68,7 +68,8 @@ QQC2.Popup {
     // One row while nothing is typed; as wide as the matches' grid while searching. Toward the
     // start, the right edge stays at the button as it widens.
     readonly property real compactWidth: quickRow.implicitWidth + theme.smallSpacing + picker.searchWidth + picker.padding * 2
-    readonly property real searchWidth: theme.controlHeight * 4
+    // Narrow while nothing is typed (no magnifier: "Find" says it); it fills the row once searching.
+    readonly property real searchWidth: theme.controlHeight * 2
     readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
     width: picker.searching ? picker.fullWidth : picker.compactWidth
     x: picker.beside ? (parent ? parent.width + theme.smallSpacing : 0)
@@ -131,8 +132,7 @@ QQC2.Popup {
                 Layout.fillWidth: true
                 Layout.minimumWidth: picker.searchWidth
                 Layout.alignment: Qt.AlignVCenter
-                glyph: "search"
-                placeholderText: qsTr("Search")
+                placeholderText: qsTr("Find")
                 onTextChanged: {
                     emojis.query = text
                     picker.selected = 0

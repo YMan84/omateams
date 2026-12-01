@@ -294,6 +294,27 @@ private slots:
         screenshot("dark-list");
     }
 
+    void theSidebarsAvatarsHaveABigAvailabilityDot()
+    {
+        // In the chat list the dot is 45% of the avatar (30% in a chat), hanging a little past its edge.
+        call("selectTab", 0);
+        QQuickItem *list = item("chatList");
+        QQuickItem *avatar = nullptr, *dot = nullptr;
+        const std::function<void(QQuickItem *)> walk = [&](QQuickItem *parent) {
+            for (QQuickItem *child : parent->childItems()) {
+                if (dot) return;
+                if (child->objectName() == QLatin1String("sidebarAvatar") && child->isVisible())
+                    for (QQuickItem *d : child->childItems())
+                        if (d->objectName() == QLatin1String("presenceDot") && d->isVisible()) { avatar = child; dot = d; return; }
+                walk(child);
+            }
+        };
+        QTRY_VERIFY((walk(list), dot != nullptr));
+        QVERIFY2(dot->width() >= avatar->width() * 0.44, qPrintable(QString("dot %1 on avatar %2").arg(dot->width()).arg(avatar->width())));
+        QVERIFY(dot->mapToItem(avatar, QPointF(dot->width(), 0)).x() > avatar->width());
+        screenshot("sidebar-presence-dots");
+    }
+
     void openingAChatShowsItsMessages()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
