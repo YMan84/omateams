@@ -2077,11 +2077,12 @@ void Backend::jumpToMessage(const QString &messageId)
     if (!hit) return;
     const bool channel = currentIsChannel();
     // A channel reply: the view goes to its post, and the thread opens beside it.
-    QString threadId;
+    QString threadId, replyId;
     if (channel && !hit->rootId.isEmpty() && hit->rootId != hit->id) {
         threadId = hit->rootId;
+        replyId = hit->id;
         hit = m_store->message(cid, threadId);
-        if (!hit) { openThread(threadId); emit jumpedTo(QString(), threadId); return; }
+        if (!hit) { openThread(threadId); emit jumpedTo(QString(), threadId, replyId); return; }
     }
     QVector<MessageItem> older, newer;
     if (channel) {
@@ -2111,7 +2112,7 @@ void Backend::jumpToMessage(const QString &messageId)
     m_hasMoreHistory = !m_store->newest(cid, 1, m_oldestLoadedMs).isEmpty() || (m_listLoaded && !fullHistoryComplete());
     emit historyChanged();
     if (!threadId.isEmpty()) openThread(threadId);
-    emit jumpedTo(hit->id, threadId);
+    emit jumpedTo(hit->id, threadId, replyId);
 }
 
 void Backend::loadNewer()

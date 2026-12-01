@@ -509,6 +509,57 @@ private slots:
         chatHits.setItems({});
     }
 
+    void showInThreadScrollsTheThreadToTheReply()
+    {
+        // A reply found by Ctrl+F: "Show in thread" opens the thread beside its post and scrolls the
+        // thread to that reply, outlined, even when it starts far out of view.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        const QVector<MessageItem> saved = thread.items();
+        QVector<MessageItem> long_;
+        for (int i = 40; i >= 1; --i)
+            long_ << message(QString("r%1").arg(i), "Alan Turing", "8:orgid:alan", QString("reply %1 about the ldap password").arg(i), 100 - i);
+        MessageItem post = message("m5", "Grace Hopper", "8:orgid:grace", "LDAP is down?", 200);
+        long_ << post;
+        thread.setItems(long_);
+        MessageItem hit = long_[30]; // "r10": old, far up the thread
+        hit.rootId = "m5";
+        chatHits.setItems({hit});
+        backend->setProperty("chatHitCount", 1);
+        backend->setProperty("calls", QVariantList());
+        QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+        backend->setProperty("chatFilter", "ldap");
+        const std::function<QQuickItem *(QQuickItem *, const QString &, const char *)> find = [&](QQuickItem *parent, const QString &messageId,
+                                                                                               const char *name) -> QQuickItem * {
+            for (QQuickItem *child : parent->childItems()) {
+                if (!*name && child->property("id").toString() == messageId && child->property("highlighted").isValid()) return child;
+                if (*name && child->objectName() == QLatin1String(name) && child->isVisible() && child->parentItem()
+                    && child->parentItem()->property("id").toString() == messageId)
+                    return child;
+                if (QQuickItem *found = find(child, messageId, name)) return found;
+            }
+            return nullptr;
+        };
+        QQuickItem *chip = nullptr;
+        QTRY_VERIFY((chip = find(item("messageList"), hit.id, "replyChip")));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("jump:" + hit.id));
+        QTRY_VERIFY(shown("thread"));
+        QQuickItem *list = item("threadList");
+        QQuickItem *reply = nullptr;
+        QTRY_VERIFY((reply = find(list, hit.id, "")) && reply->property("highlighted").toBool());
+        // In view: its middle inside the thread list.
+        QTRY_VERIFY([&] {
+            const QPointF middle = reply->mapToItem(list, QPointF(reply->width() / 2, reply->height() / 2));
+            return middle.y() > 0 && middle.y() < list->height();
+        }());
+        screenshot("show-in-thread");
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+        thread.setItems(saved);
+        chatHits.setItems({});
+        backend->setProperty("awayFromNewest", false);
+    }
+
     void aLongCodeLineWrapsInsideItsBubble()
     {
         // Terminal output comes as <pre>: its long lines (and a run of 300 asterisks with no space)

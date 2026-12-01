@@ -26,8 +26,14 @@ QtObject {
     property int chatHitCount: 0
     property bool fullHistoryComplete: false
     property bool awayFromNewest: false
-    signal jumpedTo(string messageId, string threadId)
-    function jumpToMessage(id) { record("jump:" + id); chatFilter = ""; awayFromNewest = true; jumpedTo(id, "") }
+    signal jumpedTo(string messageId, string threadId, string replyId)
+    // A reply ("r…") jumps to its post "m5" with the thread open on it, as Backend does.
+    function jumpToMessage(id) {
+        record("jump:" + id)
+        chatFilter = ""
+        awayFromNewest = true
+        if (id.startsWith("r")) { openThread("m5"); jumpedTo("m5", "m5", id) } else jumpedTo(id, "", "")
+    }
     function loadNewer() { record("loadNewer") }
     function jumpToNewest() { record("jumpToNewest"); awayFromNewest = false }
     property var thread: null

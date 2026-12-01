@@ -334,8 +334,9 @@ signals:
     void messageResultsChanged();
     void chatFilterChanged();
     void chatHitsChanged();
-    // After jumpToMessage: the message to scroll to and mark, and the thread opened for it ("" for none).
-    void jumpedTo(const QString &messageId, const QString &threadId);
+    // After jumpToMessage: the message to scroll to and mark, the thread opened for it ("" for
+    // none), and the reply in that thread that was asked for (scrolled to and marked there).
+    void jumpedTo(const QString &messageId, const QString &threadId, const QString &replyId);
     void peopleResultsChanged();
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.

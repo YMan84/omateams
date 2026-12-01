@@ -9,6 +9,28 @@ Item {
     objectName: "thread"
     readonly property var app: QQC2.ApplicationWindow.window
 
+    // A Ctrl+F hit that is a reply ("Show in thread"): once the thread is shown, it scrolls to
+    // that reply and outlines it for a moment.
+    property string highlightedId: ""
+    Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
+    Timer {
+        id: scrollTimer
+        interval: 50 // after the thread pane is laid out (it may have just been opened)
+        onTriggered: {
+            const row = backend.thread.rowOf(page.highlightedId)
+            if (row >= 0) replies.positionViewAtIndex(row, ListView.Center)
+        }
+    }
+    Connections {
+        target: backend
+        function onJumpedTo(messageId, threadId, replyId) {
+            if (replyId === "") return
+            page.highlightedId = replyId
+            highlightTimer.restart()
+            scrollTimer.restart()
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -21,6 +43,7 @@ Item {
 
         ListView {
             id: replies
+            objectName: "threadList"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -33,7 +56,10 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
             WheelScroll { view: replies }
-            delegate: MessageBubble {}
+            delegate: MessageBubble {
+                id: row
+                highlighted: page.highlightedId !== "" && row.id === page.highlightedId
+            }
         }
 
         Divider { Layout.fillWidth: true }

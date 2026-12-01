@@ -24,7 +24,7 @@ Item {
     Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
     Connections {
         target: backend
-        function onJumpedTo(messageId, threadId) {
+        function onJumpedTo(messageId, threadId, replyId) {
             page.searching = false
             if (threadId !== "") page.app.openThread()
             if (messageId === "") return
