@@ -769,6 +769,30 @@ private slots:
         backend->setProperty("awayFromNewest", false);
     }
 
+    void aQuoteLooksAsInTeams()
+    {
+        // "> …" (Teams' <blockquote>): a framed box with a bar, drawn as a table, not just indented.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        MessageItem quoted = message("q1", "Sean Daigneault", "8:orgid:sean", "bunch of other things hid it from me.. not sure what you mean", 5);
+        quoted.richText = "<blockquote>bunch of other things hid it from me..</blockquote><p>not sure what you mean by that, busy day with a bunch of meetings?</p>";
+        chatHits.setItems({quoted});
+        backend->setProperty("chatFilter", "bunch");
+        const std::function<QQuickItem *(QQuickItem *)> body = [&](QQuickItem *parent) -> QQuickItem * {
+            for (QQuickItem *child : parent->childItems()) {
+                if (child->objectName() == QLatin1String("messageBody")) return child;
+                if (QQuickItem *found = body(child)) return found;
+            }
+            return nullptr;
+        };
+        QQuickItem *text = nullptr;
+        QTRY_VERIFY((text = body(item("messageList"))));
+        QVERIFY(text->property("text").toString().contains("<table"));
+        QVERIFY(!text->property("text").toString().contains("blockquote"));
+        screenshot("quote");
+        backend->setProperty("chatFilter", "");
+        chatHits.setItems({});
+    }
+
     void aLongCodeLineWrapsInsideItsBubble()
     {
         // Terminal output comes as <pre>: its long lines (and a run of 300 asterisks with no space)

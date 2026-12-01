@@ -243,9 +243,19 @@ Item {
                         return picture === "" ? name
                             : "<img src=\"" + picture + "\" width=\"" + emojiSize + "\" height=\"" + emojiSize + "\" style=\"vertical-align: middle\">"
                     })
+                    // A quote ("> …", Teams' <blockquote>) as Teams shows one: a framed box, darker
+                    // than the bubble, with a bar at its left. Qt's text only indents a blockquote;
+                    // a table of two cells (the bar, the text) can have the frame and the colors.
+                    const quoteBox = theme.mix(bubble.color, theme.background, 0.55)
+                    const withQuotes = withEmoji
+                        .replace(/<blockquote\b[^>]*>/gi,
+                                 "<table cellspacing=\"0\" cellpadding=\"0\" style=\"background-color: " + quoteBox + "; margin-top: 2px;\"><tr>"
+                                 + "<td width=\"3\" style=\"background-color: " + theme.faint + "; padding: 6px 0px;\">&#8203;</td>"
+                                 + "<td style=\"padding: 6px 12px 6px 10px;\">")
+                        .replace(/<\/blockquote>/gi, "</td></tr></table>")
                     // A code block (<pre>, terminal output) wraps like the rest: Qt never wraps a
                     // plain <pre>, and its long lines ran out of the bubble.
-                    return "<style>a { color: " + theme.link + "; } pre { white-space: pre-wrap; }</style>" + withEmoji
+                    return "<style>a { color: " + theme.link + "; } pre { white-space: pre-wrap; }</style>" + withQuotes
                 }
                 textFormat: TextEdit.RichText
                 wrapMode: TextEdit.Wrap
