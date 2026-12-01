@@ -280,6 +280,26 @@ private slots:
         QCOMPARE(oldest, qint64(1794553200000)); // paging uses every message, system events included
     }
 
+    void aPageIsInTheOrderTheMessagesWereWritten()
+    {
+        // The service orders by the last change: a message deleted after a newer one was sent comes
+        // after it. Written order, as the database has it, so nothing swaps at start-up.
+        const auto written = [](const QString &id, const QString &content, const QString &time) {
+            return QJsonObject{{"id", id}, {"messagetype", "Text"}, {"content", content}, {"from", "x/8:orgid:bob"}, {"composetime", time}};
+        };
+        QJsonObject deleted = written("1764610865000", "", "2026-12-01T17:41:05.000Z");
+        deleted.insert("messagetype", "RichText/Html");
+        deleted.insert("properties", QJsonObject{{"deletetime", 1764611000000LL}});
+        const QJsonArray page{deleted, written("1764610890000", "https://example.com/page", "2026-12-01T17:41:30.000Z"),
+                              written("1764610200000", "earlier", "2026-12-01T17:30:00.000Z")};
+        const QVector<MessageItem> items = parseMessages(ctx(), page, nullptr);
+        QStringList ids;
+        for (const auto &m : items) ids << m.id;
+        QCOMPARE(ids.first(), QStringLiteral("1764610890000")); // the newest written first
+        QCOMPARE(ids.last(), QStringLiteral("1764610200000"));
+        if (ids.size() == 3) QCOMPARE(ids[1], QStringLiteral("1764610865000")); // the deleted one, where it was written
+    }
+
     void messageSenderOwnershipAndFallbackName()
     {
         QJsonArray page{

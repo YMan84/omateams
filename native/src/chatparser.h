@@ -43,8 +43,8 @@ bool parseConversation(const SelfContext &ctx, const QJsonObject &o, Conversatio
 // there is none. With several, the smallest id, so the answer does not depend on hash order.
 QString oneToOneChatWith(const QHash<QString, QStringList> &chatMembers, const std::function<bool(const QString &)> &isOneToOne,
                          const QString &mri);
-// A page of messages (newest first, as the API returns them). oldestRaw: earliest time seen,
-// system events included, for paging.
+// A page of messages, newest first by the time they were written (the API orders by the last
+// change). oldestRaw: earliest time seen, system events included, for paging.
 QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr, qint64 *oldestRaw);
 
 

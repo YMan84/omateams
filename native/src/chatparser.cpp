@@ -139,7 +139,6 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
     // Paging works on all messages (system events included): the next page ends before the oldest.
     QVector<MessageItem> items;
     items.reserve(arr.size());
-    // The API returns newest first, which is the order MessageModel wants.
     for (const auto &v : arr) {
         const QJsonObject o = v.toObject();
         const qint64 ts = parseTime(o.value(QLatin1String("composetime")).toString(o.value(QLatin1String("originalarrivaltime")).toString()));
@@ -186,6 +185,13 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
         m.timestamp = ts;
         if (!m.content.isEmpty() || !m.images.isEmpty() || !m.files.isEmpty()) items.push_back(m);
     }
+    // In the order they were written, newest first, as the database gives them (MessageStore:
+    // time, then id): the service orders a page by the last change, so a message deleted or edited
+    // later came after newer ones, and swapped places with them when the live page replaced the
+    // saved one at start-up.
+    std::stable_sort(items.begin(), items.end(), [](const MessageItem &a, const MessageItem &b) {
+        return a.timestamp != b.timestamp ? a.timestamp > b.timestamp : a.id > b.id;
+    });
     return items;
 }
 
