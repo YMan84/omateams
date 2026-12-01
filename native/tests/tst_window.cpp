@@ -1031,6 +1031,21 @@ private slots:
         call("selectTab", 0);
     }
 
+    void clickingAnActivityEntryMarksItReadAndOpensItsChat()
+    {
+        // Each Activity entry has its own read flag in Teams: opening one sets it (Backend asks Teams).
+        call("selectTab", 3);
+        QQuickItem *list = item("activityList");
+        QTRY_VERIFY(list->isVisible());
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)) && row);
+        backend->setProperty("calls", QVariantList());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("activityRead:a1"));
+        QVERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
+        call("selectTab", 0);
+    }
+
     void theOtherTabsShowTheirLists()
     {
         for (int tab = 1; tab <= 3; ++tab) {

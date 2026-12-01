@@ -94,6 +94,9 @@ public:
     // How far each member has read (seen in Teams web traffic: threads/<id>/consumptionhorizons).
     void fetchReadHorizons(const QString &conversationId);
     void markRead(const QString &conversationId, const QString &lastMessageId, const QString &lastClientMessageId);
+    // One Activity entry read (its own "isread", which the feed's consumption horizon does not
+    // change): what Teams does when the entry is opened (OST src/api/activity.rs mark_item_read).
+    void markActivityItemRead(const QString &messageId);
     // A conversation property as the Skype/Teams chat service keeps them: "favorite"
     // (pinned), "alerts" (notifications), "hidden"; values are the strings "true"/"false".
     void setConversationProperty(const QString &conversationId, const QString &name, const QString &value);

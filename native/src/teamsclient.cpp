@@ -500,6 +500,17 @@ void TeamsClient::markRead(const QString &conversationId, const QString &lastMes
     chatSend(QStringLiteral("read"), "PUT", url, body, [](const QJsonDocument &, QNetworkReply *) {});
 }
 
+void TeamsClient::markActivityItemRead(const QString &messageId)
+{
+    QUrl url = chatUrl(QStringLiteral("/v1/users/ME/conversations/48%3Anotifications/messages/%1/properties")
+                           .arg(QString::fromLatin1(QUrl::toPercentEncoding(messageId))));
+    QUrlQuery q;
+    q.addQueryItem(QStringLiteral("name"), QStringLiteral("isread"));
+    url.setQuery(q);
+    chatSend(QStringLiteral("activity read"), "PUT", url, QJsonObject{{QStringLiteral("isread"), QStringLiteral("true")}},
+             [](const QJsonDocument &, QNetworkReply *) {});
+}
+
 void TeamsClient::setConversationProperty(const QString &conversationId, const QString &name, const QString &value)
 {
     QUrl url = chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/properties").arg(QString::fromLatin1(QUrl::toPercentEncoding(conversationId))));

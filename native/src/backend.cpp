@@ -950,6 +950,10 @@ void Backend::markCurrentRead()
 {
     if (m_awayFromNewest) return; // the view's newest row is not the chat's newest message
     if (QGuiApplication::applicationState() != Qt::ApplicationActive) return;
+    // The chat is in front: its Activity entries (mentions, replies, reactions in it) are seen too,
+    // however it was opened (a notification, the chat list).
+    if (!m_currentConversationId.isEmpty())
+        markActivityItemsRead([this](const ActivityItem &it) { return it.threadId == m_currentConversationId; });
     if (!isUnread(m_currentConversationId) || m_messages.items().isEmpty()) return;
     const MessageItem &newest = m_messages.items().first();
     m_client.markRead(m_currentConversationId, newest.id, newest.clientMessageId);
@@ -1699,13 +1703,18 @@ void Backend::handleActivity(const QJsonArray &arr)
         n->setIconName(QStringLiteral("notifications"));
         setNotificationPicture(n, it.whoMri);
         const QString thread = it.threadId;
+        const QString entry = it.id;
         KNotificationAction *open = n->addDefaultAction(tr("Open"));
-        connect(open, &KNotificationAction::activated, this, [this, thread] { if (!thread.isEmpty()) emit openConversationRequested(thread); });
+        connect(open, &KNotificationAction::activated, this, [this, thread, entry] {
+            markActivityItemRead(entry); // opened: read in the Activity tab too
+            if (!thread.isEmpty()) emit openConversationRequested(thread);
+        });
         n->sendEvent();
     }
     m_activityLoaded = true;
     m_allActivity = items;
     setActivityFilter(m_activityFilter); // applies the filter and emits activityChanged
+    markCurrentRead(); // an entry about the chat in front is seen already
 }
 
 void Backend::setActivityFilter(const QString &filter)
@@ -1722,11 +1731,27 @@ void Backend::markActivityRead()
 {
     const auto &items = m_activity.items();
     if (items.isEmpty()) return;
-    // The feed is a conversation like the others: its consumption horizon marks everything read.
+    // The feed's consumption horizon (what Teams sets when the Activity view is shown), and each
+    // unread entry's own "isread": the horizon alone left them unread at the next refresh.
     m_client.markRead(QString::fromLatin1(kActivityFeed), items.first().id, items.first().id);
-    for (ActivityItem &it : m_allActivity) it.read = true;
-    m_activity.markAllRead();
-    emit activityChanged();
+    markActivityItemsRead([](const ActivityItem &) { return true; });
+}
+
+void Backend::markActivityItemRead(const QString &id)
+{
+    markActivityItemsRead([&id](const ActivityItem &it) { return it.id == id; });
+}
+
+void Backend::markActivityItemsRead(const std::function<bool(const ActivityItem &)> &which)
+{
+    bool changed = false;
+    for (ActivityItem &it : m_allActivity) {
+        if (it.read || !which(it)) continue;
+        it.read = true;
+        changed = true;
+        m_client.markActivityItemRead(it.id);
+    }
+    if (changed) setActivityFilter(m_activityFilter); // shows them read, emits activityChanged
 }
 
 void Backend::pinChat(const QString &id, bool pinned)

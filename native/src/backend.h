@@ -279,6 +279,8 @@ public:
     Q_INVOKABLE void addMembers(const QString &id, const QStringList &mris);
     // Activity feed: everything read; filter "" (all), "mention", "reaction", "reply".
     Q_INVOKABLE void markActivityRead();
+    // One Activity entry read (clicked in the Activity tab, or its notification).
+    Q_INVOKABLE void markActivityItemRead(const QString &id);
     // Search in the messages this client has seen: the open chats' pages, the local cache
     // and, on the first search, the newest page of every chat (fetched one by one).
     Q_INVOKABLE void searchMessages(const QString &text);
@@ -392,6 +394,8 @@ private:
     void handleProfiles(const QJsonArray &profiles);
     void applyMemberTitles();
     void markCurrentRead();
+    // The unread Activity entries `which` picks, read: in Teams (each entry's own "isread") and here.
+    void markActivityItemsRead(const std::function<bool(const ActivityItem &)> &which);
     bool isUnread(const QString &id) const;
     void parseTeams(const QJsonArray &teams);
     void handleActivity(const QJsonArray &arr);

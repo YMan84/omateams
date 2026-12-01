@@ -147,6 +147,7 @@ QtObject {
     function acceptNativeCall() {}
     function rejectNativeCall() {}
     function hangUpNativeCall() {}
+    function markActivityItemRead(id) { record("activityRead:" + id) }
     function dismissNativeCallState() { record("dismissCallState"); nativeCallState = "" }
     function muteNativeCall(m) {}
     function setCameraEnabled(on) {}

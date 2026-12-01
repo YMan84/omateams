@@ -369,6 +369,7 @@ Item {
                 }
             }
             ThemedList {
+                objectName: "activityList"
                 model: backend.activity
                 emptyText: backend.errorMessage ? qsTr("Error") : qsTr("No activity")
                 emptyExplanation: backend.errorMessage || backend.statusMessage
@@ -382,7 +383,12 @@ Item {
                     required property string threadId
                     required property var timestamp
                     required property bool read
-                    onClicked: if (threadId !== "") page.open(threadId, who)
+                    required property string id
+                    // Opened: read here and in Teams (each entry has its own read flag).
+                    onClicked: {
+                        backend.markActivityItemRead(act.id)
+                        if (threadId !== "") page.open(threadId, who)
+                    }
                     contentItem: RowLayout {
                         spacing: theme.spacing
                         PresenceAvatar {

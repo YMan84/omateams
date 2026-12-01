@@ -233,6 +233,16 @@ private slots:
         QVERIFY2(QRegularExpression(QStringLiteral("^1700000000100;\\d{13};42$")).match(horizon).hasMatch(), qPrintable(horizon));
     }
 
+    void anActivityEntryIsMarkedReadByItsOwnProperty()
+    {
+        // The feed's horizon leaves each entry's "isread" as it was: Teams sets it per entry.
+        const Request &r = send([&] { client.markActivityItemRead("1764590000123"); });
+        QCOMPARE(r.method, QByteArray("PUT"));
+        QCOMPARE(r.path(), QStringLiteral("/v1/users/ME/conversations/48%3Anotifications/messages/1764590000123/properties"));
+        QCOMPARE(r.query("name"), QStringLiteral("isread"));
+        QCOMPARE(r.json().value("isread").toString(), QStringLiteral("true"));
+    }
+
     // --- reactions ------------------------------------------------------------------------
 
     void addingAReactionIsAPutWithATimestamp()
