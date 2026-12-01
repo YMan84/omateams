@@ -19,7 +19,7 @@ Item {
     // even when there is no availability to show, so every avatar of a list is the same size.
     property string presenceStyle: "ring"
     readonly property bool ringStyle: presenceStyle === "ring"
-    readonly property real ringWidth: Math.max(2, root.width * 0.075)
+    readonly property real ringWidth: Math.max(1.5, root.width * 0.056) // 3/4 of the first try (0.075)
     readonly property real inset: ringStyle ? ringWidth + Math.max(1.5, root.width * 0.05) : 0
     readonly property bool hasPresence: root.presence !== "" && root.presence !== "PresenceUnknown"
 
