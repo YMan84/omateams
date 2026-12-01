@@ -40,35 +40,6 @@ QJsonObject messageToJson(const MessageItem &m)
             {QStringLiteral("quoteFrom"), m.quoteFrom}, {QStringLiteral("quoteText"), m.quoteText}, {QStringLiteral("quoteTime"), m.quoteTime},
             {QStringLiteral("rootId"), m.rootId}};
 }
-QVector<MessageItem> messagesToCache(const QVector<MessageItem> &fresh, const QVector<MessageItem> &cached, bool channel, int keep)
-{
-    const auto isPost = [](const MessageItem &m) { return m.rootId.isEmpty() || m.rootId == m.id; };
-    qint64 oldest = std::numeric_limits<qint64>::max();
-    QSet<QString> have;
-    QHash<QString, qint64> postTime;
-    for (const MessageItem &m : fresh) {
-        have.insert(m.id);
-        if ((!channel || isPost(m)) && m.timestamp > 0) oldest = qMin(oldest, m.timestamp);
-    }
-    for (const QVector<MessageItem> *list : {&fresh, &cached})
-        for (const MessageItem &m : *list)
-            if (isPost(m)) postTime.insert(m.id, m.timestamp);
-    QVector<MessageItem> merged = fresh;
-    for (const MessageItem &c : cached) {
-        if (have.contains(c.id)) continue;
-        const qint64 when = channel && !isPost(c) ? postTime.value(c.rootId, c.timestamp) : c.timestamp;
-        if (when < oldest) merged.push_back(c);
-    }
-    if (!channel) return merged.mid(0, keep);
-    QSet<QString> keptPosts;
-    for (const MessageItem &m : std::as_const(merged))
-        if (isPost(m) && keptPosts.size() < keep) keptPosts.insert(m.id);
-    QVector<MessageItem> out;
-    for (const MessageItem &m : std::as_const(merged))
-        if (keptPosts.contains(isPost(m) ? m.id : m.rootId)) out.push_back(m);
-    return out;
-}
-
 MessageItem messageFromJson(const QJsonObject &o)
 {
     MessageItem m;

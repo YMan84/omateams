@@ -310,8 +310,11 @@ Backend::Backend(QObject *parent) : QObject(parent)
     m_cacheSaveTimer.setSingleShot(true);
     m_cacheSaveTimer.setInterval(std::chrono::seconds(3));
     connect(&m_cacheSaveTimer, &QTimer::timeout, this, &Backend::saveStateCache);
+    // The message database, and the JSON cache of earlier versions imported into it once.
+    m_store = std::make_unique<MessageStore>(storePath());
+    if (const int imported = m_store->importJsonFolder(cacheDir() + QStringLiteral("/messages")))
+        qInfo() << "imported" << imported << "cached messages into the database";
     loadStateCache();
-    loadSearchIndex();
     m_indexTimeout.setSingleShot(true);
     m_indexTimeout.setInterval(std::chrono::seconds(8));
     connect(&m_indexTimeout, &QTimer::timeout, this, [this] { if (!m_indexQueue.isEmpty()) { m_indexQueue.removeFirst(); indexNext(); } });
@@ -576,7 +579,6 @@ void Backend::resetChatState()
     m_sessionEnded = false;
     m_indexedAll = false;
     m_indexQueue.clear();
-    m_searchIndex.clear();
     m_lastSyncMs = 0;
     m_chatMembers.clear();
     m_exclusions = ChatExclusions();
@@ -621,6 +623,8 @@ void Backend::logout()
     m_oauth.signOut();
     SignInHelper::forgetSession(); // the Microsoft session of the sign-in window goes too
     QDir(cacheDir()).removeRecursively(); // nothing of the account stays on disk
+    m_store->destroy();                   // its messages neither
+    m_store = std::make_unique<MessageStore>(storePath());
     resetChatState();
     setError({});
     setStatus({});
@@ -649,11 +653,11 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
     }
     m_messages.setItems({});
     m_replies.clear(); // before the cache: a channel's cache brings its threads' replies
-    loadMessagesCache(id);
     m_oldestLoadedMs = 0;
     m_hasMoreHistory = false;
     m_loadingOlder = false;
     m_autoFillPages = 0;
+    loadMessagesCache(id);
     emit historyChanged();
     closeThread();
     emit currentConversationChanged();
@@ -788,9 +792,10 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 
     qint64 oldestRaw = 0;
     QVector<MessageItem> items = parseMessages(selfContext(), arr, &oldestRaw);
+    // Every page is kept as fetched (a channel's posts and replies side by side), newest or older.
+    m_store->save(conversationId, items);
     if (!current) {
-        // A page fetched for the search index only (no chat open on it).
-        if (!channel) { m_searchIndex.insert(conversationId, items); saveMessagesCache(conversationId, items, kCachedChatMessages); }
+        // A page fetched for the search index only (no chat open on it): kept above.
         if (!m_indexQueue.isEmpty() && m_indexQueue.first() == conversationId) { m_indexQueue.removeFirst(); indexNext(); }
         return;
     }
@@ -830,21 +835,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     else if (m_messages.items().isEmpty() || m_messagesFromCache) m_messages.setItems(items);
     else m_messages.merge(items);
     m_messagesFromCache = false;
-    if (!channel) {
-        m_searchIndex.insert(conversationId, m_messages.items());
-        // Older pages too: what was scrolled to online can be read offline.
-        saveMessagesCache(conversationId, m_messages.items(), kCachedChatMessages);
-        if (!m_searchQuery.isEmpty()) runSearch();
-    } else {
-        // A channel is kept too, its posts with their replies, so it reads offline like a chat; older
-        // pages too (a page of a channel is mostly replies: the first holds only a few posts).
-        QVector<MessageItem> keep;
-        for (const MessageItem &post : m_messages.items()) {
-            keep.push_back(post);
-            keep += m_replies.value(post.id);
-        }
-        saveMessagesCache(conversationId, keep, kCachedChannelPosts, true);
-    }
+    if (!m_searchQuery.isEmpty()) runSearch();
 
     if (m_hasMoreHistory && m_messages.rowCount() < kMinVisibleMessages && m_autoFillPages < kMaxAutoFillPages) {
         ++m_autoFillPages;
@@ -855,7 +846,9 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 
 void Backend::loadOlder()
 {
-    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory || !m_listLoaded) return;
+    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory) return;
+    // Not connected: the older messages the database has.
+    if (!m_listLoaded) { loadOlderFromStore(); return; }
     m_loadingOlder = true;
     emit historyChanged();
     m_client.fetchMessages(m_currentConversationId, m_oldestLoadedMs);
@@ -1934,8 +1927,14 @@ void Backend::respondToEvent(const QString &iCalUid, const QString &response)
 QString Backend::cacheDir() const
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/state");
-    QDir().mkpath(dir + QStringLiteral("/messages"));
+    QDir().mkpath(dir);
     return dir;
+}
+
+QString Backend::storePath()
+{
+    // ~/.local/share/omateams/omateams: history to keep, not a cache to rebuild.
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/messages.db");
 }
 
 void Backend::saveStateCache()
@@ -2010,43 +2009,43 @@ void Backend::loadStateCache()
     }
 }
 
-void Backend::saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep, bool channel)
-{
-    // Merged with what the cache had: older history scrolled to before stays for reading offline.
-    const QString path = cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId);
-    const QVector<MessageItem> kept = messagesToCache(items, readMessagesFile(path), channel, keep);
-    QJsonArray arr;
-    for (const MessageItem &m : kept) arr.append(messageToJson(m));
-    QFile f(path);
-    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
-        f.write(QJsonDocument(QJsonObject{{QStringLiteral("conversation"), conversationId}, {QStringLiteral("messages"), arr}}).toJson(QJsonDocument::Compact));
-}
-
 bool Backend::loadMessagesCache(const QString &conversationId)
 {
-    const QVector<MessageItem> items = readMessagesFile(cacheDir() + QStringLiteral("/messages/") + cacheFileName(conversationId));
-    if (items.isEmpty()) return false;
+    QVector<MessageItem> posts;
     if (m_channelIds.contains(conversationId)) {
-        // A channel's posts and their replies are kept together: the posts to show, the replies
-        // to their threads (as handleMessages puts them).
-        ChannelMessages split = splitChannelMessages(items);
+        // A channel's posts and their replies are kept together: the posts to show, the replies to
+        // their threads (as handleMessages puts them).
+        ChannelMessages split = splitChannelMessages(m_store->newestPosts(conversationId, kOpenPosts));
         m_replies = std::move(split.replies);
-        m_messages.setItems(split.posts);
+        posts = split.posts;
     } else {
-        m_messages.setItems(items);
+        posts = m_store->newest(conversationId, kOpenMessages);
     }
+    if (posts.isEmpty()) return false;
+    m_messages.setItems(posts);
     m_messagesFromCache = true;
+    // More above in the database: scrolling up reads it while offline.
+    m_hasMoreHistory = !m_store->newest(conversationId, 1, posts.constLast().timestamp).isEmpty();
     return true;
 }
 
-void Backend::loadSearchIndex()
+void Backend::loadOlderFromStore()
 {
-    const QDir dir(cacheDir() + QStringLiteral("/messages"));
-    for (const QString &name : dir.entryList(QDir::Files)) {
-        QString id;
-        const QVector<MessageItem> items = readMessagesFile(dir.filePath(name), &id);
-        if (!id.isEmpty() && !items.isEmpty() && !m_searchIndex.contains(id)) m_searchIndex.insert(id, items);
+    const QVector<MessageItem> &shown = m_messages.items();
+    if (shown.isEmpty()) { m_hasMoreHistory = false; emit historyChanged(); return; }
+    const qint64 before = shown.constLast().timestamp;
+    QVector<MessageItem> older;
+    if (currentIsChannel()) {
+        ChannelMessages split = splitChannelMessages(m_store->newestPosts(m_currentConversationId, kOlderPosts, before));
+        for (auto it = split.replies.cbegin(); it != split.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
+        older = split.posts;
+        m_hasMoreHistory = older.size() >= kOlderPosts;
+    } else {
+        older = m_store->newest(m_currentConversationId, kOlderMessages, before);
+        m_hasMoreHistory = older.size() >= kOlderMessages;
     }
+    if (!older.isEmpty()) m_messages.appendOlder(older);
+    emit historyChanged();
 }
 
 void Backend::searchMessages(const QString &text)
@@ -2059,7 +2058,7 @@ void Backend::searchMessages(const QString &text)
         m_indexedAll = true;
         for (int i = 0; i < m_conversations.rowCount(); ++i) {
             const QString id = m_conversations.data(m_conversations.index(i), ConversationModel::IdRole).toString();
-            if (!m_searchIndex.contains(id) && !m_channelIds.contains(id) && id != m_currentConversationId
+            if (!m_store->has(id) && !m_channelIds.contains(id) && id != m_currentConversationId
                 && !id.startsWith(QLatin1String("19:meeting_"))) m_indexQueue << id;
         }
         indexNext();
@@ -2078,25 +2077,19 @@ void Backend::indexNext()
 
 void Backend::runSearch()
 {
-    QVector<QPair<qint64, QVariantMap>> hits;
-    const QString q = m_searchQuery;
-    const auto scan = [&](const QString &conversationId, const QVector<MessageItem> &items) {
-        const ConversationItem *conv = m_conversations.find(conversationId);
-        for (const MessageItem &m : items) {
-            if (m.deleted || !m.content.contains(q, Qt::CaseInsensitive)) continue;
-            hits.append({m.timestamp, QVariantMap{{QStringLiteral("conversationId"), conversationId},
-                                                  {QStringLiteral("title"), Demo::title(conv ? conv->title : QString())},
-                                                  {QStringLiteral("who"), Demo::name(m.from)}, {QStringLiteral("fromMri"), m.fromId},
-                                                  {QStringLiteral("text"), Demo::text(m.content.simplified())},
-                                                  {QStringLiteral("timestamp"), m.timestamp}, {QStringLiteral("messageId"), m.id}}});
-        }
-    };
-    for (auto it = m_searchIndex.cbegin(); it != m_searchIndex.cend(); ++it) scan(it.key(), it.value());
-    if (!m_currentConversationId.isEmpty() && !m_searchIndex.contains(m_currentConversationId) && !currentIsChannel())
-        scan(m_currentConversationId, m_messages.items());
-    std::sort(hits.begin(), hits.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    // Everything kept in the database, newest first: chats and channels, history crawled or scrolled to.
     m_messageResults.clear();
-    for (int i = 0; i < qMin(100, int(hits.size())); ++i) m_messageResults << hits[i].second;
+    for (const QVariant &hit : m_store->search(m_searchQuery, 100)) {
+        QVariantMap m = hit.toMap();
+        const QString id = m.value(QStringLiteral("conversationId")).toString();
+        const ConversationItem *conv = m_conversations.find(id);
+        const ChannelItem *channel = m_channels.find(id);
+        const QString title = conv ? conv->title : (channel ? channel->teamName + QStringLiteral(" › ") + channel->name : QString());
+        m.insert(QStringLiteral("title"), Demo::title(title));
+        m.insert(QStringLiteral("who"), Demo::name(m.value(QStringLiteral("who")).toString()));
+        m.insert(QStringLiteral("text"), Demo::text(m.value(QStringLiteral("text")).toString()));
+        m_messageResults << m;
+    }
     emit messageResultsChanged();
 }
 

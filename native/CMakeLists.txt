@@ -8,7 +8,7 @@ set(CMAKE_AUTORCC ON)
 
 # The client itself has no browser engine. The sign-in is the OAuth device code flow, or, where the
 # tenant blocks that, Teams on the web's browser sign-in in the small omateams-signin helper below.
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network WebSockets DBus Multimedia LinguistTools)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 Network WebSockets DBus Multimedia Sql LinguistTools)
 # Native calls: WebRTC through GStreamer (video frames go to Qt Multimedia's QVideoSink).
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GST REQUIRED IMPORTED_TARGET gstreamer-1.0 gstreamer-webrtc-1.0 gstreamer-sdp-1.0 gstreamer-video-1.0 gstreamer-app-1.0)
@@ -43,6 +43,8 @@ add_library(omateams_core STATIC
     src/mediacache.h
     src/mediadevices.cpp
     src/mediadevices.h
+    src/messagestore.cpp
+    src/messagestore.h
     src/trouter.cpp
     src/trouter.h
     src/trouterframes.cpp
@@ -85,7 +87,7 @@ add_library(omateams_core STATIC
 )
 target_include_directories(omateams_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(omateams_core PUBLIC
-    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::WebSockets Qt6::Multimedia
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::WebSockets Qt6::Multimedia Qt6::Sql
     ZLIB::ZLIB
     Qt6Keychain::Qt6Keychain
     KF6::Notifications

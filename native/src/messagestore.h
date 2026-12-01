@@ -1,0 +1,60 @@
+#pragma once
+
+#include "models.h"
+
+#include <QString>
+#include <QVariantMap>
+#include <QVector>
+
+// Every message OmaTeams has fetched, kept in an SQLite database (~/.local/share/omateams/omateams/
+// messages.db, readable by the user only), with no cap: what was scrolled to, crawled ("Keep full
+// history") or fetched for search stays, for reading offline and for searching. Messages are kept
+// as fetched: a channel's posts and their replies side by side, a reply's rootId naming its post (in
+// a chat every message is its own root). Search is FTS5 with the trigram tokenizer, so a word matches
+// inside other words ("deploy" finds "redeployed").
+//
+// Tables: messages (one row per conversation and message id), messages_fts (the index, kept in step
+// by triggers), conversations and history (for "Keep full history"), and the view threads (each post
+// with its reply count and last reply).
+class MessageStore
+{
+public:
+    // Opens (or makes) the database at `path`. isOpen() says whether that worked.
+    explicit MessageStore(const QString &path);
+    ~MessageStore();
+    MessageStore(const MessageStore &) = delete;
+    MessageStore &operator=(const MessageStore &) = delete;
+
+    bool isOpen() const { return m_open; }
+    QString path() const { return m_path; }
+
+    // Adds the messages, or updates those already kept (an edit, a deletion, new reactions).
+    void save(const QString &conversationId, const QVector<MessageItem> &messages);
+
+    // A chat's newest messages, newest first, at most `limit`; with `before` > 0, those older than it.
+    QVector<MessageItem> newest(const QString &conversationId, int limit, qint64 before = 0) const;
+    // A channel's newest posts (with `before` > 0, those older than it), at most `limit`, each with all
+    // its replies: newest first, ready for splitChannelMessages.
+    QVector<MessageItem> newestPosts(const QString &conversationId, int limit, qint64 before = 0) const;
+    // A thread: the post `rootId` and its replies, oldest first.
+    QVector<MessageItem> thread(const QString &conversationId, const QString &rootId) const;
+    bool has(const QString &conversationId) const;
+
+    // Messages holding every word of `query` (in their text or author), newest first, at most
+    // `limit`; deleted ones never. Each is {conversationId, messageId, rootId, who, fromMri, text, timestamp}.
+    QVariantList search(const QString &query, int limit) const;
+
+    // The old JSON cache (one file per conversation, statecache.h): every file in `folder` is
+    // imported and then deleted, and the folder with it. Returns how many messages came in.
+    int importJsonFolder(const QString &folder);
+
+    // Deletes the database and its journal (signing out), leaving the store closed.
+    void destroy();
+
+private:
+    bool exec(const QString &sql) const;
+
+    QString m_path;
+    QString m_connection;
+    bool m_open = false;
+};

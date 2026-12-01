@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QNetworkAccessManager>
 #include <QObject>
+#include <memory>
 #include <QPointer>
 #include <KNotification>
 #include <QProcess>
@@ -17,6 +18,7 @@
 #include "nativecall.h"
 #include "demo.h"
 #include "screencast.h"
+#include "messagestore.h"
 #include "models.h"
 #include "chatexclusions.h"
 #include "oauth.h"
@@ -366,12 +368,17 @@ private:
     QString cacheDir() const;
     void saveStateCache();
     void loadStateCache();
-    // Saves a conversation's messages merged with its cache (messagesToCache): a chat keeps its newest
-    // 200 messages, a channel its newest 60 posts with all their replies.
-    static constexpr int kCachedChatMessages = 200;
-    static constexpr int kCachedChannelPosts = 60;
-    void saveMessagesCache(const QString &conversationId, const QVector<MessageItem> &items, int keep, bool channel = false);
+    // A conversation opened shows its newest messages from the database (messagestore.h): a chat's
+    // newest 100, a channel's newest 40 posts with their replies; scrolling up offline reads older
+    // pages from it. True when it had any.
+    static constexpr int kOpenMessages = 100;
+    static constexpr int kOpenPosts = 40;
+    static constexpr int kOlderMessages = 50;
+    static constexpr int kOlderPosts = 20;
     bool loadMessagesCache(const QString &conversationId);
+    // Offline, an older page from the database instead of the service.
+    void loadOlderFromStore();
+    static QString storePath();
     QTimer m_cacheSaveTimer;
     ChatExclusions m_exclusions;
     QStringList m_probeQueue;
@@ -450,14 +457,13 @@ private:
     NativeCall m_nativeCall;
     bool m_cameraWhenConnected = false;
     bool m_peopleLoaded = false;
-    QHash<QString, QVector<MessageItem>> m_searchIndex; // conversation -> newest messages
+    std::unique_ptr<MessageStore> m_store; // every message fetched, and search over them
     QVariantList m_messageResults;
     QStringList m_indexQueue;
     QString m_searchQuery;
     QTimer m_indexTimeout;
     bool m_indexedAll = false;
     void indexNext();
-    void loadSearchIndex();
     void runSearch();
     QString m_activityFilter;
     QVector<ActivityItem> m_allActivity;
