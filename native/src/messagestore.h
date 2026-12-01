@@ -50,13 +50,14 @@ public:
 
     // A chat's newest messages, newest first, at most `limit`; with `before` > 0, those older than it.
     QVector<MessageItem> newest(const QString &conversationId, int limit, qint64 before = 0) const;
-    // A channel's newest posts (with `before` > 0, those older than it), at most `limit`, each with all
-    // its replies: newest first, ready for splitChannelMessages.
+    // A channel's posts of the newest activity (with `before` > 0, activity older than it), at most
+    // `limit`, each with all its replies: ready for splitChannelMessages (which orders them). A
+    // post's activity is its newest reply's time, its own without one: the order Teams shows.
     QVector<MessageItem> newestPosts(const QString &conversationId, int limit, qint64 before = 0) const;
     // The `limit` messages right after `after` (a chat's; for a channel newerPosts), newest first:
     // the next page down from a stretch of history shown (jump to a message).
     QVector<MessageItem> newer(const QString &conversationId, qint64 after, int limit) const;
-    // A channel's `limit` posts right after `after`, each with all its replies, newest first.
+    // A channel's `limit` posts of activity right after `after`, each with all its replies.
     QVector<MessageItem> newerPosts(const QString &conversationId, qint64 after, int limit) const;
     // One message, if kept.
     std::optional<MessageItem> message(const QString &conversationId, const QString &id) const;

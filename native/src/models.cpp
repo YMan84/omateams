@@ -236,6 +236,29 @@ void MessageModel::setItems(const QVector<MessageItem> &items)
     updateSeen();
 }
 
+namespace {
+// Where a message sits in the list: a channel post by its activity, anything else by its time.
+qint64 orderTime(const MessageItem &m) { return m.activity > 0 ? m.activity : m.timestamp; }
+}
+
+void MessageModel::setActivity(const QString &id, qint64 activity)
+{
+    for (auto &m : m_items)
+        if (m.id == id && activity > m.activity) m.activity = activity;
+}
+
+void MessageModel::keepActivityOrder()
+{
+    for (int i = 1; i < m_items.size(); ++i) {
+        int to = i;
+        while (to > 0 && orderTime(m_items[to - 1]) < orderTime(m_items[i])) --to;
+        if (to == i) continue;
+        beginMoveRows({}, i, i, {}, to);
+        m_items.move(i, to);
+        endMoveRows();
+    }
+}
+
 void MessageModel::merge(const QVector<MessageItem> &newestFirst)
 {
     QHash<QString, int> shown;
@@ -246,16 +269,19 @@ void MessageModel::merge(const QVector<MessageItem> &newestFirst)
         const auto it = shown.constFind(m.id);
         if (it == shown.cend()) {
             // Only messages newer than what is shown; older ones belong to history paging.
-            if (m_items.isEmpty() || m.timestamp >= m_items.first().timestamp) fresh.push_back(m);
+            if (m_items.isEmpty() || orderTime(m) >= orderTime(m_items.first())) fresh.push_back(m);
             continue;
         }
         auto &shownItem = m_items[*it];
+        if (m.activity > shownItem.activity) shownItem.activity = m.activity;
         if (shownItem.content != m.content || shownItem.edited != m.edited || shownItem.deleted != m.deleted) {
             const QVariantList reactions = shownItem.reactions;
             const int replies = shownItem.replyCount;
+            const qint64 activity = shownItem.activity;
             shownItem = m;
             shownItem.reactions = reactions; // compared just below
             shownItem.replyCount = replies;
+            shownItem.activity = std::max(activity, m.activity);
             emit dataChanged(index(*it), index(*it));
         }
         if (m_items[*it].reactions != m.reactions) {

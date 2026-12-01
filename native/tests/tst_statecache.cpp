@@ -17,8 +17,9 @@ private slots:
         ConversationItem c;
         c.id = "19:abc@thread.v2"; c.title = "Team"; c.type = "topic"; c.preview = "Bob: hi";
         c.lastActivity = 1700000000123; c.lastMessageId = "1700000000123"; c.unread = true; c.hasTopic = true;
-        c.peerMri = "8:orgid:1"; c.lastFromMri = "8:orgid:2";
+        c.peerMri = "8:orgid:1"; c.lastFromMri = "8:orgid:2"; c.pinned = true; c.muted = true;
         const ConversationItem back = conversationFromJson(conversationToJson(c));
+        QVERIFY(back.pinned); QVERIFY(back.muted); // the list opens in the order it will keep
         QCOMPARE(back.id, c.id); QCOMPARE(back.title, c.title); QCOMPARE(back.type, c.type); QCOMPARE(back.preview, c.preview);
         QCOMPARE(back.lastActivity, c.lastActivity); QCOMPARE(back.lastMessageId, c.lastMessageId);
         QCOMPARE(back.unread, c.unread); QCOMPARE(back.hasTopic, c.hasTopic);

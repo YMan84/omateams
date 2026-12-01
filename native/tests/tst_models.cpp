@@ -148,6 +148,30 @@ private slots:
         QCOMPARE(m.rowCount(), 3);
     }
 
+    void aChannelPostWithANewReplyMovesToTheNewestByOneMove()
+    {
+        // Teams' order for a channel: by activity (the newest reply). A reply to the oldest post
+        // moves it to the newest end with a single row move: no reset, the view keeps its place.
+        MessageModel m;
+        auto post = [](const QString &id, qint64 ts) { MessageItem p = message(id, ts); p.rootId = id; p.activity = ts; return p; };
+        m.setItems({post("300", 300), post("200", 200), post("100", 100)});
+        QSignalSpy moved(&m, &QAbstractItemModel::rowsMoved);
+        QSignalSpy reset(&m, &QAbstractItemModel::modelReset);
+        m.setActivity("100", 400);
+        m.keepActivityOrder();
+        QCOMPARE(ids(m, MessageModel::IdRole), QStringList({"100", "300", "200"}));
+        QCOMPARE(moved.count(), 1);
+        QCOMPARE(reset.count(), 0);
+        // In order already: nothing moves.
+        m.keepActivityOrder();
+        QCOMPARE(moved.count(), 1);
+        // A fresh page with a post older by its own time but newest by activity is added, not skipped.
+        MessageItem late = post("50", 50);
+        late.activity = 500;
+        m.merge({late});
+        QCOMPARE(ids(m, MessageModel::IdRole).first(), QStringLiteral("50"));
+    }
+
     void messagesAppendOlderSkipsKnownIds()
     {
         MessageModel m;

@@ -869,13 +869,21 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
                 touched.insert(m.rootId);
             }
         }
-        for (auto &p : posts) p.replyCount = int(m_replies.value(p.id).size());
-        items = posts;
         for (const QString &postId : std::as_const(touched)) {
             auto &replies = m_replies[postId];
             std::sort(replies.begin(), replies.end(), [](const MessageItem &a, const MessageItem &b) { return a.timestamp > b.timestamp; });
             m_messages.setReplyCount(postId, int(replies.size()));
+            m_messages.setActivity(postId, replies.first().timestamp); // a new reply moves its post down
         }
+        // Each post's activity (its newest reply), and Teams' order by it: the same order the
+        // database gives (loadMessagesCache), so nothing moves when the live page comes in.
+        for (auto &p : posts) {
+            const QVector<MessageItem> replies = m_replies.value(p.id);
+            p.replyCount = int(replies.size());
+            p.activity = std::max(p.timestamp, replies.isEmpty() ? 0 : replies.first().timestamp);
+        }
+        std::stable_sort(posts.begin(), posts.end(), [](const MessageItem &a, const MessageItem &b) { return a.activity > b.activity; });
+        items = posts;
         if (touched.contains(m_currentThreadId)) refreshThread();
     }
 
@@ -883,6 +891,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
     else if (m_awayFromNewest) { /* an older stretch is shown (jumpToMessage): the newest wait in the database */ }
     else if (m_messages.items().isEmpty() || m_messagesFromCache) m_messages.setItems(items);
     else m_messages.merge(items);
+    if (channel && !m_awayFromNewest) m_messages.keepActivityOrder();
     m_messagesFromCache = false;
     if (!m_searchQuery.isEmpty()) runSearch();
 
@@ -2104,8 +2113,11 @@ void Backend::jumpToMessage(const QString &messageId)
     }
     QVector<MessageItem> older, newer;
     if (channel) {
-        ChannelMessages before = splitChannelMessages(m_store->newestPosts(cid, kJumpMessages / 2, hit->timestamp + 1));
-        ChannelMessages after = splitChannelMessages(m_store->newerPosts(cid, hit->timestamp, kJumpMessages / 2));
+        // Around the post's place in Teams' order: its activity (its newest reply).
+        qint64 activity = hit->timestamp;
+        for (const MessageItem &m : m_store->thread(cid, hit->id)) activity = std::max(activity, m.timestamp);
+        ChannelMessages before = splitChannelMessages(m_store->newestPosts(cid, kJumpMessages / 2, activity + 1));
+        ChannelMessages after = splitChannelMessages(m_store->newerPosts(cid, activity, kJumpMessages / 2));
         for (auto it = before.replies.cbegin(); it != before.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
         for (auto it = after.replies.cbegin(); it != after.replies.cend(); ++it) m_replies.insert(it.key(), it.value());
         older = before.posts;
@@ -2137,7 +2149,8 @@ void Backend::loadNewer()
 {
     if (!m_awayFromNewest || m_messages.items().isEmpty()) return;
     const QString cid = m_currentConversationId;
-    const qint64 after = m_messages.items().constFirst().timestamp;
+    const MessageItem &newestShown = m_messages.items().constFirst();
+    const qint64 after = currentIsChannel() && newestShown.activity > 0 ? newestShown.activity : newestShown.timestamp;
     QVector<MessageItem> newer;
     int limit = kJumpMessages;
     if (currentIsChannel()) {
@@ -2207,7 +2220,8 @@ void Backend::loadOlderFromStore(bool online)
 {
     const QVector<MessageItem> &shown = m_messages.items();
     if (shown.isEmpty()) { m_hasMoreHistory = false; emit historyChanged(); return; }
-    const qint64 before = shown.constLast().timestamp;
+    // A channel pages by its posts' activity (the order they are in), a chat by time.
+    const qint64 before = currentIsChannel() && shown.constLast().activity > 0 ? shown.constLast().activity : shown.constLast().timestamp;
     QVector<MessageItem> older;
     int limit = kOlderMessages;
     if (currentIsChannel()) {

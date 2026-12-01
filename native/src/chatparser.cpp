@@ -213,7 +213,14 @@ ChannelMessages splitChannelMessages(const QVector<MessageItem> &messages)
     }
     for (auto &replies : split.replies)
         std::sort(replies.begin(), replies.end(), [](const MessageItem &a, const MessageItem &b) { return a.timestamp > b.timestamp; });
-    for (MessageItem &post : split.posts) post.replyCount = int(split.replies.value(post.id).size());
+    for (MessageItem &post : split.posts) {
+        const QVector<MessageItem> replies = split.replies.value(post.id);
+        post.replyCount = int(replies.size());
+        post.activity = std::max(post.timestamp, replies.isEmpty() ? 0 : replies.first().timestamp);
+    }
+    // Newest activity first, as Teams orders a channel (the list shows it at the bottom).
+    std::stable_sort(split.posts.begin(), split.posts.end(),
+                     [](const MessageItem &a, const MessageItem &b) { return a.activity > b.activity; });
     return split;
 }
 

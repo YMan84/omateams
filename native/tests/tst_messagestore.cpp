@@ -117,6 +117,11 @@ private slots:
         QCOMPARE(ids(store.newestPosts("19:dev@thread.tacv2", 5, 20)), (QStringList{"11", "10"}));
         // A thread: the post and its replies, oldest first.
         QCOMPARE(ids(store.thread("19:dev@thread.tacv2", "30")), (QStringList{"30", "35", "36"}));
+        // A new reply to the oldest post makes it the newest activity, as Teams orders a channel:
+        // it comes first, and paging below post 30's activity (36) gives post 20, not post 10.
+        store.save("19:dev@thread.tacv2", {msg("40", 40, "late reply a", "10")});
+        QCOMPARE(ids(store.newestPosts("19:dev@thread.tacv2", 1)), (QStringList{"40", "11", "10"}));
+        QCOMPARE(ids(store.newestPosts("19:dev@thread.tacv2", 1, 36)), (QStringList{"20"}));
     }
 
     void searchMatchesInsideWordsNewestFirst()
@@ -203,7 +208,9 @@ private slots:
         // A channel: the posts after a time, each with its replies (even replies older than it).
         store.save("19:ch@thread.tacv2", {msg("p1", 1000, "post 1", "p1"), msg("p2", 2000, "post 2", "p2"), msg("r2", 5000, "reply to 2", "p2"),
                                           msg("p3", 3000, "post 3", "p3"), msg("p4", 4000, "post 4", "p4")});
-        QCOMPARE(ids(store.newerPosts("19:ch@thread.tacv2", 1000, 2)), (QStringList{"r2", "p3", "p2"}));
+        // By activity: p3 (3000) and p4 (4000) come before p2, whose reply r2 is at 5000.
+        QCOMPARE(ids(store.newerPosts("19:ch@thread.tacv2", 1000, 2)), (QStringList{"p4", "p3"}));
+        QCOMPARE(ids(store.newerPosts("19:ch@thread.tacv2", 4000, 2)), (QStringList{"r2", "p2"}));
     }
 
     void deletedMessagesAreNeverFound()

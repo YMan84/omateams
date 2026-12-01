@@ -62,10 +62,14 @@ private slots:
         const auto msg = [](const QString &id, const QString &root, qint64 ts) { MessageItem m; m.id = id; m.rootId = root; m.timestamp = ts; return m; };
         const ChannelMessages split = splitChannelMessages({msg("50", "10", 50), msg("40", "40", 40), msg("30", "10", 30), msg("20", "10", 20), msg("10", "10", 10)});
         QCOMPARE(split.posts.size(), 2);
-        QCOMPARE(split.posts[0].id, QStringLiteral("40"));
-        QCOMPARE(split.posts[1].id, QStringLiteral("10"));
-        QCOMPARE(split.posts[1].replyCount, 3);
-        QCOMPARE(split.posts[0].replyCount, 0);
+        // Teams' order: by activity, the newest reply's time. Post 10 (newest reply 50) comes before
+        // post 40 (no reply): it moved down when its reply came.
+        QCOMPARE(split.posts[0].id, QStringLiteral("10"));
+        QCOMPARE(split.posts[0].activity, qint64(50));
+        QCOMPARE(split.posts[0].replyCount, 3);
+        QCOMPARE(split.posts[1].id, QStringLiteral("40"));
+        QCOMPARE(split.posts[1].activity, qint64(40)); // its own time without a reply
+        QCOMPARE(split.posts[1].replyCount, 0);
         // A thread's replies newest first, as the thread view wants them.
         const QVector<MessageItem> replies = split.replies.value("10");
         QCOMPARE(replies.size(), 3);

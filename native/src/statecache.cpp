@@ -16,7 +16,10 @@ QJsonObject conversationToJson(const ConversationItem &c)
     return {{QStringLiteral("id"), c.id}, {QStringLiteral("title"), c.title}, {QStringLiteral("type"), c.type},
             {QStringLiteral("preview"), c.preview}, {QStringLiteral("lastActivity"), c.lastActivity},
             {QStringLiteral("lastMessageId"), c.lastMessageId}, {QStringLiteral("unread"), c.unread},
-            {QStringLiteral("hasTopic"), c.hasTopic}, {QStringLiteral("peerMri"), c.peerMri}, {QStringLiteral("lastFromMri"), c.lastFromMri}};
+            {QStringLiteral("hasTopic"), c.hasTopic}, {QStringLiteral("peerMri"), c.peerMri}, {QStringLiteral("lastFromMri"), c.lastFromMri},
+            // Pins and mutes too: without them the list opened in another order, then rearranged
+            // itself when the live list came in.
+            {QStringLiteral("pinned"), c.pinned}, {QStringLiteral("muted"), c.muted}};
 }
 ConversationItem conversationFromJson(const QJsonObject &o)
 {
@@ -27,6 +30,7 @@ ConversationItem conversationFromJson(const QJsonObject &o)
     c.lastMessageId = o.value(QLatin1String("lastMessageId")).toString(); c.unread = o.value(QLatin1String("unread")).toBool();
     c.hasTopic = o.value(QLatin1String("hasTopic")).toBool(); c.peerMri = o.value(QLatin1String("peerMri")).toString();
     c.lastFromMri = o.value(QLatin1String("lastFromMri")).toString();
+    c.pinned = o.value(QLatin1String("pinned")).toBool(); c.muted = o.value(QLatin1String("muted")).toBool();
     return c;
 }
 QJsonObject messageToJson(const MessageItem &m)

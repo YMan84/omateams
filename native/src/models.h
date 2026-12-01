@@ -189,6 +189,9 @@ struct MessageItem {
     qint64 quoteTime = 0;
     QString rootId;      // channels: id of the post this message belongs to (itself for a post)
     int replyCount = 0;  // channels, posts only: replies loaded so far
+    // Channels, posts only: the time of the post's newest reply (its own time without one). Teams
+    // orders a channel's posts by it: a post with a new reply moves down to the newest.
+    qint64 activity = 0;
 };
 
 // Rows are newest first, to match a ListView with verticalLayoutDirection: BottomToTop.
@@ -211,6 +214,10 @@ public:
     // An older history page (newest first): appended after the oldest row, skipping known ids.
     void appendOlder(const QVector<MessageItem> &newestFirst);
     void setReplyCount(const QString &id, int count);
+    // Channels: a post's activity (a newer reply came), and the rows put back in activity order by
+    // moving the ones out of place (no reset: the view keeps its place).
+    void setActivity(const QString &id, qint64 activity);
+    void keepActivityOrder();
     void setReactions(const QString &id, const QVariantList &reactions);
     // Read position (message id) of every other member: drives the "seen" line.
     void setReadHorizons(const QList<qint64> &horizons);

@@ -51,8 +51,9 @@ QVector<MessageItem> parseMessages(const SelfContext &ctx, const QJsonArray &arr
 // "teams" of the chats-and-teams summary -> channels, archived/deleted ones and those the user
 // is not a member of left out; General first in each team, then by name.
 QVector<ChannelItem> parseChannels(const QJsonArray &teams);
-// A channel's messages (newest first) as the window shows them: the posts, each with its count of
-// replies, and the replies of each post (by its id), newest first. A message is a reply when its
+// A channel's messages as the window shows them: the posts, each with its count of replies and its
+// activity (its newest reply's time, its own without one), newest activity first as Teams orders
+// them; and the replies of each post (by its id), newest first. A message is a reply when its
 // rootId names another message.
 struct ChannelMessages {
     QVector<MessageItem> posts;

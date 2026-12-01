@@ -213,14 +213,21 @@ QVector<MessageItem> MessageStore::newest(const QString &conversationId, int lim
     return rows(q);
 }
 
+namespace {
+// A channel's posts with their activity (the newest reply's time, the post's own without one),
+// the order Teams shows them in.
+const char kPostsByActivity[] =
+    "posts AS (SELECT p.id, MAX(p.timestamp, IFNULL((SELECT MAX(r.timestamp) FROM messages r WHERE r.conversation_id = p.conversation_id "
+    "AND r.root_id = p.id AND r.id != p.id), 0)) AS activity FROM messages p WHERE p.conversation_id = ? AND (p.root_id = '' OR p.root_id = p.id))";
+}
+
 QVector<MessageItem> MessageStore::newestPosts(const QString &conversationId, int limit, qint64 before) const
 {
     if (!m_open) return {};
     QSqlQuery q(QSqlDatabase::database(m_connection));
-    q.prepare(QStringLiteral("WITH posts AS (SELECT id FROM messages WHERE conversation_id = ? AND (root_id = '' OR root_id = id) %1 "
-                             "ORDER BY timestamp DESC, id DESC LIMIT ?) "
-                             "SELECT * FROM messages WHERE conversation_id = ? AND (id IN posts OR root_id IN posts) ORDER BY timestamp DESC, id DESC")
-                  .arg(before > 0 ? QStringLiteral("AND timestamp < ?") : QString()));
+    q.prepare(QStringLiteral("WITH %1, chosen AS (SELECT id FROM posts %2 ORDER BY activity DESC, id DESC LIMIT ?) "
+                             "SELECT * FROM messages WHERE conversation_id = ? AND (id IN chosen OR root_id IN chosen) ORDER BY timestamp DESC, id DESC")
+                  .arg(QLatin1String(kPostsByActivity), before > 0 ? QStringLiteral("WHERE activity < ?") : QString()));
     q.addBindValue(conversationId);
     if (before > 0) q.addBindValue(before);
     q.addBindValue(limit);
@@ -246,9 +253,9 @@ QVector<MessageItem> MessageStore::newerPosts(const QString &conversationId, qin
 {
     if (!m_open) return {};
     QSqlQuery q(QSqlDatabase::database(m_connection));
-    q.prepare(QStringLiteral("WITH posts AS (SELECT id FROM messages WHERE conversation_id = ? AND (root_id = '' OR root_id = id) AND timestamp > ? "
-                             "ORDER BY timestamp, id LIMIT ?) "
-                             "SELECT * FROM messages WHERE conversation_id = ? AND (id IN posts OR root_id IN posts) ORDER BY timestamp DESC, id DESC"));
+    q.prepare(QStringLiteral("WITH %1, chosen AS (SELECT id FROM posts WHERE activity > ? ORDER BY activity, id LIMIT ?) "
+                             "SELECT * FROM messages WHERE conversation_id = ? AND (id IN chosen OR root_id IN chosen) ORDER BY timestamp DESC, id DESC")
+                  .arg(QLatin1String(kPostsByActivity)));
     q.addBindValue(conversationId);
     q.addBindValue(after);
     q.addBindValue(limit);
