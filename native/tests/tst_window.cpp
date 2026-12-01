@@ -128,6 +128,14 @@ class WindowTest : public QObject
         QVERIFY(window->grabWindow().save(dir + "/" + name + ".png"));
     }
 
+    // Every entry read, as a new list (a model reset).
+    Q_SLOT void rebuildActivity()
+    {
+        QVector<ActivityItem> items = activity.items();
+        for (auto &it : items) it.read = true;
+        activity.setItems(items);
+    }
+
     void fillModels()
     {
         conversations.setItems({
@@ -1040,9 +1048,18 @@ private slots:
         QQuickItem *row = nullptr;
         QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)) && row);
         backend->setProperty("calls", QVariantList());
+        // Marking it read rebuilds the list here (as Backend once did, which destroyed the row
+        // mid-click so its chat never opened): the click must still open the chat.
+        const QVector<ActivityItem> before = activity.items();
+        auto rebuild = connect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
+        Q_UNUSED(rebuild);
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("activityRead:a1"));
         QVERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
+        QVERIFY(backend->property("calls").toStringList().indexOf("select:19:releases@thread.tacv2")
+                < backend->property("calls").toStringList().indexOf("activityRead:a1")); // opened first
+        disconnect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
+        activity.setItems(before);
         call("selectTab", 0);
     }
 

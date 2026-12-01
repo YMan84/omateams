@@ -147,7 +147,9 @@ QtObject {
     function acceptNativeCall() {}
     function rejectNativeCall() {}
     function hangUpNativeCall() {}
-    function markActivityItemRead(id) { record("activityRead:" + id) }
+    // As Backend: the entry read in its model (the window test hands in the real ActivityModel).
+    function markActivityItemRead(id) { record("activityRead:" + id); activityReadRequested(id) }
+    signal activityReadRequested(string id)
     function dismissNativeCallState() { record("dismissCallState"); nativeCallState = "" }
     function muteNativeCall(m) {}
     function setCameraEnabled(on) {}

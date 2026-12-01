@@ -430,6 +430,15 @@ QHash<int, QByteArray> ActivityModel::roleNames() const
             {ThreadIdRole, "threadId"}, {MessageIdRole, "messageId"}, {TimestampRole, "timestamp"}, {ReadRole, "read"}};
 }
 
+void ActivityModel::markRead(const QString &id)
+{
+    for (int i = 0; i < m_items.size(); ++i) {
+        if (m_items[i].id != id || m_items[i].read) continue;
+        m_items[i].read = true;
+        emit dataChanged(index(i), index(i), {ReadRole});
+    }
+}
+
 void ActivityModel::markAllRead()
 {
     bool changed = false;

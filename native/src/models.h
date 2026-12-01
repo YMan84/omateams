@@ -121,6 +121,8 @@ class ActivityModel : public QAbstractListModel
     Q_OBJECT
 public:
     void markAllRead();
+    // One entry read, in place (its row stays: a click handler running in it carries on).
+    void markRead(const QString &id);
     const QVector<ActivityItem> &items() const { return m_items; }
     enum Roles { IdRole = Qt::UserRole + 1, WhoRole, WhoMriRole, TextRole, PreviewRole, WhereRole, ThreadIdRole, MessageIdRole,
                  TimestampRole, ReadRole };

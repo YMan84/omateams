@@ -1750,8 +1750,11 @@ void Backend::markActivityItemsRead(const std::function<bool(const ActivityItem 
         it.read = true;
         changed = true;
         m_client.markActivityItemRead(it.id);
+        // In place, not a new list: the row clicked keeps running its handler (a new list
+        // destroyed it mid-click, and the chat did not open).
+        m_activity.markRead(it.id);
     }
-    if (changed) setActivityFilter(m_activityFilter); // shows them read, emits activityChanged
+    if (changed) emit activityChanged();
 }
 
 void Backend::pinChat(const QString &id, bool pinned)

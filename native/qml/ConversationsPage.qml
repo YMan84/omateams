@@ -384,10 +384,11 @@ Item {
                     required property var timestamp
                     required property bool read
                     required property string id
-                    // Opened: read here and in Teams (each entry has its own read flag).
+                    // Opened, then read here and in Teams (each entry has its own read flag).
                     onClicked: {
-                        backend.markActivityItemRead(act.id)
+                        const entry = act.id
                         if (threadId !== "") page.open(threadId, who)
+                        backend.markActivityItemRead(entry)
                     }
                     contentItem: RowLayout {
                         spacing: theme.spacing
