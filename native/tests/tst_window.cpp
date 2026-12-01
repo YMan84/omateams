@@ -416,12 +416,14 @@ private slots:
         QTRY_VERIFY(shown("emojiSearch"));
         QQuickItem *search = item("emojiSearch");
         QTRY_VERIFY(search->hasActiveFocus());
+        // Opened small: the quick row and the search, no grid until something is typed.
+        QVERIFY(!shown("emojiGrid"));
         // Beside the button: the picker's nearest corner within a few rows of it.
-        QQuickItem *grid = item("emojiGrid");
-        const QRectF picker = QRectF(search->mapToScene(QPointF(0, 0)), grid->mapToScene(QPointF(grid->width(), grid->height())));
+        QQuickItem *quickRow = item("emojiQuick");
+        const QRectF picker = QRectF(quickRow->mapToScene(QPointF(0, 0)), search->mapToScene(QPointF(search->width(), search->height())));
         const qreal dx = qMax(0.0, qMax(picker.left() - button.x(), button.x() - picker.right()));
         const qreal dy = qMax(0.0, qMax(picker.top() - button.y(), button.y() - picker.bottom()));
-        QVERIFY2(dx < 60 && dy < 120, qPrintable(QString("picker %1,%2 %3x%4, button %5,%6").arg(picker.x()).arg(picker.y())
+        QVERIFY2(dx < 60 && dy < 60, qPrintable(QString("picker %1,%2 %3x%4, button %5,%6").arg(picker.x()).arg(picker.y())
                                                        .arg(picker.width()).arg(picker.height()).arg(button.x()).arg(button.y())));
         int quickShown = 0;
         for (QQuickItem *c : item("emojiQuick")->childItems()) quickShown += c->isVisible() && c->width() > 0;
@@ -433,6 +435,10 @@ private slots:
         screenshot("emoji-picker");
         for (const char c : QByteArray("fire")) QTest::keyClick(window, c);
         QTRY_COMPARE(emojis->query(), QStringLiteral("fire"));
+        QTRY_VERIFY(shown("emojiGrid"));
+        // Grown upward, the matches on top: the quick row and the search stay just above the button.
+        QTRY_VERIFY(search->mapToScene(QPointF(0, search->height())).y() < button.y());
+        QVERIFY(button.y() - search->mapToScene(QPointF(0, search->height())).y() < 60);
         screenshot("emoji-picker-search");
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_COMPARE(backend->property("calls").toStringList().filter("react:").value(0), QStringLiteral("react:m4:fire"));
