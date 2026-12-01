@@ -235,13 +235,14 @@ Item {
             closable: true
             onClosed: backend.clearQuote()
         }
-        // Floating over the bottom of the chat, as in Teams: in line with the messages' bubbles.
+        // Floating over the bottom of the chat, as in Teams: in line with the messages' bubbles (both
+        // sides have the writer's picture outside the bubble).
         Composer {
             id: composer
             target: backend.currentConversationId
             Layout.fillWidth: true
             Layout.leftMargin: theme.largeSpacing + theme.avatarSize + theme.spacing
-            Layout.rightMargin: theme.largeSpacing
+            Layout.rightMargin: theme.largeSpacing + theme.avatarSize + theme.spacing
             Layout.topMargin: theme.smallSpacing
             Layout.bottomMargin: theme.largeSpacing
             // Nothing can be sent before the connection is up: the box waits, and says so.

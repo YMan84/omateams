@@ -349,6 +349,21 @@ private slots:
         QTRY_VERIFY((walk(list), ring != nullptr));
         QVERIFY(ring->isVisible());
         QVERIFY(dot && !dot->isVisible());
+        // My messages have my picture too, at their right, as far in from the edge as others' at the left.
+        QQuickItem *mine = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, mine), Q_ARG(int, 0)));
+        QVERIFY(mine && mine->property("mine").toBool());
+        QQuickItem *myAvatar = nullptr;
+        for (QQuickItem *c : mine->childItems())
+            if (c->objectName() == QLatin1String("messageAvatar")) myAvatar = c;
+        QVERIFY(myAvatar && myAvatar->isVisible());
+        QCOMPARE(myAvatar->property("name").toString(), QStringLiteral("Sam Example"));
+        QQuickItem *bubble = nullptr;
+        for (QQuickItem *c : mine->childItems())
+            if (c->objectName() == QLatin1String("bubble")) bubble = c;
+        QVERIFY(bubble);
+        QVERIFY(myAvatar->x() >= bubble->x() + bubble->width());
+        QCOMPARE(mine->width() - (myAvatar->x() + myAvatar->width()), ring->parentItem()->x()); // the same gutter both sides
         screenshot("chat-presence-rings");
     }
 
@@ -865,6 +880,13 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         call("showPerson", "8:orgid:ada");
         QTest::qWait(50);
+        // The person card's picture has the availability ring too (every avatar has, since 2026-12-01).
+        {
+            QQuickItem *ring = nullptr;
+            for (QQuickItem *r : window->findChildren<QQuickItem *>("presenceRing"))
+                if (r->isVisible() && r->width() >= theme->avatarSize() * 2 - 1) ring = r;
+            QVERIFY(ring);
+        }
         screenshot("dark-person");
         QTest::keyClick(window, Qt::Key_Escape);
         call("newMeeting");

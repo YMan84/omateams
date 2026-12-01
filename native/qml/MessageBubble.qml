@@ -101,25 +101,25 @@ Item {
         }
     }
 
-    // Others' messages: their picture (or initials), their availability as a ring around it (as in
-    // the left column).
+    // The writer's picture (or initials), their availability as a ring around it (as in the left
+    // column): others' at the left of their messages, mine at the right of mine, so both sides look alike.
     PresenceAvatar {
         objectName: "messageAvatar"
         presenceStyle: "ring"
-        visible: !msg.mine
-        x: msg.gutter
+        x: msg.mine ? msg.width - msg.gutter - msg.avatarSize : msg.gutter
         width: msg.avatarSize
         height: msg.avatarSize
-        name: msg.from
-        mri: msg.mine ? "" : msg.fromId
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: msg.app.showPerson(msg.fromId) }
+        name: msg.mine ? backend.selfDisplayName : msg.from
+        mri: msg.mine ? backend.selfMriValue : msg.fromId
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: msg.app.showPerson(msg.mine ? backend.selfMriValue : msg.fromId) }
     }
 
     Rectangle {
         id: bubble
+        objectName: "bubble"
         readonly property real maxWidth: msg.width * 0.75
         readonly property real padding: theme.spacing + theme.smallSpacing
-        x: msg.mine ? msg.width - width - msg.gutter : msg.gutter + msg.avatarSize + theme.spacing
+        x: msg.mine ? msg.width - width - msg.gutter - msg.avatarSize - theme.spacing : msg.gutter + msg.avatarSize + theme.spacing
         width: Math.min(maxWidth, Math.max(header.implicitWidth,
                                            quote.visible ? quote.implicitWidth : 0,
                                            body.visible ? body.implicitWidth : 0,

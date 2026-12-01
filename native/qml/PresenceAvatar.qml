@@ -3,8 +3,8 @@ import QtQuick.Controls as QQC2
 import QtQuick.Effects
 import "Icons.js" as Icons
 
-// A profile picture, cut round, with the availability as a dot (as in Teams) or, with
-// presenceStyle "ring", as a ring around the picture in the availability's color. Without a
+// A profile picture, cut round, with the availability as a ring around it in the availability's
+// color (or, with presenceStyle "dot", as Teams' dot in the corner). Without a
 // picture (or for group chats, which have no `mri`) the initials on a color worked out from the name.
 Item {
     id: root
@@ -15,9 +15,9 @@ Item {
     // (the sidebar's lists show a bigger one, easier to see at a glance).
     property real dotRatio: 0.3
     property real dotOverhang: 0
-    // "dot" or "ring". A ring keeps the picture inset by its width and a small gap even when there
-    // is no availability to show, so every avatar of a list is the same size.
-    property string presenceStyle: "dot"
+    // "ring" (everywhere now) or "dot". A ring keeps the picture inset by its width and a small gap
+    // even when there is no availability to show, so every avatar of a list is the same size.
+    property string presenceStyle: "ring"
     readonly property bool ringStyle: presenceStyle === "ring"
     readonly property real ringWidth: Math.max(2, root.width * 0.075)
     readonly property real inset: ringStyle ? ringWidth + Math.max(1.5, root.width * 0.05) : 0
