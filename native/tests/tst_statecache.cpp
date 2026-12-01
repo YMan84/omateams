@@ -26,6 +26,17 @@ private slots:
         QCOMPARE(back.peerMri, c.peerMri); QCOMPARE(back.lastFromMri, c.lastFromMri);
     }
 
+    void lastKnownPresenceRoundTrip()
+    {
+        // Kept so the availability rings show at start-up; empty entries are left out.
+        const QHash<QString, QString> presence{{"8:orgid:ada", "Available"}, {"8:orgid:grace", "Busy"}, {"8:orgid:x", ""}};
+        const QHash<QString, QString> back = presenceFromJson(presenceToJson(presence));
+        QCOMPARE(back.size(), 2);
+        QCOMPARE(back.value("8:orgid:ada"), QStringLiteral("Available"));
+        QCOMPARE(back.value("8:orgid:grace"), QStringLiteral("Busy"));
+        QVERIFY(presenceFromJson(QJsonObject{{"8:orgid:y", 5}}).isEmpty()); // not a string: skipped
+    }
+
     void messageRoundTrip()
     {
         MessageItem m;

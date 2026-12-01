@@ -21,6 +21,21 @@ QJsonObject conversationToJson(const ConversationItem &c)
             // itself when the live list came in.
             {QStringLiteral("pinned"), c.pinned}, {QStringLiteral("muted"), c.muted}};
 }
+QJsonObject presenceToJson(const QHash<QString, QString> &presence)
+{
+    QJsonObject o;
+    for (auto it = presence.cbegin(); it != presence.cend(); ++it)
+        if (!it.key().isEmpty() && !it.value().isEmpty()) o.insert(it.key(), it.value());
+    return o;
+}
+QHash<QString, QString> presenceFromJson(const QJsonObject &o)
+{
+    QHash<QString, QString> presence;
+    for (auto it = o.begin(); it != o.end(); ++it)
+        if (it.value().isString() && !it.value().toString().isEmpty()) presence.insert(it.key(), it.value().toString());
+    return presence;
+}
+
 ConversationItem conversationFromJson(const QJsonObject &o)
 {
     ConversationItem c;

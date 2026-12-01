@@ -1256,7 +1256,11 @@ void Backend::handlePresence(const QJsonArray &list)
         changed = true;
     }
     if (!selfSeen && !list.isEmpty()) qInfo() << "own presence: not in the answer (" << list.size() << "entries)";
-    if (changed) { ++m_presenceRevision; emit presenceChanged(); }
+    if (changed) {
+        ++m_presenceRevision;
+        emit presenceChanged();
+        m_cacheSaveTimer.start(); // kept for the next start-up
+    }
 }
 
 void Backend::handleEvent(const QJsonObject &event)
@@ -1498,6 +1502,7 @@ void Backend::setMyAvailability(const QString &availability)
         m_presence.insert(selfMri(), availability);
         ++m_presenceRevision;
         emit presenceChanged();
+        m_cacheSaveTimer.start();
     }
     presenceToken([this, availability](const QString &token) {
         m_client.forceAvailability(availability, token, [this] { pollPresence(); });
@@ -2048,7 +2053,8 @@ void Backend::saveStateCache()
     }
     const QJsonObject state{{QStringLiteral("version"), 1}, {QStringLiteral("self"), m_selfSkypeName}, {QStringLiteral("selfName"), m_selfDisplayName},
                             {QStringLiteral("conversations"), conversations}, {QStringLiteral("people"), people},
-                            {QStringLiteral("members"), members}, {QStringLiteral("channels"), channels}, {QStringLiteral("exclusions"), m_exclusions.toJson()}};
+                            {QStringLiteral("members"), members}, {QStringLiteral("channels"), channels}, {QStringLiteral("exclusions"), m_exclusions.toJson()},
+                            {QStringLiteral("presence"), presenceToJson(m_presence)}};
     QFile f(cacheDir() + QStringLiteral("/state.json"));
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) f.write(QJsonDocument(state).toJson(QJsonDocument::Compact));
 }
@@ -2074,6 +2080,9 @@ void Backend::loadStateCache()
         m_chatMembers.insert(it.key(), list);
     }
     m_exclusions = ChatExclusions::fromJson(state.value(QLatin1String("exclusions")).toObject());
+    // The last known availability: the rings show at once; the live presence replaces it.
+    m_presence = presenceFromJson(state.value(QLatin1String("presence")).toObject());
+    if (!m_presence.isEmpty()) { ++m_presenceRevision; emit presenceChanged(); }
     QVector<ConversationItem> conversations;
     for (const auto &v : state.value(QLatin1String("conversations")).toArray()) {
         ConversationItem it = conversationFromJson(v.toObject());
