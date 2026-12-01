@@ -5,10 +5,11 @@ import QtQuick.Layouts
 // The emoji picker, one for the window (Main.qml: app.pickEmoji): for a reaction (the React
 // button, the add-reaction chip) and for the message box's emoji button. It opens at the button
 // that asked for it, above it (below when there is no room), stretching away from the message
-// when `towardStart` (own messages, whose buttons sit at the bubble's start). It opens small: the
-// quick reactions, learned from use (`emojis.quick`), and the search, focused, so typing finds at
-// once; the matches then show under it, the picker growing away from the button (Enter takes
-// the first match, the arrows move, Esc closes). Every pick counts toward the quick reactions.
+// when `towardStart` (own messages, whose buttons sit at the bubble's start). It opens as one small
+// row: the quick reactions, learned from use (`emojis.quick`), and a narrow search, focused, so
+// typing finds at once. Typing widens the picker to the matches' grid, which shows away from the
+// button, the row staying where it opened (Enter takes the first match, the arrows move, Esc
+// closes). Every pick counts toward the quick reactions.
 QQC2.Popup {
     id: picker
     objectName: "emojiPicker"
@@ -35,7 +36,6 @@ QQC2.Popup {
         picker.onPick = callback
         picker.towardStart = towardStart
         picker.parent = anchor
-        picker.x = towardStart ? anchor.width - picker.width : 0
         // Above when the picker fits there with its matches shown, else below.
         const top = anchor.mapToItem(null, 0, 0).y
         picker.above = top >= picker.height + picker.cell * 7 + theme.spacing * 2
@@ -61,7 +61,13 @@ QQC2.Popup {
     modal: false
     focus: true
     closePolicy: QQC2.Popup.CloseOnEscape | QQC2.Popup.CloseOnPressOutsideParent
-    width: picker.cell * 8 + picker.padding * 2 + theme.spacing
+    // One row while nothing is typed; as wide as the matches' grid while searching. Toward the
+    // start, the right edge stays at the button as it widens.
+    readonly property real compactWidth: quickRow.implicitWidth + theme.smallSpacing + picker.searchWidth + picker.padding * 2
+    readonly property real searchWidth: theme.controlHeight * 4
+    readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
+    width: picker.searching ? picker.fullWidth : picker.compactWidth
+    x: picker.towardStart && parent ? parent.width - width : 0
     y: picker.above ? -height - theme.smallSpacing : (parent ? parent.height + theme.smallSpacing : 0)
     onOpened: {
         search.text = ""
@@ -79,66 +85,74 @@ QQC2.Popup {
 
     background: Rectangle { color: theme.panel; border.color: theme.line; radius: theme.radius }
 
-    // The quick row and the search stay at the button: above it the matches show on top of them,
-    // below it under them.
+    // The row (quick reactions, then the search) stays at the button: above it the matches show on
+    // top of it, below it under it.
     contentItem: GridLayout {
         columns: 1
         rowSpacing: theme.smallSpacing
 
-        // The quick reactions: the most used, first.
-        Row {
-            objectName: "emojiQuick"
+        RowLayout {
             Layout.row: picker.above ? 1 : 0
-            spacing: theme.smallSpacing
-            Repeater {
-                model: emojis.quick
-                delegate: EmojiCell {
-                    required property var modelData
-                    width: Math.round(picker.cell * 1.15)
-                    height: width
-                    emoji: modelData.emoji
-                    tip: modelData.name
-                    big: true
-                    onClicked: picker.pick(modelData)
-                }
-            }
-        }
-
-        InputField {
-            id: search
-            objectName: "emojiSearch"
-            Layout.row: picker.above ? 2 : 1
             Layout.fillWidth: true
-            glyph: "search"
-            placeholderText: qsTr("Find an emoji")
-            onTextChanged: {
-                emojis.query = text
-                picker.selected = 0
-                grid.positionViewAtBeginning()
-            }
-            Keys.onPressed: event => {
-                switch (event.key) {
-                case Qt.Key_Return:
-                case Qt.Key_Enter:
-                    picker.pick(emojis.at(picker.selected))
-                    break
-                case Qt.Key_Down: picker.move(8); break
-                case Qt.Key_Up: picker.move(-8); break
-                case Qt.Key_Right: if (search.cursorPosition === search.length) picker.move(1); else return; break
-                case Qt.Key_Left: if (search.cursorPosition === search.length && picker.selected > 0) picker.move(-1); else return; break
-                default: return
+            spacing: theme.smallSpacing
+
+            // The quick reactions: the most used, first.
+            Row {
+                id: quickRow
+                objectName: "emojiQuick"
+                Layout.alignment: Qt.AlignVCenter
+                spacing: theme.smallSpacing
+                Repeater {
+                    model: emojis.quick
+                    delegate: EmojiCell {
+                        required property var modelData
+                        width: Math.round(picker.cell * 1.15)
+                        height: width
+                        emoji: modelData.emoji
+                        tip: modelData.name
+                        big: true
+                        onClicked: picker.pick(modelData)
+                    }
                 }
-                event.accepted = true
             }
-            Keys.onEscapePressed: picker.close()
+
+            InputField {
+                id: search
+                objectName: "emojiSearch"
+                Layout.fillWidth: true
+                Layout.minimumWidth: picker.searchWidth
+                Layout.alignment: Qt.AlignVCenter
+                glyph: "search"
+                placeholderText: qsTr("Search")
+                onTextChanged: {
+                    emojis.query = text
+                    picker.selected = 0
+                    grid.positionViewAtBeginning()
+                }
+                Keys.onPressed: event => {
+                    switch (event.key) {
+                    case Qt.Key_Return:
+                    case Qt.Key_Enter:
+                        picker.pick(emojis.at(picker.selected))
+                        break
+                    case Qt.Key_Down: picker.move(8); break
+                    case Qt.Key_Up: picker.move(-8); break
+                    case Qt.Key_Right: if (search.cursorPosition === search.length) picker.move(1); else return; break
+                    case Qt.Key_Left: if (search.cursorPosition === search.length && picker.selected > 0) picker.move(-1); else return; break
+                    default: return
+                    }
+                    event.accepted = true
+                }
+                Keys.onEscapePressed: picker.close()
+            }
         }
 
-        // Only while searching: opened, the picker is the quick row and the search alone. The frame
+        // Only while searching: opened, the picker is the one row. The frame
         // takes as many rows as the matches; the list in it keeps one height (resizing a list
         // while it takes new rows upsets them).
         Item {
             objectName: "emojiGrid"
-            Layout.row: picker.above ? 0 : 2
+            Layout.row: picker.above ? 0 : 1
             Layout.fillWidth: true
             Layout.preferredHeight: picker.gridRows * picker.cell
             visible: picker.searching

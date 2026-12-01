@@ -416,8 +416,15 @@ private slots:
         QTRY_VERIFY(shown("emojiSearch"));
         QQuickItem *search = item("emojiSearch");
         QTRY_VERIFY(search->hasActiveFocus());
-        // Opened small: the quick row and the search, no grid until something is typed.
+        // Opened as one small row: the quick reactions, the search to their right; no grid until
+        // something is typed.
         QVERIFY(!shown("emojiGrid"));
+        QQuickItem *quickRowItem = item("emojiQuick");
+        const QRectF quickRect(quickRowItem->mapToScene(QPointF(0, 0)), QSizeF(quickRowItem->width(), quickRowItem->height()));
+        const QRectF searchRect(search->mapToScene(QPointF(0, 0)), QSizeF(search->width(), search->height()));
+        QVERIFY(searchRect.left() >= quickRect.right());
+        QVERIFY(qAbs(searchRect.center().y() - quickRect.center().y()) < 4);
+
         // Beside the button: the picker's nearest corner within a few rows of it.
         QQuickItem *quickRow = item("emojiQuick");
         const QRectF picker = QRectF(quickRow->mapToScene(QPointF(0, 0)), search->mapToScene(QPointF(search->width(), search->height())));
@@ -436,6 +443,9 @@ private slots:
         for (const char c : QByteArray("fire")) QTest::keyClick(window, c);
         QTRY_COMPARE(emojis->query(), QStringLiteral("fire"));
         QTRY_VERIFY(shown("emojiGrid"));
+        // The matches fill rows of eight inside the picker.
+        QVERIFY(emojis->count() > 8);
+        QTRY_VERIFY(item("emojiGrid")->width() >= search->mapToScene(QPointF(search->width(), 0)).x() - quickRowItem->mapToScene(QPointF(0, 0)).x() - 1);
         // Grown upward, the matches on top: the quick row and the search stay just above the button.
         QTRY_VERIFY(search->mapToScene(QPointF(0, search->height())).y() < button.y());
         QVERIFY(button.y() - search->mapToScene(QPointF(0, search->height())).y() < 60);
