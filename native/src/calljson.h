@@ -40,6 +40,9 @@ QList<RosterStream> rosterStreams(const QJsonObject &body, const QString &selfMr
 // What to show when a call ends, from the body of call/end or conversation/conversationEnd:
 // declined, busy, no answer, failed (with the server's phrase), or just "Call ended".
 QString callEndText(const QJsonObject &body);
+// An ordinary end (ended, declined, busy, no answer): the call bar lets it go after a few
+// seconds. Anything else (a failure) stays until dismissed, to be read.
+bool isOrdinaryCallEnd(const QString &text);
 
 // The "groupChat" of the request that starts a call: null for the test call and for a call to one
 // person (as Teams sends it, so the callee gets an ordinary one-to-one call), the chat's thread

@@ -154,6 +154,8 @@ public:
     Q_PROPERTY(bool canNativeCall READ canNativeCall NOTIFY currentConversationChanged)
     bool canNativeCall() const;
     Q_INVOKABLE void hangUpNativeCall() { m_nativeCall.hangUp(); }
+    // The call bar's line of a call that is over (a failure stays until dismissed).
+    Q_INVOKABLE void dismissNativeCallState() { m_nativeCall.dismissState(); }
     Q_INVOKABLE void muteNativeCall(bool muted) { m_nativeCall.setMuted(muted); }
     bool cameraOn() const { return m_nativeCall.cameraEnabled(); }
     bool remoteVideo() const { return m_nativeCall.remoteVideoActive(); }

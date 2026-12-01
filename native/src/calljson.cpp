@@ -127,6 +127,13 @@ QString callEndText(const QJsonObject &body)
     return QCoreApplication::translate("NativeCall", "Call ended");
 }
 
+bool isOrdinaryCallEnd(const QString &text)
+{
+    for (const char *ordinary : {"Call ended", "Call declined", "Busy", "No answer"})
+        if (text == QCoreApplication::translate("NativeCall", ordinary)) return true;
+    return false;
+}
+
 IncomingCall parseIncomingCall(const QJsonObject &notification)
 {
     const QJsonObject call = notification.value(QLatin1String("callNotification")).toObject();

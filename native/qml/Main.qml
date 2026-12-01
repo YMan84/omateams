@@ -372,6 +372,14 @@ QQC2.ApplicationWindow {
             spacing: theme.smallSpacing
             Glyph { name: "call"; color: theme.ok }
             QQC2.Label { Layout.fillWidth: true; text: backend.nativeCallState; elide: Text.ElideRight }
+            // A call that is over: why it ended stays (a failure) until closed here.
+            IconButton {
+                objectName: "dismissCallState"
+                visible: !backend.nativeCallActive && !backend.nativeCallIncoming
+                glyph: "close"
+                tip: qsTr("Dismiss")
+                onClicked: backend.dismissNativeCallState()
+            }
             TextButton {
                 visible: backend.nativeCallIncoming
                 glyph: "call"

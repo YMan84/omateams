@@ -144,6 +144,14 @@ private slots:
         QCOMPARE(callEndText(body), text);
     }
 
+    void onlyAnOrdinaryEndLeavesTheCallBarByItself()
+    {
+        for (const QString &text : {"Call ended", "Call declined", "Busy", "No answer"}) QVERIFY2(isOrdinaryCallEnd(text), qPrintable(text));
+        for (const QString &text : {"Call failed (Not found)", "Call error: stream error: target not found", "Media connection failed",
+                                    "Audio not started", ""})
+            QVERIFY2(!isOrdinaryCallEnd(text), qPrintable(text));
+    }
+
     // --- starting a call ----------------------------------------------------------------------
 
     void aCallToOnePersonHasNoGroupChat()

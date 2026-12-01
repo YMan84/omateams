@@ -4,6 +4,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QSet>
+#include <QTimer>
 #include <functional>
 #include "callengine.h"
 
@@ -53,6 +54,9 @@ public:
     void setMuted(bool muted) { m_engine.setMuted(muted); }
     bool isActive() const { return m_active; }
     QString state() const { return m_state; }
+    // The call bar's line once a call is over: an ordinary end goes by itself after a few
+    // seconds, a failure when dismissed (the bar's close button).
+    void dismissState();
 
     // Video: the camera goes out on the call's video section; the remote stream and the
     // camera preview are shown in the sinks (QML VideoOutput.videoSink).
@@ -129,5 +133,6 @@ private:
     void fetchTurn(std::function<void(const QStringList &)> done);
     QJsonObject acceptanceLinks() const;
     QString m_state;
+    QTimer m_clearState;       // lets an ordinary end's line go
     bool m_active = false;
 };

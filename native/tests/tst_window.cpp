@@ -433,6 +433,23 @@ private slots:
         backend->setProperty("currentMembers", members);
     }
 
+    void aCallThatIsOverCanBeDismissedFromTheCallBar()
+    {
+        // A failed call's reason stays in the call bar until closed (an ordinary end goes by
+        // itself after 5 seconds, nativecall.cpp); during a call there is no close button.
+        backend->setProperty("nativeCallActive", true);
+        backend->setProperty("nativeCallState", "In a call");
+        QTRY_VERIFY(!shown("dismissCallState"));
+        backend->setProperty("nativeCallActive", false);
+        backend->setProperty("nativeCallState", "Call failed (Not found)");
+        QTRY_VERIFY(shown("dismissCallState"));
+        QQuickItem *button = item("dismissCallState");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("dismissCallState"));
+        QCOMPARE(backend->property("nativeCallState").toString(), QString());
+        QTRY_VERIFY(!shown("dismissCallState")); // the bar is gone with its line
+    }
+
     void aChannelThreadOpensBesideTheChat()
     {
         selectChat("19:general@thread.tacv2", "Engineering › General");

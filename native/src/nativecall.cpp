@@ -36,6 +36,9 @@ QString hex8() { return QString::number(QRandomGenerator::global()->generate(), 
 
 NativeCall::NativeCall(QObject *parent) : QObject(parent)
 {
+    m_clearState.setSingleShot(true);
+    m_clearState.setInterval(5000);
+    connect(&m_clearState, &QTimer::timeout, this, [this] { if (!m_active && !m_incoming) setState({}); });
     connect(&m_engine, &CallEngine::offerReady, this, &NativeCall::onOffer);
     connect(&m_engine, &CallEngine::answerReady, this, [this](const QString &sdp) {
         const QJsonObject clientContent{
@@ -122,6 +125,13 @@ void NativeCall::setState(const QString &state)
     emit stateChanged();
 }
 
+void NativeCall::dismissState()
+{
+    if (m_active || m_incoming) return;
+    m_clearState.stop();
+    setState({});
+}
+
 void NativeCall::finish(const QString &state)
 {
     m_tone.stop();
@@ -132,6 +142,8 @@ void NativeCall::finish(const QString &state)
     setState(state);
     if (m_incoming) { m_incoming = false; emit incomingChanged(); }
     if (m_active) { m_active = false; emit activeChanged(); }
+    if (isOrdinaryCallEnd(state)) m_clearState.start();
+    else m_clearState.stop();
 }
 
 QString NativeCall::link(const QString &kind, const QString &name) const

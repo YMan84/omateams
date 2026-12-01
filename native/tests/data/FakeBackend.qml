@@ -138,6 +138,7 @@ QtObject {
     function acceptNativeCall() {}
     function rejectNativeCall() {}
     function hangUpNativeCall() {}
+    function dismissNativeCallState() { record("dismissCallState"); nativeCallState = "" }
     function muteNativeCall(m) {}
     function setCameraEnabled(on) {}
     function startScreenShare() {}
