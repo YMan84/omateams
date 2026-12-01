@@ -470,6 +470,23 @@ private slots:
         QTRY_VERIFY(!shown("emojiSearch"));
         item("composerInput")->setProperty("text", "");
         QTest::keyClick(window, Qt::Key_Escape);
+
+        // My own message (its buttons at the bubble's start): to the button's right all the same.
+        QQuickItem *mine = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, mine), Q_ARG(int, 0)));
+        QVERIFY(mine && mine->property("mine").toBool());
+        QTest::mouseMove(window, mine->mapToScene(QPointF(mine->width() * 0.8, mine->height() / 2)).toPoint());
+        QQuickItem *myReact = nullptr;
+        QTRY_VERIFY([&] {
+            for (QQuickItem *b : mine->findChildren<QQuickItem *>("reactButton")) if (b->isVisible()) myReact = b;
+            return myReact != nullptr;
+        }());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, myReact->mapToScene(QPointF(myReact->width() / 2, myReact->height() / 2)).toPoint());
+        QTRY_VERIFY(shown("emojiSearch"));
+        QTRY_VERIFY(item("emojiQuick")->mapToScene(QPointF(0, 0)).x() >= myReact->mapToScene(QPointF(myReact->width(), 0)).x());
+        screenshot("emoji-picker-own-message");
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!shown("emojiSearch"));
     }
 
     void aMenuEntryShowsTheStateItStandsFor()

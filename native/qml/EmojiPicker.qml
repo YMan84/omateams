@@ -4,9 +4,9 @@ import QtQuick.Layouts
 
 // The emoji picker, one for the window (Main.qml: app.pickEmoji): for a reaction (the React
 // button, the add-reaction chip) and for the message box's emoji button. It opens at the button
-// that asked for it: `beside` it (reactions: to its right, its row level with the button; to its
-// left when `towardStart`, own messages, whose buttons sit at the bubble's start), or above it
-// (the message box), below when there is no room. It opens as one small
+// that asked for it: `beside` it (reactions: always to its right, its row level with the button,
+// so the mouse goes right from React to the emoji), or above it (the message box), below when
+// there is no room. It opens as one small
 // row: the quick reactions, learned from use (`emojis.quick`), and a narrow search, focused, so
 // typing finds at once. Typing widens the picker to the matches' grid, which shows away from the
 // button, the row staying where it opened (Enter takes the first match, the arrows move, Esc
@@ -71,7 +71,7 @@ QQC2.Popup {
     readonly property real searchWidth: theme.controlHeight * 4
     readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
     width: picker.searching ? picker.fullWidth : picker.compactWidth
-    x: picker.beside ? (picker.towardStart ? -width - theme.smallSpacing : (parent ? parent.width + theme.smallSpacing : 0))
+    x: picker.beside ? (parent ? parent.width + theme.smallSpacing : 0)
                      : (picker.towardStart && parent ? parent.width - width : 0)
     // Beside: the row's middle level with the button's, whichever way the matches grow.
     readonly property real rowMiddle: picker.above ? height - picker.padding - pickerRow.height / 2 : picker.padding + pickerRow.height / 2
