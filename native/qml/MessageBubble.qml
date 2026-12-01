@@ -101,8 +101,11 @@ Item {
         }
     }
 
-    // Others' messages: their picture (or initials) and availability, as in Teams.
+    // Others' messages: their picture (or initials), their availability as a ring around it (as in
+    // the left column).
     PresenceAvatar {
+        objectName: "messageAvatar"
+        presenceStyle: "ring"
         visible: !msg.mine
         x: msg.gutter
         width: msg.avatarSize

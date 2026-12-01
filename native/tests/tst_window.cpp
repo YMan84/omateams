@@ -330,6 +330,28 @@ private slots:
         screenshot("sidebar-presence-rings");
     }
 
+    void aMessagesAvatarShowsAvailabilityAsARing()
+    {
+        // In a chat too: Grace (busy) has a ring around her picture, no dot.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QQuickItem *list = item("messageList");
+        QQuickItem *ring = nullptr, *dot = nullptr;
+        const std::function<void(QQuickItem *)> walk = [&](QQuickItem *parent) {
+            for (QQuickItem *child : parent->childItems()) {
+                if (child->objectName() == QLatin1String("messageAvatar") && child->isVisible() && child->property("name").toString() == "Grace Hopper")
+                    for (QQuickItem *c : child->childItems()) {
+                        if (c->objectName() == QLatin1String("presenceRing")) ring = c;
+                        if (c->objectName() == QLatin1String("presenceDot")) dot = c;
+                    }
+                walk(child);
+            }
+        };
+        QTRY_VERIFY((walk(list), ring != nullptr));
+        QVERIFY(ring->isVisible());
+        QVERIFY(dot && !dot->isVisible());
+        screenshot("chat-presence-rings");
+    }
+
     void openingAChatShowsItsMessages()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
