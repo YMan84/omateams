@@ -429,6 +429,56 @@ private slots:
         preferences->setPresenceStyle("ring");
     }
 
+    void theDotsSymbolSitsInItsMiddle()
+    {
+        // The symbol sits in the middle of the dot, as in Teams: drawn from the font, the check came
+        // out to one side. Measured on a big avatar, where a pixel of rounding does not count.
+        preferences->setPresenceStyle("dot");
+        for (const char *mri : {"8:orgid:ada", "8:orgid:linus"}) { // the check and the bar (a clock's hands start at its middle)
+            QQmlComponent component(engine);
+            component.setData(QByteArray("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+                                         "Rectangle { width: 240; height: 240; z: 100; color: \"black\"\n"
+                                         "  PresenceAvatar { x: 20; y: 20; width: 200; height: 200; name: \"Test\"; mri: \"") + mri + "\" } }",
+                              QUrl());
+            auto *box = qobject_cast<QQuickItem *>(component.create(engine->rootContext()));
+            QVERIFY2(box, qPrintable(component.errorString()));
+            box->setParentItem(window->contentItem());
+            QQuickItem *fill = nullptr, *symbol = nullptr;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+                if (i->objectName() == QLatin1String("presenceDotColor")) fill = i;
+                if (i->objectName() == QLatin1String("presenceSymbol")) symbol = i;
+                for (QQuickItem *c : i->childItems()) walk(c);
+            };
+            walk(box);
+            QVERIFY(fill && symbol && symbol->isVisible());
+            QTest::qWait(100);
+            const QImage shot = window->grabWindow();
+            const qreal dpr = qreal(shot.width()) / window->width();
+            const QRectF r = fill->mapRectToScene(QRectF(0, 0, fill->width(), fill->height()));
+            const QPointF c = r.center() * dpr;
+            const double radius = r.width() / 2 * dpr;
+            const QColor background = fill->property("color").value<QColor>();
+            double minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+            for (int y = int(c.y() - radius); y <= int(c.y() + radius); ++y)
+                for (int x = int(c.x() - radius); x <= int(c.x() + radius); ++x) {
+                    if (QLineF(c, QPointF(x + 0.5, y + 0.5)).length() > radius * 0.85) continue; // inside the disc
+                    const QColor p = shot.pixelColor(x, y);
+                    if (qAbs(p.red() - background.red()) + qAbs(p.green() - background.green()) + qAbs(p.blue() - background.blue()) < 150) continue;
+                    minX = qMin(minX, double(x)); maxX = qMax(maxX, double(x));
+                    minY = qMin(minY, double(y)); maxY = qMax(maxY, double(y));
+                }
+            QVERIFY(maxX > minX);
+            const QPointF ink((minX + maxX + 1) / 2, (minY + maxY + 1) / 2);
+            const QPointF off = (ink - c) / dpr;
+            // Within 3% of the dot (2 px of its 73): Teams' symbol sits in the middle.
+            QVERIFY2(qAbs(off.x()) <= r.width() * 0.03 && qAbs(off.y()) <= r.width() * 0.03,
+                     qPrintable(QStringLiteral("%1: the symbol is %2,%3 px from the middle of a %4 px dot")
+                                    .arg(symbol->property("name").toString()).arg(off.x()).arg(off.y()).arg(r.width())));
+            delete box;
+        }
+        preferences->setPresenceStyle("ring");
+    }
+
     void myPictureCanBeHiddenAndMyBubblesTakeItsPlace()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");

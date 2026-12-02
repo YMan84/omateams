@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Effects
+import QtQuick.Shapes
 import "Icons.js" as Icons
 
 // A profile picture, cut round, with the availability as a ring around it in the availability's
@@ -114,14 +115,27 @@ Item {
             color: dot.outlined ? root.ring : dot.tint
             border.width: dot.outlined ? Math.max(1, width * 0.12) : 0
             border.color: dot.tint
-            Glyph {
+            // Drawn as strokes, laid out around the dot's middle: a font's icons sit off the middle of
+            // their box (the check came out to one side), and Qt reports the box, not the shape.
+            Shape {
+                id: symbol
                 objectName: "presenceSymbol"
-                anchors.centerIn: parent
-                visible: name !== ""
-                name: dot.visible ? theme.presenceSymbol(root.presence) : ""
-                size: parent.width * (dot.outlined ? 0.5 : 0.62)
-                // On the color as the initials are on theirs; on an outline, in the outline's color.
-                color: dot.outlined ? dot.tint : (theme.light ? "white" : theme.background)
+                readonly property string name: dot.visible ? theme.presenceSymbol(root.presence) : ""
+                readonly property var lines: Icons.presenceStrokes(name)
+                anchors.fill: parent
+                visible: lines.length > 0
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    // On the color as the initials are on theirs; on an outline, in the outline's color.
+                    strokeColor: dot.outlined ? dot.tint : (theme.light ? "white" : theme.background)
+                    strokeWidth: Math.max(1, symbol.width * 0.13)
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathMultiline {
+                        paths: symbol.lines.map(line => line.map(p => Qt.point(p[0] * symbol.width, p[1] * symbol.height)))
+                    }
+                }
             }
         }
     }
