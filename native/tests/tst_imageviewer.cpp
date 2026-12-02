@@ -225,6 +225,21 @@ private slots:
         QCOMPARE(flick->property("contentY").toDouble(), 0.0);
     }
 
+    void aClickOutsideThePictureClosesItZoomedInToo()
+    {
+        // Zoomed in, the view can be dragged and took every press: a click beside the picture did not close it.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QStringLiteral("https://x/img")));
+        QTRY_VERIFY(viewer->property("opened").toBool());
+        QTRY_COMPARE(picture()->width(), 400.0);
+        QTest::keyClick(&window, Qt::Key_Plus); // 560x280 in 400x300: a band above and below
+        QVERIFY(zoom() > 1.0);
+        QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, QPoint(200, 150)); // on the picture: stays
+        QTest::qWait(400); // past the double-click interval
+        QVERIFY(viewer->property("opened").toBool());
+        QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, QPoint(200, 4)); // the band above it
+        QTRY_VERIFY(!viewer->property("opened").toBool());
+    }
+
     void showingAnotherPictureStartsFitted()
     {
         QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QString()));

@@ -72,6 +72,24 @@ QQC2.Popup {
             boundsBehavior: Flickable.StopAtBounds
             interactive: viewer.zoom > 1.0
 
+            // A click outside the picture closes; a double click switches between fit and 2.5 times.
+            // Inside the Flickable, under the picture: once zoomed in, the Flickable (draggable then)
+            // took every press, and a handler behind it never saw a click. A drag still pans.
+            Item {
+                width: flick.contentWidth
+                height: flick.contentHeight
+                TapHandler {
+                    onTapped: (point, button) => {
+                        const p = picture.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
+                        if (p.x < 0 || p.y < 0 || p.x > picture.width || p.y > picture.height) viewer.close()
+                    }
+                    onDoubleTapped: (point, button) => {
+                        const v = flick.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
+                        viewer.setZoom(viewer.zoom > 1.01 ? 1.0 : 2.5, v.x, v.y)
+                    }
+                }
+            }
+
             Item {
                 id: picture
                 objectName: "viewerPicture"
@@ -121,7 +139,7 @@ QQC2.Popup {
             Spinner { anchors.centerIn: parent; running: picture.status === Image.Loading }
         }
 
-        // Wheel zooms around the cursor; a click outside the picture closes; double click toggles.
+        // Wheel zooms around the cursor.
         // By how far it moved: a mouse wheel's notch is 15%, and a touchpad's fingers zoom as much
         // over half the distance that scrolls a list one notch at 1x (WheelScroll without the scroll
         // speed; the whole distance felt slow). A fixed step per event zoomed far too fast on a
@@ -133,13 +151,6 @@ QQC2.Popup {
                 const notches = event.pixelDelta.y !== 0 ? event.pixelDelta.y / notch : event.angleDelta.y / 120
                 if (notches !== 0) viewer.setZoom(viewer.zoom * Math.pow(1.15, notches), point.position.x, point.position.y)
             }
-        }
-        TapHandler {
-            onTapped: (point, button) => {
-                const p = picture.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
-                if (p.x < 0 || p.y < 0 || p.x > picture.width || p.y > picture.height) viewer.close()
-            }
-            onDoubleTapped: (point, button) => viewer.setZoom(viewer.zoom > 1.01 ? 1.0 : 2.5, point.position.x, point.position.y)
         }
 
         // The buttons are white on the dark veil, whatever the theme.
