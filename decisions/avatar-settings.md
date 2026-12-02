@@ -11,3 +11,7 @@ Two looks decided earlier become choices in Settings, each kept in the settings 
 - **My picture: Shown beside my messages / Hidden.** Shown stays the default (`own-avatar-on-own-messages`). Hidden, my bubbles move out to where the picture was, so they sit at the right edge as in Teams. The message box keeps its margins, lined up with the bubbles at the left: shrinking its right margin to my bubbles would make it lopsided.
 
 Both are combos, like the rest of the Settings page; there is no themed check box, and a plain Qt one would not follow the theme (`live-omarchy-theme`).
+
+## Amended 2026-12-02
+
+The defaults are now Teams' looks: the dot in the corner, and no picture beside my own messages. The dot comes first in its list. The ring and my picture stay a choice away; a choice already saved is kept.

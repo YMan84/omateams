@@ -60,8 +60,8 @@ GridLayout {
         // Around every avatar, or Teams' dot in its corner.
         objectName: "presenceStyleCombo"
         Layout.fillWidth: true
-        readonly property var styles: ["ring", "dot"]
-        model: [qsTr("Ring around the picture"), qsTr("Dot in the corner")]
+        readonly property var styles: ["dot", "ring"]
+        model: [qsTr("Dot in the corner"), qsTr("Ring around the picture")]
         currentIndex: Math.max(0, styles.indexOf(preferences.presenceStyle))
         onActivated: index => preferences.presenceStyle = styles[index]
     }

@@ -61,12 +61,13 @@ private slots:
         QCOMPARE(again.lastThread(), QStringLiteral("1764531780000"));
     }
 
-    void availabilityIsARingAndMyPictureIsShownToStart()
+    void availabilityIsTeamsDotAndMyPictureIsHiddenToStart()
     {
+        // Teams' looks to start.
         QTemporaryDir dir;
         Preferences preferences(dir.filePath("settings.ini"));
-        QCOMPARE(preferences.presenceStyle(), QStringLiteral("ring"));
-        QVERIFY(preferences.showOwnAvatar());
+        QCOMPARE(preferences.presenceStyle(), QStringLiteral("dot"));
+        QVERIFY(!preferences.showOwnAvatar());
     }
     void theAvailabilityStyleAndMyPictureAreRemembered()
     {
@@ -74,19 +75,19 @@ private slots:
         {
             Preferences preferences(dir.filePath("settings.ini"));
             QSignalSpy changed(&preferences, &Preferences::changed);
-            preferences.setPresenceStyle("dot");
-            preferences.setShowOwnAvatar(false);
+            preferences.setPresenceStyle("ring");
+            preferences.setShowOwnAvatar(true);
             QCOMPARE(changed.count(), 2);
-            preferences.setPresenceStyle("dot");
-            preferences.setShowOwnAvatar(false);
+            preferences.setPresenceStyle("ring");
+            preferences.setShowOwnAvatar(true);
             QCOMPARE(changed.count(), 2); // the same again is no change
         }
         Preferences again(dir.filePath("settings.ini"));
-        QCOMPARE(again.presenceStyle(), QStringLiteral("dot"));
-        QVERIFY(!again.showOwnAvatar());
-        // Anything else is the ring.
-        again.setPresenceStyle("sparkles");
         QCOMPARE(again.presenceStyle(), QStringLiteral("ring"));
+        QVERIFY(again.showOwnAvatar());
+        // Anything else is the dot.
+        again.setPresenceStyle("sparkles");
+        QCOMPARE(again.presenceStyle(), QStringLiteral("dot"));
     }
 
     void theScrollSpeedStaysWithinItsBounds()

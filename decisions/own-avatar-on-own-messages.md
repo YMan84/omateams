@@ -10,3 +10,5 @@ Others' messages had their picture at the left; mine had none, so the two sides 
 ## Amended 2026-12-02
 
 My picture can be turned off in Settings; my bubbles then move out to where it was, and the message box stays lined up with the bubbles at the left (`avatar-settings`).
+
+Hidden is now the default, as in Teams; my picture is the choice in Settings (`avatar-settings`).

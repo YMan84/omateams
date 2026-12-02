@@ -15,7 +15,7 @@ Item {
     // (the sidebar's lists show a bigger one, easier to see at a glance).
     property real dotRatio: 0.3
     property real dotOverhang: 0
-    // "ring" or "dot", as chosen in Settings (preferences.presenceStyle). A ring keeps the picture
+    // "dot" (the default, as in Teams) or "ring", as chosen in Settings (preferences.presenceStyle). A ring keeps the picture
     // inset by its width and a small gap even when there is no availability to show, so every avatar
     // of a list is the same size; with the dot the picture fills the avatar.
     property string presenceStyle: preferences.presenceStyle

@@ -18,13 +18,14 @@ Preferences::Preferences(const QString &file, QObject *parent) : QObject(parent)
     m_threadWidth = qBound(0, settings->value(QStringLiteral("threadWidth"), 0).toInt(), 10000);
     m_lastConversation = settings->value(QStringLiteral("session/conversation")).toString();
     m_lastThread = settings->value(QStringLiteral("session/thread")).toString();
-    m_presenceStyle = settings->value(QStringLiteral("presenceStyle")).toString() == QLatin1String("dot") ? QStringLiteral("dot") : QStringLiteral("ring");
-    m_showOwnAvatar = settings->value(QStringLiteral("showOwnAvatar"), true).toBool();
+    // Teams' looks to start: the dot, and no picture beside my own messages.
+    m_presenceStyle = settings->value(QStringLiteral("presenceStyle")).toString() == QLatin1String("ring") ? QStringLiteral("ring") : QStringLiteral("dot");
+    m_showOwnAvatar = settings->value(QStringLiteral("showOwnAvatar"), false).toBool();
 }
 
 void Preferences::setPresenceStyle(const QString &style)
 {
-    const QString value = style == QLatin1String("dot") ? QStringLiteral("dot") : QStringLiteral("ring");
+    const QString value = style == QLatin1String("ring") ? QStringLiteral("ring") : QStringLiteral("dot");
     if (value == m_presenceStyle) return;
     m_presenceStyle = value;
     open(m_file)->setValue(QStringLiteral("presenceStyle"), value);

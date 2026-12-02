@@ -263,6 +263,10 @@ private slots:
         engine->rootContext()->setContextProperty("desktop", desktop);
         engine->rootContext()->setContextProperty("theme", theme);
         preferences = new Preferences(files.filePath("settings.ini"), this);
+        // The tests below look at the rings and my picture beside my messages; Teams' dot and hidden
+        // (the defaults) have tests of their own that set them.
+        preferences->setPresenceStyle("ring");
+        preferences->setShowOwnAvatar(true);
         engine->rootContext()->setContextProperty("preferences", preferences);
         emojis = new EmojiCatalog(files.filePath("settings.ini"), {}, this);
         engine->rootContext()->setContextProperty("emojis", emojis);

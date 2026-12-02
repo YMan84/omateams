@@ -12,3 +12,5 @@ Rejected: a bigger corner dot (45% of the avatar, hanging past its edge): easier
 ## Amended 2026-12-02
 
 Availability can also be Teams' dot in the corner, chosen in Settings; the ring stays the default (`avatar-settings`).
+
+The dot is now the default, as in Teams; the ring is the choice in Settings (`avatar-settings`).

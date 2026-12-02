@@ -117,22 +117,22 @@ private slots:
 
     void theAvailabilityStyleAndMyPictureAreChosenHere()
     {
-        preferences.setPresenceStyle("ring");
-        preferences.setShowOwnAvatar(true);
+        preferences.setPresenceStyle("dot");
+        preferences.setShowOwnAvatar(false);
         open();
         QObject *style = combo("presenceStyleCombo");
         QObject *mine = combo("ownAvatarCombo");
-        QCOMPARE(style->property("currentIndex").toInt(), 0); // Ring around the picture
-        QCOMPARE(mine->property("currentIndex").toInt(), 0);  // Shown beside my messages
+        QCOMPARE(style->property("currentIndex").toInt(), 0); // Dot in the corner, Teams' and the default, first
+        QCOMPARE(mine->property("currentIndex").toInt(), 1);  // Hidden
         QVERIFY(QMetaObject::invokeMethod(style, "activated", Q_ARG(int, 1)));
-        QVERIFY(QMetaObject::invokeMethod(mine, "activated", Q_ARG(int, 1)));
-        QCOMPARE(preferences.presenceStyle(), QStringLiteral("dot"));
-        QVERIFY(!preferences.showOwnAvatar());
+        QVERIFY(QMetaObject::invokeMethod(mine, "activated", Q_ARG(int, 0)));
+        QCOMPARE(preferences.presenceStyle(), QStringLiteral("ring"));
+        QVERIFY(preferences.showOwnAvatar());
         // Changed elsewhere, the page follows.
-        preferences.setPresenceStyle("ring");
-        preferences.setShowOwnAvatar(true);
+        preferences.setPresenceStyle("dot");
+        preferences.setShowOwnAvatar(false);
         QCOMPARE(style->property("currentIndex").toInt(), 0);
-        QCOMPARE(mine->property("currentIndex").toInt(), 0);
+        QCOMPARE(mine->property("currentIndex").toInt(), 1);
     }
 
     void choosingADeviceWritesTheChoice()
