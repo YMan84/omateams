@@ -172,7 +172,7 @@ private slots:
             QGuiApplication::sendEvent(&window, &event);
         };
         for (int i = 0; i < 10; ++i) wheel(QPoint(0, 2), QPoint(0, 2)); // 20 px of finger travel
-        const double notch = QGuiApplication::styleHints()->wheelScrollLines() * theme.textSize() * 1.6;
+        const double notch = QGuiApplication::styleHints()->wheelScrollLines() * theme.textSize() * 1.6 / 2; // half a list notch
         QVERIFY2(qAbs(zoom() - std::pow(1.15, 20 / notch)) < 0.01, qPrintable(QString::number(zoom())));
         QVERIFY(zoom() < 1.15); // less than one mouse notch; each step used to be 15%
         // A mouse wheel's notch is still 15%.

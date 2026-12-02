@@ -123,12 +123,13 @@ QQC2.Popup {
 
         // Wheel zooms around the cursor; a click outside the picture closes; double click toggles.
         // By how far it moved: a mouse wheel's notch is 15%, and a touchpad's fingers zoom as much
-        // over the distance that scrolls a list one notch at 1x (WheelScroll without the scroll
-        // speed). A fixed step per event zoomed far too fast on a touchpad, which sends many small ones.
+        // over half the distance that scrolls a list one notch at 1x (WheelScroll without the scroll
+        // speed; the whole distance felt slow). A fixed step per event zoomed far too fast on a
+        // touchpad, which sends many small ones.
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: event => {
-                const notch = Qt.styleHints.wheelScrollLines * theme.textSize * 1.6
+                const notch = Qt.styleHints.wheelScrollLines * theme.textSize * 1.6 / 2
                 const notches = event.pixelDelta.y !== 0 ? event.pixelDelta.y / notch : event.angleDelta.y / 120
                 if (notches !== 0) viewer.setZoom(viewer.zoom * Math.pow(1.15, notches), point.position.x, point.position.y)
             }
