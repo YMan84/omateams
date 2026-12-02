@@ -26,8 +26,8 @@ struct HistoryState {
 // Every message OmaTeams has fetched, kept in an SQLite database (~/.local/share/omateams/omateams/
 // messages.db, readable by the user only), with no cap: what was scrolled to, crawled ("Keep full
 // history") or fetched for search stays, for reading offline and for searching. Messages are kept
-// as fetched: a channel's posts and their replies side by side, a reply's rootId naming its post (in
-// a chat every message is its own root). Search is FTS5 with the trigram tokenizer, so a word matches
+// as fetched: a channel's posts and their replies side by side, a reply's rootId naming its post (a
+// post's is its own id or empty, and a chat's messages have none). Search is FTS5 with the trigram tokenizer, so a word matches
 // inside other words ("deploy" finds "redeployed").
 //
 // Tables: messages (one row per conversation and message id), messages_fts (the index, kept in step

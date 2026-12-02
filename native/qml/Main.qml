@@ -108,7 +108,7 @@ QQC2.ApplicationWindow {
     function openThread() { depth = 2 }
     function closeThread() { backend.closeThread() }
 
-    // Closing hides to the tray; "Sign out" in the tray menu quits.
+    // Closing hides to the tray; Quit in the tray menu ends the app.
     onClosing: close => {
         if (desktop.trayAvailable) {
             close.accepted = false
