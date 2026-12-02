@@ -324,6 +324,18 @@ QVector<ActivityItem> parseActivity(const QJsonArray &arr, const WhereResolver &
     return items;
 }
 
+QStringList threadMemberMris(const QJsonObject &response, const QString &self)
+{
+    const QString me = self.toLower();
+    QStringList mris;
+    for (const auto &v : response.value(QLatin1String("members")).toArray()) {
+        const QString mri = v.toObject().value(QLatin1String("id")).toString().toLower();
+        if (!mri.startsWith(QLatin1String("8:")) || mri == me || mris.contains(mri)) continue;
+        mris << mri;
+    }
+    return mris;
+}
+
 qint64 reminderDelayMsecs(const CalendarEvent &ev, const QDateTime &now, int minutesBefore)
 {
     if (ev.id.isEmpty() || ev.myResponse == QLatin1String("Declined")) return -1;

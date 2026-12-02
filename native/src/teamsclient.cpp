@@ -486,6 +486,19 @@ void TeamsClient::fetchReadHorizons(const QString &conversationId)
             [this, conversationId](const QJsonDocument &doc, QNetworkReply *) { emit readHorizonsFetched(conversationId, doc.object()); });
 }
 
+void TeamsClient::fetchThreadMembers(const QString &threadId)
+{
+    // OST src/api/channels.rs team_member_mris: {"members": [{"id": <MRI>, ...}]}.
+    const QString enc = QString::fromLatin1(QUrl::toPercentEncoding(threadId));
+    QUrl url = chatUrl(QStringLiteral("/v1/threads/%1/members").arg(enc));
+    QUrlQuery q;
+    q.addQueryItem(QStringLiteral("view"), QStringLiteral("msnp24Equivalent"));
+    q.addQueryItem(QStringLiteral("pageSize"), QStringLiteral("100"));
+    url.setQuery(q);
+    chatGet(QStringLiteral("team roster"), url,
+            [this, threadId](const QJsonDocument &doc, QNetworkReply *) { emit threadMembersFetched(threadId, doc.object()); });
+}
+
 void TeamsClient::markRead(const QString &conversationId, const QString &lastMessageId, const QString &lastClientMessageId)
 {
     // purple-teams: PUT .../properties?name=consumptionhorizon {"consumptionhorizon":"<id>;<now ms>;<clientmessageid>"}

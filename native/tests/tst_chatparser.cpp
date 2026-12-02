@@ -380,6 +380,16 @@ private slots:
         QVERIFY(parseReactions(ctx(), {}).isEmpty());
     }
 
+    void threadMembersArePeopleInLowerCaseWithoutMe()
+    {
+        // OST team_member_mris: members[].id; a bot ("28:") cannot be mentioned as a person.
+        const QJsonObject response{{"members", QJsonArray{QJsonObject{{"id", "8:orgid:AAA"}, {"role", "Admin"}}, QJsonObject{{"id", "8:orgid:me"}},
+                                                          QJsonObject{{"id", "28:bot"}}, QJsonObject{{"id", "8:orgid:bbb"}}, QJsonObject{{"id", "8:orgid:aaa"}},
+                                                          QJsonObject{{"role", "User"}}}}};
+        QCOMPARE(ChatParser::threadMemberMris(response, "8:orgid:ME"), (QStringList{"8:orgid:aaa", "8:orgid:bbb"}));
+        QVERIFY(ChatParser::threadMemberMris(QJsonObject{}, "8:orgid:me").isEmpty());
+    }
+
     void mentionsAcceptAnArrayOrAStringEncodedArray()
     {
         const QString me = QStringLiteral("8:orgid:00000000-self");

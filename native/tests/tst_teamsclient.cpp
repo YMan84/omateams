@@ -166,6 +166,17 @@ private slots:
         QCOMPARE(spy[0].at(1).toJsonObject().value("id").toString(), QStringLiteral("19:t"));
     }
 
+    void fetchThreadMembersAsksForTheFirstHundred()
+    {
+        server.answer = R"({"members":[]})";
+        QSignalSpy spy(&client, &TeamsClient::threadMembersFetched);
+        const Request &r = send([&] { client.fetchThreadMembers("19:team@thread.tacv2"); }, &spy);
+        QCOMPARE(r.path(), QStringLiteral("/v1/threads/19%3Ateam%40thread.tacv2/members"));
+        QCOMPARE(r.query("view"), QStringLiteral("msnp24Equivalent"));
+        QCOMPARE(r.query("pageSize"), QStringLiteral("100"));
+        QCOMPARE(spy[0].at(0).toString(), QStringLiteral("19:team@thread.tacv2"));
+    }
+
     void anAnswerThatIsNotJsonGivesEmptyResults()
     {
         server.answer = "<html>gateway</html>";

@@ -202,8 +202,10 @@ public:
     // fallbackTitle: shown when the conversation is not in the list (e.g. an older meeting chat).
     Q_INVOKABLE void selectConversation(const QString &id, const QString &fallbackTitle = QString());
     Q_INVOKABLE void sendMessage(const QString &text);
-    // Members of the open chat (for @mentions): [{mri, name}]
-    Q_PROPERTY(QVariantList currentMembers READ currentMembers NOTIFY currentConversationChanged)
+    // Members of the open chat (for @mentions): [{mri, name}]; a channel's are its team's roster,
+    // fetched when one of its channels is first opened (by name). Changes with the conversation,
+    // and when the roster or new names come in.
+    Q_PROPERTY(QVariantList currentMembers READ currentMembers NOTIFY currentMembersChanged)
     QVariantList currentMembers() const;
     // mentions: [{mri, name}] of the "@Name" occurrences in text; inThread: channel reply.
     Q_INVOKABLE void sendMessageWithMentions(const QString &text, const QVariantList &mentions, bool inThread);
@@ -327,6 +329,7 @@ signals:
     void errorMessageChanged();
     void deviceCodeChanged();
     void currentConversationChanged();
+    void currentMembersChanged();
     void currentChatRemovedChanged();
     void historyChanged();
     void fullHistoryChanged();
@@ -405,6 +408,9 @@ private:
     // Who we are and who the others are, for the parsers in chatparser.h.
     ChatParser::SelfContext selfContext() const { return {m_selfSkypeName, m_people, m_chatMembers}; }
     void loadPeople();
+    // The open channel's team roster, once per session (m_teamMembers).
+    void fetchTeamMembers();
+    void handleThreadMembers(const QString &teamId, const QJsonObject &response);
     void handleChatsAndTeams(const QJsonObject &summary);
     void handleProfiles(const QJsonArray &profiles);
     void applyMemberTitles();
@@ -466,6 +472,8 @@ private:
     // Opens (or creates) the one-to-one chat with this person.
     Q_INVOKABLE void openChatWith(const QString &mri) { startChatWith(mri, m_people.value(mri).displayName); }
     QHash<QString, QStringList> m_chatMembers; // conversation id -> MRIs of the other members
+    QHash<QString, QStringList> m_teamMembers; // team thread id -> MRIs of its roster but me (a channel's @mentions)
+    QSet<QString> m_teamMembersAsked;          // teams whose roster was asked for this session
     QHash<QString, Person> m_people;          // MRI -> names
     ConversationModel m_conversations;
     ConversationFilter m_filteredConversations;

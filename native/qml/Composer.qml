@@ -77,6 +77,20 @@ ColumnLayout {
         return { at: at, query: q.toLowerCase() }
     }
 
+    // The members whose names contain what follows the "@", in the popup; closed when there are none.
+    function refreshMentions() {
+        const m = mentionQuery()
+        if (!m) { mentionPopup.close(); return }
+        const list = backend.currentMembers.filter(p => p.name.toLowerCase().indexOf(m.query) >= 0)
+        mentionPopup.candidates = list
+        if (list.length > 0) { if (!mentionPopup.opened) mentionPopup.open() } else mentionPopup.close()
+    }
+    // A channel's roster and new names come in after it opens: an "@" typed before them is answered then.
+    Connections {
+        target: backend
+        function onCurrentMembersChanged() { if (input.activeFocus) composer.refreshMentions() }
+    }
+
     function insertMention(member) {
         const m = mentionQuery()
         if (!m) return
@@ -230,11 +244,7 @@ ColumnLayout {
                 framed: false
                 onTextChanged: {
                     if (text.length > 0) backend.userTyping()
-                    const m = composer.mentionQuery()
-                    if (!m) { mentionPopup.close(); return }
-                    const list = backend.currentMembers.filter(p => p.name.toLowerCase().indexOf(m.query) >= 0)
-                    mentionPopup.candidates = list
-                    if (list.length > 0) { if (!mentionPopup.opened) mentionPopup.open() } else mentionPopup.close()
+                    composer.refreshMentions()
                 }
                 Keys.onReturnPressed: event => {
                     if (mentionPopup.opened && mentionPopup.candidates.length > 0) { composer.insertMention(mentionPopup.candidates[0]); return }

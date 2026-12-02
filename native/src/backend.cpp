@@ -102,6 +102,8 @@ Backend::Backend(QObject *parent) : QObject(parent)
         if (cid == m_currentConversationId) m_client.fetchMessages(cid);
     });
     connect(&m_client, &TeamsClient::presenceFetched, this, &Backend::handlePresence);
+    connect(this, &Backend::currentConversationChanged, this, &Backend::currentMembersChanged);
+    connect(&m_client, &TeamsClient::threadMembersFetched, this, &Backend::handleThreadMembers);
     connect(&m_client, &TeamsClient::readHorizonsFetched, this, [this](const QString &cid, const QJsonObject &o) {
         m_probing.remove(cid); // a probe that was answered: we are in that chat
         if (cid != m_currentConversationId) return;
@@ -520,6 +522,11 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         m_crawler->pageFailed();
         return;
     }
+    // A team roster (the @mention list of its channels): the list stays empty, asked again next session.
+    if (context == QLatin1String("team roster")) {
+        qInfo().noquote() << "team roster not had:" << QStringLiteral("HTTP %1").arg(httpStatus) << message.left(200);
+        return;
+    }
     // Asked before the connection is up (a chat opened from the cache, say): it is asked again once
     // connected, so this is neither an error nor a failed connection.
     if (m_state != State::Connected && Connection::isNotConnectedYet(message)) return;
@@ -605,6 +612,8 @@ void Backend::resetChatState()
     m_indexQueue.clear();
     m_lastSyncMs = 0;
     m_chatMembers.clear();
+    m_teamMembers.clear();
+    m_teamMembersAsked.clear();
     m_exclusions = ChatExclusions();
     m_probeQueue.clear();
     m_probed.clear();
@@ -718,6 +727,7 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
     setStatus(tr("Loading messages..."));
     m_client.fetchMessages(id);
     if (!m_channelIds.contains(id)) m_client.fetchReadHorizons(id);
+    fetchTeamMembers();
 }
 
 void Backend::sendMessage(const QString &text)
@@ -769,6 +779,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
             m_currentNeedsFetch = false;
             m_client.fetchMessages(m_currentConversationId);
             if (!m_channelIds.contains(m_currentConversationId)) m_client.fetchReadHorizons(m_currentConversationId);
+            fetchTeamMembers();
         }
         scheduleSync();
         m_cacheSaveTimer.start();
@@ -1065,6 +1076,7 @@ void Backend::handleProfiles(const QJsonArray &profiles)
     }
     qInfo() << "people:" << m_people.size() << "names for" << m_chatMembers.size() << "chats";
     applyMemberTitles();
+    emit currentMembersChanged(); // names for the @mention list
     m_cacheSaveTimer.start();
     startPresencePolling(); // the new names are polled right away
 }
@@ -1664,11 +1676,41 @@ void Backend::setNotificationPicture(KNotification *n, const QString &mri)
 QVariantList Backend::currentMembers() const
 {
     QVariantList list;
-    for (const QString &mri : m_chatMembers.value(m_currentConversationId)) {
+    const ChannelItem *channel = m_channels.find(m_currentConversationId);
+    const QStringList mris = channel ? m_teamMembers.value(channel->teamId) : m_chatMembers.value(m_currentConversationId);
+    for (const QString &mri : mris) {
         const QString name = m_people.value(mri).displayName;
         if (!name.isEmpty()) list << QVariantMap{{QStringLiteral("mri"), mri}, {QStringLiteral("name"), Demo::name(name)}};
     }
+    // A team's roster is long and in no order: by name.
+    if (channel)
+        std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+            return QString::localeAwareCompare(a.toMap().value(QStringLiteral("name")).toString(), b.toMap().value(QStringLiteral("name")).toString()) < 0;
+        });
     return list;
+}
+
+void Backend::fetchTeamMembers()
+{
+    const ChannelItem *channel = m_channels.find(m_currentConversationId);
+    if (!channel || channel->teamId.isEmpty() || m_teamMembersAsked.contains(channel->teamId)) return;
+    m_teamMembersAsked.insert(channel->teamId);
+    m_client.fetchThreadMembers(channel->teamId);
+}
+
+void Backend::handleThreadMembers(const QString &teamId, const QJsonObject &response)
+{
+    const QStringList mris = ChatParser::threadMemberMris(response, selfMri());
+    // The first page of 100 only; the other keys show whether the service says there are more.
+    qInfo().noquote() << "team roster:" << mris.size() << "people, keys" << response.keys().join(QLatin1Char(','));
+    m_teamMembers.insert(teamId, mris);
+    QStringList unknown;
+    for (const QString &mri : mris)
+        if (!m_people.contains(mri)) unknown << mri;
+    if (!unknown.isEmpty())
+        m_oauth.accessToken(QStringLiteral("https://api.spaces.skype.com"),
+                            [this, unknown](const QString &token) { m_client.fetchProfiles(unknown, token); });
+    emit currentMembersChanged();
 }
 
 void Backend::sendMessageWithMentions(const QString &text, const QVariantList &mentions, bool inThread)

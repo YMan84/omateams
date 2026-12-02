@@ -21,11 +21,16 @@ class BackendStub : public QObject
     Q_OBJECT
     Q_PROPERTY(bool uploading READ uploading CONSTANT)
     Q_PROPERTY(double uploadProgress READ uploadProgress CONSTANT)
-    Q_PROPERTY(QVariantList currentMembers READ currentMembers CONSTANT)
+    Q_PROPERTY(QVariantList currentMembers READ currentMembers NOTIFY currentMembersChanged)
 public:
     bool uploading() const { return false; }
     double uploadProgress() const { return -1; }
-    QVariantList currentMembers() const { return {}; }
+    QVariantList currentMembers() const { return members; }
+    QVariantList members;
+    void setMembers(const QVariantList &list) { members = list; emit currentMembersChanged(); }
+signals:
+    void currentMembersChanged();
+public:
 
     Q_INVOKABLE void userTyping() {}
     Q_INVOKABLE bool clipboardHasImage() const { return hasImage; }
@@ -89,6 +94,56 @@ private slots:
         window.show();
     }
     void cleanup() { delete composer; composer = nullptr; }
+
+    // --- @mentions -------------------------------------------------------------------------
+
+    QObject *mentionPopup() const
+    {
+        for (QObject *o : composer->findChildren<QObject *>())
+            if (o->inherits("QQuickPopup") && o->property("candidates").isValid()) return o;
+        return nullptr;
+    }
+    void typeKeys(const QString &keys)
+    {
+        for (QChar c : keys) QTest::keyClick(&window, c.toLatin1());
+    }
+    QStringList candidateNames() const
+    {
+        QStringList names;
+        for (const QVariant &v : mentionPopup()->property("candidates").toList()) names << v.toMap().value("name").toString();
+        return names;
+    }
+
+    void typingAtListsTheMembersWhoseNamesMatch()
+    {
+        backend.setMembers({QVariantMap{{"mri", "8:orgid:nisha"}, {"name", "Nisha Patel"}}, QVariantMap{{"mri", "8:orgid:bob"}, {"name", "Bob Smith"}}});
+        composer->findChild<QQuickItem *>("composerInput")->forceActiveFocus();
+        typeKeys("hi @");
+        QTRY_VERIFY(mentionPopup()->property("opened").toBool());
+        QCOMPARE(candidateNames(), (QStringList{"Nisha Patel", "Bob Smith"}));
+        typeKeys("ni");
+        QCOMPARE(candidateNames(), QStringList{"Nisha Patel"});
+        // Tab takes the first, as a mention with its MRI.
+        QTest::keyClick(&window, Qt::Key_Tab);
+        QTRY_VERIFY(!mentionPopup()->property("opened").toBool());
+        QCOMPARE(composer->findChild<QQuickItem *>("composerInput")->property("text").toString(), QStringLiteral("hi @Nisha Patel "));
+        QCOMPARE(composer->property("mentions").toList().first().toMap().value("mri").toString(), QStringLiteral("8:orgid:nisha"));
+        backend.setMembers({});
+    }
+
+    void membersThatComeInLaterAnswerAnAtTypedBefore()
+    {
+        // A channel's team roster arrives after the channel opens: the "@" already typed gets the popup then.
+        backend.setMembers({});
+        composer->findChild<QQuickItem *>("composerInput")->forceActiveFocus();
+        typeKeys("@bo");
+        QTest::qWait(50);
+        QVERIFY(!mentionPopup()->property("opened").toBool());
+        backend.setMembers({QVariantMap{{"mri", "8:orgid:nisha"}, {"name", "Nisha Patel"}}, QVariantMap{{"mri", "8:orgid:bob"}, {"name", "Bob Smith"}}});
+        QTRY_VERIFY(mentionPopup()->property("opened").toBool());
+        QCOMPARE(candidateNames(), QStringList{"Bob Smith"});
+        backend.setMembers({});
+    }
 
     // --- staging ----------------------------------------------------------------------------
 

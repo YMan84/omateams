@@ -70,6 +70,10 @@ QVector<CalendarEvent> parseCalendar(const QJsonArray &events);
 // `where` names the chat or channel a thread id belongs to ("" when it is a one-to-one chat or unknown).
 using WhereResolver = std::function<QString(const QString &threadId)>;
 QVector<ActivityItem> parseActivity(const QJsonArray &arr, const WhereResolver &where);
+// The people in a thread's roster (`GET /v1/threads/{id}/members`, OST team_member_mris): the
+// members' MRIs in lower case, people only ("8:"), without `self`, each once.
+QStringList threadMemberMris(const QJsonObject &response, const QString &self);
+
 // Milliseconds from `now` until the reminder of an event (`minutesBefore` before it starts),
 // or -1 when there should be none: no id, declined, already due, or more than a week away.
 qint64 reminderDelayMsecs(const CalendarEvent &ev, const QDateTime &now, int minutesBefore);
