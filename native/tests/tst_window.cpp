@@ -395,7 +395,7 @@ private slots:
             walk(root);
             return found;
         };
-        int dots = 0;
+        int dots = 0, checks = 0;
         for (const char *name : {"sidebarAvatar", "messageAvatar"}) {
             const QList<QQuickItem *> avatars = avatarsIn(window->contentItem(), name);
             QVERIFY(!avatars.isEmpty());
@@ -406,7 +406,15 @@ private slots:
                     if (c->objectName() == QLatin1String("presenceDot") && c->isVisible()) {
                         ++dots;
                         // Teams' size: the color about 31% of the avatar inside a thin edge, in the corner.
-                        const double color = c->width() - 2 * c->property("border").value<QObject *>()->property("width").toDouble();
+                        QQuickItem *fill = c->findChild<QQuickItem *>("presenceDotColor");
+                        QVERIFY(fill);
+                        const double color = fill->width();
+                        // Its symbol, as Teams: a check for the available, none for the busy.
+                        QQuickItem *symbol = fill->findChild<QQuickItem *>("presenceSymbol");
+                        QVERIFY(symbol);
+                        const QString presence = a->property("presence").toString();
+                        QCOMPARE(symbol->isVisible(), !Theme::presenceSymbol(presence).isEmpty());
+                        if (presence == QLatin1String("Available")) ++checks;
                         QVERIFY2(qAbs(color / a->width() - 0.31) < 0.04, qPrintable(QString::number(color / a->width())));
                         QCOMPARE(c->x() + c->width(), a->width());
                         QCOMPARE(c->y() + c->height(), a->height());
@@ -416,6 +424,7 @@ private slots:
             }
         }
         QVERIFY(dots >= 3);
+        QVERIFY(checks >= 1);
         screenshot("dark-presence-dots");
         preferences->setPresenceStyle("ring");
     }

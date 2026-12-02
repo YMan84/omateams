@@ -88,19 +88,41 @@ Item {
         border.color: { theme.colors; return theme.presenceColor(root.presence) }
     }
 
+    // Teams' dot: the color with its symbol inside (a check when available, a clock when away, a bar
+    // for do not disturb, nothing when busy), an outline with an x when offline (an arrow when out of
+    // office), in an edge of the color behind the avatar. Drawn once, like the rest: nothing moves.
     Rectangle {
+        id: dot
         objectName: "presenceDot"
         visible: !root.ringStyle && root.hasPresence
         width: Math.max(8, Math.round(root.width * root.dotRatio))
         readonly property real edge: Math.max(1, root.width * 0.045)
+        readonly property color tint: { theme.colors; return theme.presenceColor(root.presence) }
+        readonly property bool outlined: theme.presenceOutlined(root.presence)
         height: width
         radius: width / 2
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.rightMargin: -root.dotOverhang
         anchors.bottomMargin: -root.dotOverhang
-        color: { theme.colors; return theme.presenceColor(root.presence) }
-        border.width: edge
-        border.color: root.ring
+        color: root.ring
+        Rectangle {
+            objectName: "presenceDotColor"
+            anchors.fill: parent
+            anchors.margins: dot.edge
+            radius: width / 2
+            color: dot.outlined ? root.ring : dot.tint
+            border.width: dot.outlined ? Math.max(1, width * 0.12) : 0
+            border.color: dot.tint
+            Glyph {
+                objectName: "presenceSymbol"
+                anchors.centerIn: parent
+                visible: name !== ""
+                name: dot.visible ? theme.presenceSymbol(root.presence) : ""
+                size: parent.width * (dot.outlined ? 0.5 : 0.62)
+                // On the color as the initials are on theirs; on an outline, in the outline's color.
+                color: dot.outlined ? dot.tint : (theme.light ? "white" : theme.background)
+            }
+        }
     }
 }

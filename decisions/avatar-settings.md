@@ -15,3 +15,5 @@ Both are combos, like the rest of the Settings page; there is no themed check bo
 ## Amended 2026-12-02
 
 The defaults are now Teams' looks: the dot in the corner, and no picture beside my own messages. The dot comes first in its list. The ring and my picture stay a choice away; a choice already saved is kept.
+
+The dot is Teams' size (the color about 31% of the avatar) and carries Teams' symbol: a check, a clock, a bar, nothing for busy, an outline with an x or an arrow for offline and out of office.

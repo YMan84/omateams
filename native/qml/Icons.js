@@ -12,7 +12,9 @@ const codes = {
     "file-pdf": 0xf1c1, "file-presentation": 0xf1c4, "file-spreadsheet": 0xf1c3, "file-text": 0xf0f6,
     "file-video": 0xf1c8, "file-word": 0xf1c2, "filter": 0xf0b0, "fit": 0xf0b2, "hang-up": 0xf0402, "hide": 0xf070, "history": 0xf1da,
     "image": 0xf03e, "info": 0xf05a, "leave": 0xf235, "menu": 0xf142, "mic": 0xf130, "mic-off": 0xf131,
-    "new-chat": 0xf044, "open": 0xf08e, "person": 0xf007, "pin": 0xf08d, "power": 0xf011, "refresh": 0xf021,
+    "new-chat": 0xf044, "open": 0xf08e, "person": 0xf007, "pin": 0xf08d, "power": 0xf011,
+    "presence-available": 0xf00c, "presence-away": 0xf017, "presence-dnd": 0xf068, "presence-offline": 0xf00d,
+    "presence-oof": 0xf060, "refresh": 0xf021,
     "reply": 0xf112, "save": 0xf0c7, "screen": 0xf108, "search": 0xf002, "send": 0xf1d8, "settings": 0xf013,
     "sign-in": 0xf090, "sign-out": 0xf08b, "stop": 0xf04d, "teams": 0xf0c0, "unread": 0xf0e0, "video": 0xf03d,
     "warning": 0xf071, "web": 0xf0ac, "zoom-in": 0xf00e, "zoom-out": 0xf010

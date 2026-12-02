@@ -119,6 +119,12 @@ public:
 
     // The color of a presence ("Available", "Busy", "Away"...): green, red, yellow, or dim.
     Q_INVOKABLE QColor presenceColor(const QString &availability) const;
+    // The symbol inside the availability dot, as Teams draws it (OST desktop/qml/PresenceBadge.qml):
+    // an Icons.js name, "presence-available" (a check), "presence-away" (a clock), "presence-dnd" (a
+    // bar), "presence-oof" (an arrow), "presence-offline" (an x), or "" (busy: a plain dot; unknown).
+    Q_INVOKABLE static QString presenceSymbol(const QString &availability);
+    // Offline and out of office are an outline in Teams, not a filled dot.
+    Q_INVOKABLE static bool presenceOutlined(const QString &availability);
     // A color for a name: the same name is always the same hue; the saturation and lightness are
     // the theme's (lighter on dark themes, darker on light ones). Avatars without a picture use it.
     Q_INVOKABLE QColor person(const QString &name) const;

@@ -115,6 +115,31 @@ private slots:
         QCOMPARE(theme.presenceColor(""), theme.faint());
     }
 
+    void theDotsSymbolIsTeams()
+    {
+        // OST desktop/qml/PresenceBadge.qml: check, clock, bar, arrow, x; busy is a plain dot.
+        QCOMPARE(Theme::presenceSymbol("Available"), QStringLiteral("presence-available"));
+        QCOMPARE(Theme::presenceSymbol("AvailableIdle"), QStringLiteral("presence-available"));
+        QCOMPARE(Theme::presenceSymbol("Away"), QStringLiteral("presence-away"));
+        QCOMPARE(Theme::presenceSymbol("BeRightBack"), QStringLiteral("presence-away"));
+        QCOMPARE(Theme::presenceSymbol("DoNotDisturb"), QStringLiteral("presence-dnd"));
+        QCOMPARE(Theme::presenceSymbol("Presenting"), QStringLiteral("presence-dnd"));
+        QCOMPARE(Theme::presenceSymbol("Focusing"), QStringLiteral("presence-dnd"));
+        QCOMPARE(Theme::presenceSymbol("OutOfOffice"), QStringLiteral("presence-oof"));
+        QCOMPARE(Theme::presenceSymbol("Offline"), QStringLiteral("presence-offline"));
+        QVERIFY(Theme::presenceSymbol("Busy").isEmpty());
+        QVERIFY(Theme::presenceSymbol("InACall").isEmpty());
+        QVERIFY(Theme::presenceSymbol("Mystery").isEmpty());
+        QVERIFY(Theme::presenceOutlined("Offline"));
+        QVERIFY(Theme::presenceOutlined("OutOfOffice"));
+        QVERIFY(!Theme::presenceOutlined("Available"));
+        QVERIFY(!Theme::presenceOutlined("Busy"));
+        // Focusing and the like are do not disturb: red.
+        QTemporaryDir dir;
+        writeTheme(dir.path(), "red = \"#aa0000\"\n");
+        QCOMPARE(Theme(dir.path()).presenceColor("Focusing"), QColor("#aa0000"));
+    }
+
     void aNameIsAlwaysTheSameColorAndReadsOnTheBackground()
     {
         QTemporaryDir dark, light;
