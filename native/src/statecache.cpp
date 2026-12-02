@@ -36,6 +36,27 @@ QHash<QString, QString> presenceFromJson(const QJsonObject &o)
     return presence;
 }
 
+QJsonObject channelToJson(const ChannelItem &c)
+{
+    return {{QStringLiteral("id"), c.id}, {QStringLiteral("name"), c.name}, {QStringLiteral("team"), c.teamName}, {QStringLiteral("teamId"), c.teamId},
+            {QStringLiteral("general"), c.general}, {QStringLiteral("unread"), c.unread}, {QStringLiteral("lastActivity"), c.lastActivity},
+            {QStringLiteral("groupId"), c.groupId}};
+}
+
+ChannelItem channelFromJson(const QJsonObject &o)
+{
+    ChannelItem c;
+    c.id = o.value(QLatin1String("id")).toString();
+    c.name = o.value(QLatin1String("name")).toString();
+    c.teamName = o.value(QLatin1String("team")).toString();
+    c.teamId = o.value(QLatin1String("teamId")).toString();
+    c.general = o.value(QLatin1String("general")).toBool();
+    c.unread = o.value(QLatin1String("unread")).toBool();
+    c.lastActivity = o.value(QLatin1String("lastActivity")).toVariant().toLongLong();
+    c.groupId = o.value(QLatin1String("groupId")).toString();
+    return c;
+}
+
 ConversationItem conversationFromJson(const QJsonObject &o)
 {
     ConversationItem c;

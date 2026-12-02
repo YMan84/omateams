@@ -1157,6 +1157,24 @@ private slots:
         call("selectTab", 0);
     }
 
+    void typingAtInTheChatListsItsMembers()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QQuickItem *input = item("composerInput");
+        input->forceActiveFocus();
+        for (QChar c : QStringLiteral("@ad")) QTest::keyClick(window, c.toLatin1());
+        QObject *popup = nullptr;
+        for (QObject *o : window->findChildren<QObject *>())
+            if (o->inherits("QQuickPopup") && o->property("candidates").isValid() && o->property("opened").toBool()) popup = o;
+        QVERIFY(popup);
+        const QVariantList candidates = popup->property("candidates").toList();
+        QCOMPARE(candidates.size(), 1);
+        QCOMPARE(candidates.first().toMap().value("name").toString(), QStringLiteral("Ada Lovelace"));
+        screenshot("dark-mention");
+        QTest::keyClick(window, Qt::Key_Escape);
+        input->setProperty("text", "");
+    }
+
     void theOtherTabsShowTheirLists()
     {
         for (int tab = 1; tab <= 3; ++tab) {

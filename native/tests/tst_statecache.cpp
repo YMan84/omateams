@@ -26,6 +26,19 @@ private slots:
         QCOMPARE(back.peerMri, c.peerMri); QCOMPARE(back.lastFromMri, c.lastFromMri);
     }
 
+    void channelRoundTripKeepsItsTeam()
+    {
+        // The team's id asks for the roster of the channel's @mentions: without it, a channel
+        // opened from the cache at start-up had nobody to mention.
+        ChannelItem c;
+        c.id = "19:devops@thread.tacv2"; c.name = "DEVOPS"; c.teamId = "19:team@thread.skype"; c.teamName = "DevOps";
+        c.groupId = "g1"; c.general = true; c.unread = true; c.lastActivity = 1700000000123;
+        const ChannelItem back = channelFromJson(channelToJson(c));
+        QCOMPARE(back.teamId, c.teamId);
+        QCOMPARE(back.id, c.id); QCOMPARE(back.name, c.name); QCOMPARE(back.teamName, c.teamName); QCOMPARE(back.groupId, c.groupId);
+        QCOMPARE(back.general, c.general); QCOMPARE(back.unread, c.unread); QCOMPARE(back.lastActivity, c.lastActivity);
+    }
+
     void lastKnownPresenceRoundTrip()
     {
         // Kept so the availability rings show at start-up; empty entries are left out.

@@ -17,6 +17,9 @@ QJsonObject conversationToJson(const ConversationItem &c);
 QJsonObject presenceToJson(const QHash<QString, QString> &presence);
 QHash<QString, QString> presenceFromJson(const QJsonObject &o);
 ConversationItem conversationFromJson(const QJsonObject &o);
+// A channel as state.json keeps it; its team's id too (the roster of its @mentions is asked by it).
+QJsonObject channelToJson(const ChannelItem &c);
+ChannelItem channelFromJson(const QJsonObject &o);
 QJsonObject messageToJson(const MessageItem &m);
 MessageItem messageFromJson(const QJsonObject &o);
 // Name of a conversation's messages file (a hash: conversation ids are not file-name safe).

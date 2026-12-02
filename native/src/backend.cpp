@@ -1050,6 +1050,8 @@ void Backend::handleChatsAndTeams(const QJsonObject &summary)
         m_chatMembers.insert(chat.value(QLatin1String("id")).toString(), others);
     }
     parseTeams(summary.value(QLatin1String("teams")).toArray());
+    // A channel opened from the cache before its team was known (an older state.json): its roster now.
+    fetchTeamMembers();
     // Presence from here on, whether or not names still have to be fetched: a failed
     // profiles request (seen: HTTP 500 from Microsoft) must not leave the status dot empty.
     startPresencePolling();
@@ -2110,13 +2112,7 @@ void Backend::saveStateCache()
     QJsonObject members;
     for (auto it = m_chatMembers.cbegin(); it != m_chatMembers.cend(); ++it) members.insert(it.key(), QJsonArray::fromStringList(it.value()));
     QJsonArray channels;
-    for (int i = 0; i < m_channels.rowCount(); ++i) {
-        const QModelIndex idx = m_channels.index(i);
-        channels.append(QJsonObject{{QStringLiteral("id"), idx.data(ChannelModel::IdRole).toString()}, {QStringLiteral("name"), idx.data(ChannelModel::NameRole).toString()},
-                                    {QStringLiteral("team"), idx.data(ChannelModel::TeamRole).toString()}, {QStringLiteral("general"), idx.data(ChannelModel::GeneralRole).toBool()},
-                                    {QStringLiteral("unread"), idx.data(ChannelModel::UnreadRole).toBool()}, {QStringLiteral("lastActivity"), idx.data(ChannelModel::LastActivityRole).toLongLong()},
-                                    {QStringLiteral("groupId"), m_channels.find(idx.data(ChannelModel::IdRole).toString())->groupId}});
-    }
+    for (const ChannelItem &c : m_channels.items()) channels.append(channelToJson(c));
     const QJsonObject state{{QStringLiteral("version"), 1}, {QStringLiteral("self"), m_selfSkypeName}, {QStringLiteral("selfName"), m_selfDisplayName},
                             {QStringLiteral("conversations"), conversations}, {QStringLiteral("people"), people},
                             {QStringLiteral("members"), members}, {QStringLiteral("channels"), channels}, {QStringLiteral("exclusions"), m_exclusions.toJson()},
@@ -2157,11 +2153,7 @@ void Backend::loadStateCache()
     m_conversations.setItems(conversations);
     QVector<ChannelItem> channels;
     for (const auto &v : state.value(QLatin1String("channels")).toArray()) {
-        const QJsonObject o = v.toObject();
-        ChannelItem c;
-        c.id = o.value(QLatin1String("id")).toString(); c.name = o.value(QLatin1String("name")).toString(); c.teamName = o.value(QLatin1String("team")).toString();
-        c.general = o.value(QLatin1String("general")).toBool(); c.unread = o.value(QLatin1String("unread")).toBool();
-        c.lastActivity = o.value(QLatin1String("lastActivity")).toVariant().toLongLong(); c.groupId = o.value(QLatin1String("groupId")).toString();
+        const ChannelItem c = channelFromJson(v.toObject());
         channels.push_back(c);
         m_channelIds.insert(c.id);
     }
