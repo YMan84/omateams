@@ -45,7 +45,7 @@ Colors and sizes in QML come from `theme`, never from a fixed value (`live-omarc
 
 ## No idle redraw
 
-An idle window draws no frame (`no-idle-redraw`). `ThemedList`, the chat and thread lists set `highlightFollowsCurrentItem: false` so no highlight glides; `Spinner` stops its timer when not running; animated emoji play only while `animate`; a picture that never downloads must not leave a spinner turning. `tst_window`'s `anIdleWindowDrawsNothing` fails when an idle window swaps a frame (`context/tests.md`). A new animation, timer or `Behavior` on something that is always visible needs the same check.
+An idle window draws no frame (`no-idle-redraw`). `ThemedList`, the chat and thread lists set `highlightFollowsCurrentItem: false` so no highlight glides; `Spinner` stops its timer when not running; animated emoji and GIFs in messages play only while `animate`; a picture that never downloads must not leave a spinner turning. `tst_window`'s `anIdleWindowDrawsNothing` fails when an idle window swaps a frame (`context/tests.md`). A new animation, timer or `Behavior` on something that is always visible needs the same check.
 
 ## Demo mode and screenshots
 

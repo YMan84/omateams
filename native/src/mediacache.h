@@ -19,6 +19,10 @@ public:
     void setSkypeToken(const QString &token) { m_skypeToken = token; }
     // Local file URL for a remote image, or "" while it downloads (or if it failed).
     QString urlFor(const QString &remoteUrl);
+    // Whether a downloaded image is a GIF, by its first bytes (a Giphy link ends in ".gif", a GIF
+    // uploaded to Teams does not): drawn animated. False until it is downloaded.
+    bool isAnimated(const QString &remoteUrl) const { return m_animated.contains(remoteUrl); }
+    static bool isGif(const QByteArray &head);
     void clear();
 
     static bool isProtectedImage(const QUrl &url);
@@ -34,6 +38,7 @@ private:
     QString m_dir;
     QString m_skypeToken;
     QHash<QString, QString> m_known;  // remote URL -> local URL ("" = pending or failed)
+    QSet<QString> m_animated;         // remote URLs whose file is a GIF
     QStringList m_queue;
     int m_running = 0;
 };

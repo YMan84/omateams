@@ -278,22 +278,45 @@ Item {
             }
 
             // Pictures in the message; a click opens the picture in the viewer, a right click saves it.
+            // A GIF plays while the window is in front (msg.animate), as Teams plays them; other
+            // pictures are a plain Image, decoded off the interface thread.
             Repeater {
                 model: msg.images
-                delegate: Image {
+                delegate: Item {
                     id: picture
+                    objectName: "messagePicture"
                     required property string modelData
                     readonly property string localUrl: { backend.mediaRevision; return backend.mediaUrl(modelData) }
+                    readonly property bool animated: { backend.mediaRevision; return localUrl !== "" && backend.mediaAnimated(modelData) }
+                    readonly property Image shown: animated && movie.item ? movie.item : still
+                    readonly property int status: shown.status
                     Layout.preferredWidth: Math.min(msg.imageMaxWidth, layout.width)
                     Layout.preferredHeight: status === Image.Ready
-                        ? Math.min(theme.textSize * 20, Layout.preferredWidth * implicitHeight / Math.max(1, implicitWidth))
+                        ? Math.min(theme.textSize * 20, Layout.preferredWidth * shown.implicitHeight / Math.max(1, shown.implicitWidth))
                         : theme.textSize * 8
-                    source: localUrl
-                    fillMode: Image.PreserveAspectFit
-                    horizontalAlignment: Image.AlignLeft
-                    asynchronous: true
-                    // Decode at display size: big screenshots do not cost full-size memory.
-                    sourceSize.width: msg.imageMaxWidth * 2
+                    Image {
+                        id: still
+                        anchors.fill: parent
+                        source: picture.animated ? "" : picture.localUrl
+                        fillMode: Image.PreserveAspectFit
+                        horizontalAlignment: Image.AlignLeft
+                        asynchronous: true
+                        // Decode at display size: big screenshots do not cost full-size memory.
+                        sourceSize.width: msg.imageMaxWidth * 2
+                    }
+                    // Made only for a GIF: a still picture carries no animated one.
+                    Loader {
+                        id: movie
+                        anchors.fill: parent
+                        active: picture.animated
+                        sourceComponent: AnimatedImage {
+                            objectName: "messageGif"
+                            source: picture.localUrl
+                            fillMode: Image.PreserveAspectFit
+                            horizontalAlignment: Image.AlignLeft
+                            playing: msg.animate
+                        }
+                    }
                     Rectangle {
                         anchors.fill: parent
                         visible: picture.status !== Image.Ready

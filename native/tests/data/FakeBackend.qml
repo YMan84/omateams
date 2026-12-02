@@ -111,7 +111,9 @@ QtObject {
                                        "8:orgid:self": "Available", "8:orgid:linus": "DoNotDisturb" })
     function presenceOf(mri) { return presences[mri] || "" }
     function avatarUrl(mri) { return "" }
-    function mediaUrl(remote) { return pictureFile }
+    // A ".gif" stands for a GIF the media cache found (the animated emoji's file).
+    function mediaUrl(remote) { return remote.endsWith(".gif") && animatedFile !== "" ? animatedFile : pictureFile }
+    function mediaAnimated(remote) { return remote.endsWith(".gif") && animatedFile !== "" }
     // The animated version, a GIF, when the test sets one.
     property string animatedFile: ""
     function reactionPicture(key, animated) { return key.indexOf(";") < 0 ? "" : (animated && animatedFile !== "" ? animatedFile : pictureFile) }

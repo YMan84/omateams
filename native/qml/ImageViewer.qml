@@ -13,6 +13,7 @@ QQC2.Popup {
     id: viewer
     property string source          // the local file URL
     property string remoteUrl       // the picture's address in Teams, for "Save image"
+    property bool animated: false   // a GIF: it plays, and no full-resolution view is laid over it
     // The full-resolution view of a Teams picture (empty for other pictures), and its local file
     // once downloaded (the media cache fetches it; mediaRevision says when).
     property string fullRemote: ""
@@ -33,7 +34,8 @@ QQC2.Popup {
     function show(url, remote) {
         source = url
         remoteUrl = remote || ""
-        fullRemote = remoteUrl.indexOf("/views/imgo") >= 0 ? remoteUrl.replace("/views/imgo", "/views/imgpsh_fullsize") : ""
+        animated = remoteUrl !== "" && backend.mediaAnimated(remoteUrl)
+        fullRemote = !animated && remoteUrl.indexOf("/views/imgo") >= 0 ? remoteUrl.replace("/views/imgo", "/views/imgpsh_fullsize") : ""
         zoom = 1.0
         open()
     }
@@ -69,7 +71,7 @@ QQC2.Popup {
                 id: picture
                 objectName: "viewerPicture"
                 // The picture shown: the full resolution once in, the message's copy until then.
-                readonly property Image shown: full.status === Image.Ready ? full : small
+                readonly property Image shown: viewer.animated ? movie : (full.status === Image.Ready ? full : small)
                 readonly property int status: shown.status
                 // Its own size in the window's units: one picture pixel per screen pixel.
                 readonly property real naturalWidth: shown.implicitWidth / Screen.devicePixelRatio
@@ -80,10 +82,19 @@ QQC2.Popup {
                 height: naturalHeight * fitScale * viewer.zoom
                 x: Math.max(0, (flick.contentWidth - width) / 2)
                 y: Math.max(0, (flick.contentHeight - height) / 2)
+                AnimatedImage {
+                    id: movie
+                    objectName: "viewerGif"
+                    anchors.fill: parent
+                    source: viewer.animated ? viewer.source : ""
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    playing: viewer.opened && Qt.application.state === Qt.ApplicationActive
+                }
                 Image {
                     id: small
                     anchors.fill: parent
-                    source: viewer.source
+                    source: viewer.animated ? "" : viewer.source
                     fillMode: Image.PreserveAspectFit
                     smooth: true
                     mipmap: true // a big picture made small stays clean

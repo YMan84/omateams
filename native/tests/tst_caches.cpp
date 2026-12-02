@@ -34,6 +34,17 @@ class CachesTest : public QObject
 private slots:
     // --- which pictures get the session token ---------------------------------------------
 
+    void aGifIsKnownByItsFirstBytes()
+    {
+        // Not by its address: a GIF uploaded to Teams is ".../views/imgo", with no extension.
+        QVERIFY(MediaCache::isGif("GIF89a\x10\x00"));
+        QVERIFY(MediaCache::isGif("GIF87a"));
+        QVERIFY(!MediaCache::isGif("\x89PNG\r\n"));
+        QVERIFY(!MediaCache::isGif("\xff\xd8\xff\xe0"));
+        QVERIFY(!MediaCache::isGif("GIF"));
+        QVERIFY(!MediaCache::isGif(QByteArray()));
+    }
+
     void isProtectedImage_data()
     {
         QTest::addColumn<QString>("url");

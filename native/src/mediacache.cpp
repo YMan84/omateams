@@ -23,6 +23,7 @@ MediaCache::MediaCache(QObject *parent) : QObject(parent)
 void MediaCache::clear()
 {
     m_known.clear();
+    m_animated.clear();
     m_queue.clear();
     m_skypeToken.clear();
 }
@@ -38,6 +39,11 @@ bool MediaCache::isProtectedImage(const QUrl &url)
     return mediaHost
         && (path.contains(QLatin1String("/views/imgpsh_fullsize")) || path.contains(QLatin1String("/views/imgt1"))
             || path.contains(QLatin1String("/views/imgo")) || path.contains(QLatin1String("/views/imgt2")));
+}
+
+bool MediaCache::isGif(const QByteArray &head)
+{
+    return head.startsWith("GIF87a") || head.startsWith("GIF89a");
 }
 
 QString MediaCache::pathFor(const QString &remoteUrl) const
@@ -57,6 +63,8 @@ QString MediaCache::urlFor(const QString &remoteUrl)
     if (file.exists() && file.size() > 0) {
         const QString url = QUrl::fromLocalFile(file.filePath()).toString();
         m_known.insert(remoteUrl, url);
+        QFile f(file.filePath());
+        if (f.open(QIODevice::ReadOnly) && isGif(f.read(6))) m_animated.insert(remoteUrl);
         return url;
     }
     m_known.insert(remoteUrl, QString());
@@ -97,6 +105,7 @@ void MediaCache::pump()
                     f.write(data);
                     f.close();
                     m_known.insert(remote, QUrl::fromLocalFile(f.fileName()).toString());
+                    if (isGif(data)) m_animated.insert(remote);
                     emit mediaReady(remote);
                 }
             }

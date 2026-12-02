@@ -178,6 +178,8 @@ public:
     Q_INVOKABLE QString presenceOf(const QString &mri) const { return m_presence.value(mri); }
     // Local URL of an image shown in a message, or "" (then downloaded in the background).
     Q_INVOKABLE QString mediaUrl(const QString &remoteUrl) { return m_media.urlFor(remoteUrl); }
+    // A downloaded picture that is a GIF: drawn animated (MediaCache::isAnimated).
+    Q_INVOKABLE bool mediaAnimated(const QString &remoteUrl) const { return m_media.isAnimated(remoteUrl); }
     // The local picture of a reaction that is an organization's own emoji, once downloaded ("" for
     // other reactions, before the connection, or while it downloads; mediaRevision tells when).
     Q_INVOKABLE QString reactionPicture(const QString &key, bool animated = false);

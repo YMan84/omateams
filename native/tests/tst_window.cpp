@@ -203,6 +203,7 @@ class WindowTest : public QObject
         MessageItem mention2 = message("m2", "Grace Hopper", "8:orgid:grace", "@Sam can you look at the release notes?", 20);
         mention2.mentionsMe = true;
         mention2.edited = true;
+        mention2.images = {"https://media1.giphy.com/media/x/giphy.gif"}; // a GIF, as Giphy sends them
         MessageItem gone = message("m1", "Ada Lovelace", "8:orgid:ada", "This message was deleted.", 40);
         gone.deleted = true;
         messages.setItems({seen, link, picture, quoted, file, mention2, gone});
@@ -1068,6 +1069,38 @@ private slots:
             if (tab == 3) QVERIFY2(inside("markAllRead"), "the activity filters push the mark-read button out of the column");
         }
         call("selectTab", 0);
+    }
+
+    void aGifInAMessagePlaysWhileTheWindowIsInFront()
+    {
+        // A Giphy GIF (the media cache knows it by its first bytes) is drawn animated, and stands
+        // still while the window is in the background, as animated emoji do.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        // (Delegates are in the list's visual tree, not among its QObject children.)
+        const auto named = [](QQuickItem *root, const QString &name) {
+            QList<QQuickItem *> found;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+                if (i->objectName() == name) found << i;
+                for (QQuickItem *c : i->childItems()) walk(c);
+            };
+            walk(root);
+            return found;
+        };
+        QQuickItem *gif = nullptr;
+        QTRY_VERIFY(!named(window->contentItem(), "messageGif").isEmpty());
+        gif = named(window->contentItem(), "messageGif").first();
+        QTRY_COMPARE(gif->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(gif->property("frameCount").toInt() > 1);
+        QVERIFY(gif->property("playing").toBool());
+        window->setProperty("animate", false);
+        QTRY_VERIFY(!gif->property("playing").toBool());
+        window->setProperty("animate", true);
+        // The other picture stays a plain, still Image, with no animated one beside it.
+        int stills = 0, gifs = 0;
+        for (QQuickItem *p : named(window->contentItem(), "messagePicture")) (p->property("animated").toBool() ? gifs : stills) += 1;
+        QCOMPARE(gifs, 1);
+        QVERIFY(stills >= 1);
+        QCOMPARE(named(window->contentItem(), "messageGif").size(), 1);
     }
 
     void anIdleWindowDrawsNothing()

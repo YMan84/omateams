@@ -22,6 +22,7 @@ class BackendStub : public QObject
 public:
     Q_INVOKABLE void saveImage(const QString &url) { saved << url; }
     // The media cache: a full-resolution view is "downloaded" (fullFile) at the next revision.
+    Q_INVOKABLE bool mediaAnimated(const QString &remote) const { return remote.endsWith(".gif"); }
     Q_INVOKABLE QString mediaUrl(const QString &remote)
     {
         asked << remote;
@@ -45,6 +46,7 @@ class ImageViewerTest : public QObject
     QQuickWindow window;
     QTemporaryDir dir;
     QString imageUrl;
+    QString gifUrl = QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/emoji.gif")).toString();
     QObject *viewer = nullptr;
     QQmlComponent *component = nullptr;
 
@@ -100,6 +102,23 @@ private slots:
         // units, not 800 units stretched to 1600 pixels.
         QCOMPARE(picture()->property("naturalWidth").toDouble() * window.devicePixelRatio(), 800.0);
     }
+    void aGifPlaysWithNoFullResolutionLaidOverIt()
+    {
+        // The media cache found a GIF: it plays in the viewer, at its own size, and no other view is asked for.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, gifUrl), Q_ARG(QVariant, QStringLiteral("https://media1.giphy.com/media/x/giphy.gif")));
+        QTRY_VERIFY(viewer->property("opened").toBool());
+        QVERIFY(viewer->property("animated").toBool());
+        QQuickItem *movie = viewer->findChild<QQuickItem *>(QStringLiteral("viewerGif"));
+        QVERIFY(movie);
+        QTRY_COMPARE(picture()->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(movie->property("frameCount").toInt() > 1);
+        QCOMPARE(movie->property("playing").toBool(), QGuiApplication::applicationState() == Qt::ApplicationActive);
+        QVERIFY(backend.asked.isEmpty()); // no imgpsh_fullsize
+        // A picture that is not a GIF afterwards: still, as before.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QStringLiteral("https://x/img")));
+        QVERIFY(!viewer->property("animated").toBool());
+    }
+
     void aTeamsPictureIsReplacedByItsFullResolution()
     {
         // The message's copy ("imgo", at most 800 px) shows first; Teams' full-resolution view is
