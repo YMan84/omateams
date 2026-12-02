@@ -115,6 +115,26 @@ private slots:
         QVERIFY(backend.changes.isEmpty());
     }
 
+    void theAvailabilityStyleAndMyPictureAreChosenHere()
+    {
+        preferences.setPresenceStyle("ring");
+        preferences.setShowOwnAvatar(true);
+        open();
+        QObject *style = combo("presenceStyleCombo");
+        QObject *mine = combo("ownAvatarCombo");
+        QCOMPARE(style->property("currentIndex").toInt(), 0); // Ring around the picture
+        QCOMPARE(mine->property("currentIndex").toInt(), 0);  // Shown beside my messages
+        QVERIFY(QMetaObject::invokeMethod(style, "activated", Q_ARG(int, 1)));
+        QVERIFY(QMetaObject::invokeMethod(mine, "activated", Q_ARG(int, 1)));
+        QCOMPARE(preferences.presenceStyle(), QStringLiteral("dot"));
+        QVERIFY(!preferences.showOwnAvatar());
+        // Changed elsewhere, the page follows.
+        preferences.setPresenceStyle("ring");
+        preferences.setShowOwnAvatar(true);
+        QCOMPARE(style->property("currentIndex").toInt(), 0);
+        QCOMPARE(mine->property("currentIndex").toInt(), 0);
+    }
+
     void choosingADeviceWritesTheChoice()
     {
         open();

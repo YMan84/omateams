@@ -15,9 +15,10 @@ Item {
     // (the sidebar's lists show a bigger one, easier to see at a glance).
     property real dotRatio: 0.3
     property real dotOverhang: 0
-    // "ring" (everywhere now) or "dot". A ring keeps the picture inset by its width and a small gap
-    // even when there is no availability to show, so every avatar of a list is the same size.
-    property string presenceStyle: "ring"
+    // "ring" or "dot", as chosen in Settings (preferences.presenceStyle). A ring keeps the picture
+    // inset by its width and a small gap even when there is no availability to show, so every avatar
+    // of a list is the same size; with the dot the picture fills the avatar.
+    property string presenceStyle: preferences.presenceStyle
     readonly property bool ringStyle: presenceStyle === "ring"
     readonly property real ringWidth: Math.max(1.5, root.width * 0.056) // 3/4 of the first try (0.075)
     readonly property real inset: ringStyle ? ringWidth + Math.max(1.5, root.width * 0.05) : 0

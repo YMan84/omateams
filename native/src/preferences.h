@@ -18,6 +18,11 @@ class Preferences : public QObject
     // The conversation and channel thread open when the app was last used, reopened at start-up.
     Q_PROPERTY(QString lastConversation READ lastConversation WRITE setLastConversation NOTIFY changed)
     Q_PROPERTY(QString lastThread READ lastThread WRITE setLastThread NOTIFY changed)
+    // How availability shows on every avatar: "ring" (around the picture, presence-rings) or "dot"
+    // (Teams' dot in the corner).
+    Q_PROPERTY(QString presenceStyle READ presenceStyle WRITE setPresenceStyle NOTIFY changed)
+    // My picture at the right of my messages (own-avatar-on-own-messages); off, my bubbles take its place.
+    Q_PROPERTY(bool showOwnAvatar READ showOwnAvatar WRITE setShowOwnAvatar NOTIFY changed)
 
 public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
@@ -33,6 +38,11 @@ public:
     void setLastConversation(const QString &id);
     QString lastThread() const { return m_lastThread; }
     void setLastThread(const QString &id);
+    QString presenceStyle() const { return m_presenceStyle; }
+    // Anything but "dot" is "ring".
+    void setPresenceStyle(const QString &style);
+    bool showOwnAvatar() const { return m_showOwnAvatar; }
+    void setShowOwnAvatar(bool show);
 
 signals:
     void changed();
@@ -43,4 +53,6 @@ private:
     int m_threadWidth = 0;
     QString m_lastConversation;
     QString m_lastThread;
+    QString m_presenceStyle = QStringLiteral("ring");
+    bool m_showOwnAvatar = true;
 };

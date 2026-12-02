@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 
-// The microphone, speakers and camera of the calls. The first entry of each list is the system
-// default; the choice is kept in the settings and used when a call starts.
+// The microphone, speakers and camera of the calls (the first entry of each list is the system
+// default; the choice is used when a call starts), the scroll speed, how availability shows on
+// avatars and whether my picture is beside my messages. Every choice is kept in the settings.
 GridLayout {
     id: page
     objectName: "settingsPage"
@@ -53,5 +54,24 @@ GridLayout {
         model: speeds.map(s => "× " + s)
         currentIndex: Math.max(0, speeds.indexOf(preferences.scrollSpeed))
         onActivated: index => preferences.scrollSpeed = speeds[index]
+    }
+    QQC2.Label { text: qsTr("Availability:"); Layout.alignment: Qt.AlignRight }
+    ThemedCombo {
+        // Around every avatar, or Teams' dot in its corner.
+        objectName: "presenceStyleCombo"
+        Layout.fillWidth: true
+        readonly property var styles: ["ring", "dot"]
+        model: [qsTr("Ring around the picture"), qsTr("Dot in the corner")]
+        currentIndex: Math.max(0, styles.indexOf(preferences.presenceStyle))
+        onActivated: index => preferences.presenceStyle = styles[index]
+    }
+    QQC2.Label { text: qsTr("My picture:"); Layout.alignment: Qt.AlignRight }
+    ThemedCombo {
+        // Beside my own messages, at their right; hidden, my bubbles take its place.
+        objectName: "ownAvatarCombo"
+        Layout.fillWidth: true
+        model: [qsTr("Shown beside my messages"), qsTr("Hidden")]
+        currentIndex: preferences.showOwnAvatar ? 0 : 1
+        onActivated: index => preferences.showOwnAvatar = index === 0
     }
 }

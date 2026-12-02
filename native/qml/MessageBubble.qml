@@ -103,11 +103,13 @@ Item {
         }
     }
 
-    // The writer's picture (or initials), their availability as a ring around it (as in the left
-    // column): others' at the left of their messages, mine at the right of mine, so both sides look alike.
+    // The writer's picture (or initials), their availability around it as in the left column:
+    // others' at the left of their messages, mine at the right of mine, so both sides look alike.
+    // Mine can be turned off in Settings (preferences.showOwnAvatar); my bubbles then take its place.
+    readonly property bool avatarShown: !msg.mine || preferences.showOwnAvatar
     PresenceAvatar {
         objectName: "messageAvatar"
-        presenceStyle: "ring"
+        visible: msg.avatarShown
         x: msg.mine ? msg.width - msg.gutter - msg.avatarSize : msg.gutter
         width: msg.avatarSize
         height: msg.avatarSize
@@ -121,7 +123,8 @@ Item {
         objectName: "bubble"
         readonly property real maxWidth: msg.width * 0.75
         readonly property real padding: theme.spacing + theme.smallSpacing
-        x: msg.mine ? msg.width - width - msg.gutter - msg.avatarSize - theme.spacing : msg.gutter + msg.avatarSize + theme.spacing
+        x: msg.mine ? msg.width - width - msg.gutter - (msg.avatarShown ? msg.avatarSize + theme.spacing : 0)
+                    : msg.gutter + msg.avatarSize + theme.spacing
         width: Math.min(maxWidth, Math.max(header.implicitWidth,
                                            quote.visible ? quote.implicitWidth : 0,
                                            body.visible ? body.implicitWidth : 0,

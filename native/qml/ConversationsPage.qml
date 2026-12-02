@@ -57,7 +57,6 @@ Item {
                     spacing: theme.spacing
                     PresenceAvatar {
                         objectName: "sidebarAvatar"
-                        presenceStyle: "ring"
                         Layout.preferredWidth: theme.avatarSize
                         Layout.preferredHeight: theme.avatarSize
                         name: backend.selfDisplayName
@@ -395,7 +394,6 @@ Item {
                         spacing: theme.spacing
                         PresenceAvatar {
                             objectName: "sidebarAvatar"
-                            presenceStyle: "ring"
                             Layout.preferredWidth: theme.avatarSize
                             Layout.preferredHeight: theme.avatarSize
                             name: act.who
@@ -443,7 +441,6 @@ Item {
                         spacing: theme.spacing
                         PresenceAvatar {
                             objectName: "sidebarAvatar"
-                            presenceStyle: "ring"
                             Layout.preferredWidth: theme.avatarSize
                             Layout.preferredHeight: theme.avatarSize
                             name: hit.modelData.who
@@ -521,7 +518,6 @@ Item {
             spacing: theme.spacing
             PresenceAvatar {
                 objectName: "sidebarAvatar"
-                presenceStyle: "ring"
                 Layout.preferredWidth: theme.avatarSize
                 Layout.preferredHeight: theme.avatarSize
                 // A channel's picture is its team's initial.

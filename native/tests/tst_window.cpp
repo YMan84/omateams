@@ -376,6 +376,67 @@ private slots:
         screenshot("chat-presence-rings");
     }
 
+    void availabilityCanBeTeamsDotInsteadOfARing()
+    {
+        // Settings: "Dot in the corner". Every avatar follows at once: the sidebar's and the messages'.
+        call("selectTab", 0);
+        preferences->setPresenceStyle("dot");
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        const auto avatarsIn = [](QQuickItem *root, const QString &name) {
+            QList<QQuickItem *> found;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+                if (i->objectName() == name && i->isVisible()) found << i;
+                for (QQuickItem *c : i->childItems()) walk(c);
+            };
+            walk(root);
+            return found;
+        };
+        int dots = 0;
+        for (const char *name : {"sidebarAvatar", "messageAvatar"}) {
+            const QList<QQuickItem *> avatars = avatarsIn(window->contentItem(), name);
+            QVERIFY(!avatars.isEmpty());
+            for (QQuickItem *a : avatars) {
+                QCOMPARE(a->property("presenceStyle").toString(), QStringLiteral("dot"));
+                for (QQuickItem *c : a->childItems()) {
+                    if (c->objectName() == QLatin1String("presenceRing")) QVERIFY(!c->isVisible());
+                    if (c->objectName() == QLatin1String("presenceDot") && c->isVisible()) ++dots;
+                    if (c->objectName() == QLatin1String("initials")) QCOMPARE(c->width(), a->width()); // no ring's room
+                }
+            }
+        }
+        QVERIFY(dots >= 3);
+        screenshot("dark-presence-dots");
+        preferences->setPresenceStyle("ring");
+    }
+
+    void myPictureCanBeHiddenAndMyBubblesTakeItsPlace()
+    {
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QQuickItem *list = item("messageList");
+        QQuickItem *mine = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, mine), Q_ARG(int, 0)) && mine);
+        QVERIFY(mine->property("mine").toBool());
+        QQuickItem *avatar = nullptr, *bubble = nullptr;
+        for (QQuickItem *c : mine->childItems()) {
+            if (c->objectName() == QLatin1String("messageAvatar")) avatar = c;
+            if (c->objectName() == QLatin1String("bubble")) bubble = c;
+        }
+        QVERIFY(avatar && bubble);
+        const double gutter = mine->width() - (avatar->x() + avatar->width());
+        preferences->setShowOwnAvatar(false);
+        QTRY_VERIFY(!avatar->isVisible());
+        QCOMPARE(mine->width() - (bubble->x() + bubble->width()), gutter); // where the picture's edge was
+        // Others keep theirs.
+        QQuickItem *other = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, other), Q_ARG(int, 1)) && other);
+        QVERIFY(!other->property("mine").toBool());
+        for (QQuickItem *c : other->childItems())
+            if (c->objectName() == QLatin1String("messageAvatar")) QVERIFY(c->isVisible());
+        screenshot("dark-chat-without-my-picture");
+        preferences->setShowOwnAvatar(true);
+        QTRY_VERIFY(avatar->isVisible());
+    }
+
     void openingAChatShowsItsMessages()
     {
         selectChat("19:falcon@thread.v2", "Project Falcon");
@@ -972,6 +1033,7 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         call("showSettings");
         QTest::qWait(50);
+        screenshot("dark-settings");
         QTest::keyClick(window, Qt::Key_Escape);
         call("showImage", backend->property("pictureFile"), "https://example.com/diagram.png");
         QTest::qWait(50);

@@ -18,6 +18,25 @@ Preferences::Preferences(const QString &file, QObject *parent) : QObject(parent)
     m_threadWidth = qBound(0, settings->value(QStringLiteral("threadWidth"), 0).toInt(), 10000);
     m_lastConversation = settings->value(QStringLiteral("session/conversation")).toString();
     m_lastThread = settings->value(QStringLiteral("session/thread")).toString();
+    m_presenceStyle = settings->value(QStringLiteral("presenceStyle")).toString() == QLatin1String("dot") ? QStringLiteral("dot") : QStringLiteral("ring");
+    m_showOwnAvatar = settings->value(QStringLiteral("showOwnAvatar"), true).toBool();
+}
+
+void Preferences::setPresenceStyle(const QString &style)
+{
+    const QString value = style == QLatin1String("dot") ? QStringLiteral("dot") : QStringLiteral("ring");
+    if (value == m_presenceStyle) return;
+    m_presenceStyle = value;
+    open(m_file)->setValue(QStringLiteral("presenceStyle"), value);
+    emit changed();
+}
+
+void Preferences::setShowOwnAvatar(bool show)
+{
+    if (show == m_showOwnAvatar) return;
+    m_showOwnAvatar = show;
+    open(m_file)->setValue(QStringLiteral("showOwnAvatar"), show);
+    emit changed();
 }
 
 void Preferences::setLastConversation(const QString &id)

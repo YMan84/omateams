@@ -1,0 +1,13 @@
+---
+date: 2026-12-02
+summary: Settings choose availability as a ring around the avatar or Teams' corner dot, and whether my picture shows beside my messages; ring and shown are the defaults
+status: active
+---
+# Availability style and my picture are settings
+
+Two looks decided earlier become choices in Settings, each kept in the settings file and applied at once.
+
+- **Availability: Ring around the picture / Dot in the corner.** The ring (`presence-rings`) stays the default. The dot is Teams' look, which `PresenceAvatar` had kept as an option. Every avatar follows the one preference, so no list can show a different style from another. With the dot the picture fills the avatar, since there is no ring to make room for. The tray icon keeps its own dot either way.
+- **My picture: Shown beside my messages / Hidden.** Shown stays the default (`own-avatar-on-own-messages`). Hidden, my bubbles move out to where the picture was, so they sit at the right edge as in Teams. The message box keeps its margins, lined up with the bubbles at the left: shrinking its right margin to my bubbles would make it lopsided.
+
+Both are combos, like the rest of the Settings page; there is no themed check box, and a plain Qt one would not follow the theme (`live-omarchy-theme`).
