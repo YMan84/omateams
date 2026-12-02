@@ -403,7 +403,14 @@ private slots:
                 QCOMPARE(a->property("presenceStyle").toString(), QStringLiteral("dot"));
                 for (QQuickItem *c : a->childItems()) {
                     if (c->objectName() == QLatin1String("presenceRing")) QVERIFY(!c->isVisible());
-                    if (c->objectName() == QLatin1String("presenceDot") && c->isVisible()) ++dots;
+                    if (c->objectName() == QLatin1String("presenceDot") && c->isVisible()) {
+                        ++dots;
+                        // Teams' size: the color about 31% of the avatar inside a thin edge, in the corner.
+                        const double color = c->width() - 2 * c->property("border").value<QObject *>()->property("width").toDouble();
+                        QVERIFY2(qAbs(color / a->width() - 0.31) < 0.04, qPrintable(QString::number(color / a->width())));
+                        QCOMPARE(c->x() + c->width(), a->width());
+                        QCOMPARE(c->y() + c->height(), a->height());
+                    }
                     if (c->objectName() == QLatin1String("initials")) QCOMPARE(c->width(), a->width()); // no ring's room
                 }
             }

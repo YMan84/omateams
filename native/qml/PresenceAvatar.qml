@@ -11,9 +11,11 @@ Item {
     property string name
     property string mri          // empty: no picture, no presence (group chats)
     property color ring: theme.background   // around the dot: the color behind the avatar
-    // The dot's size as a part of the avatar's, and how far it hangs past the avatar's edge
-    // (the sidebar's lists show a bigger one, easier to see at a glance).
-    property real dotRatio: 0.3
+    // The dot's size as a part of the avatar's, and how far it hangs past the avatar's edge. As
+    // Teams' (measured): the color about 31% of the avatar, in a thin edge of the color behind it
+    // (4.5% of the avatar each side), flush in the corner. A fixed 2 px edge took half of a 30% dot
+    // on a 2x screen.
+    property real dotRatio: 0.4
     property real dotOverhang: 0
     // "dot" (the default, as in Teams) or "ring", as chosen in Settings (preferences.presenceStyle). A ring keeps the picture
     // inset by its width and a small gap even when there is no availability to show, so every avatar
@@ -90,6 +92,7 @@ Item {
         objectName: "presenceDot"
         visible: !root.ringStyle && root.hasPresence
         width: Math.max(8, Math.round(root.width * root.dotRatio))
+        readonly property real edge: Math.max(1, root.width * 0.045)
         height: width
         radius: width / 2
         anchors.right: parent.right
@@ -97,7 +100,7 @@ Item {
         anchors.rightMargin: -root.dotOverhang
         anchors.bottomMargin: -root.dotOverhang
         color: { theme.colors; return theme.presenceColor(root.presence) }
-        border.width: 2
+        border.width: edge
         border.color: root.ring
     }
 }
