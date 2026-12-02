@@ -1298,7 +1298,9 @@ void Backend::handleEvent(const QJsonObject &event)
                 m_typingExpire.stop();
                 m_typingText.clear();
             } else {
-                const QString who = resource.value(QLatin1String("imdisplayname")).toString();
+                const ConversationItem *conv = m_conversations.find(conversationId);
+                const bool oneToOne = conv && conv->type == QLatin1String("oneToOne");
+                const QString who = typingName(selfContext(), resource, oneToOne ? m_currentConversationTitle : QString());
                 m_typingText = tr("%1 is typing...").arg(who.isEmpty() ? tr("Someone") : who);
                 m_typingExpire.start();
             }

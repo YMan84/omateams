@@ -380,6 +380,20 @@ private slots:
         QVERIFY(parseReactions(ctx(), {}).isEmpty());
     }
 
+    void typingNamesTheSenderWhenTheEventLeavesItsNameEmpty()
+    {
+        const QString from = QStringLiteral("https://notifications.skype.net/v1/users/ME/contacts/") + kBob;
+        // Teams' name when it sends one.
+        QCOMPARE(typingName(ctx(), QJsonObject{{"imdisplayname", "Robert"}, {"from", from}}, QString()), QStringLiteral("Robert"));
+        // Empty (seen in one-to-one chats): the name known for the sender.
+        QCOMPARE(typingName(ctx(), QJsonObject{{"imdisplayname", ""}, {"from", from}}, QString()), QStringLiteral("Bob Smith"));
+        QCOMPARE(typingName(ctx(), QJsonObject{{"from", "https://x/contacts/8:orgid:BOB"}}, QString()), QStringLiteral("Bob Smith"));
+        // Someone not known: the other person of a one-to-one chat, else nothing.
+        const QJsonObject stranger{{"from", QStringLiteral("https://x/contacts/8:orgid:nobody")}};
+        QCOMPARE(typingName(ctx(), stranger, QStringLiteral("Sean Murphy")), QStringLiteral("Sean Murphy"));
+        QVERIFY(typingName(ctx(), stranger, QString()).isEmpty());
+    }
+
     void threadMembersArePeopleInLowerCaseWithoutMe()
     {
         // OST team_member_mris: members[].id; a bot ("28:") cannot be mentioned as a person.

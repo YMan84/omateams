@@ -5,7 +5,7 @@ Regression tests with Qt Test, run by ctest; `offer_dump.cpp` (`omateams-offer-t
 | File | What it covers |
 |---|---|
 | `tst_content.cpp` | `native/src/content.cpp`: Teams HTML to text and rich text, links, pictures, emoji, files, times; typed text to the HTML sent, with code blocks in Teams' own format (and its marker paragraph hidden when read) and web addresses as links |
-| `tst_chatparser.cpp` | `native/src/chatparser.cpp`: chat service JSON to conversations (unread, pinned, previews), messages (edited, deleted, mentions), reactions, titles, a thread's roster |
+| `tst_chatparser.cpp` | `native/src/chatparser.cpp`: chat service JSON to conversations (unread, pinned, previews), messages (edited, deleted, mentions), reactions, titles, a thread's roster, who is typing |
 | `tst_chatexclusions.cpp` | `native/src/chatexclusions.cpp`: the service's "not a member" answer recognized and the chat it is about found, a refused hide hidden on this computer until something new arrives, not-a-member winning over a refused hide, which unread chats are asked about at start-up (not channels, the open chat or known ones, up to the limit), and the saved format |
 | `tst_chatrows.cpp` | `native/src/chatrows.cpp`: the launcher's chats file: chats in the list's order, then channels newest first, a channel already among the chats listed once, tabs and line breaks never breaking a line, chats we are no longer in left out |
 | `tst_instance.cpp` | `native/src/instance.cpp`: one window per user: with no window listening the start is the window, a second start asks it to show, a chat is handed over by its id, an unknown request does nothing |

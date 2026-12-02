@@ -26,6 +26,18 @@ bool isSelf(const SelfContext &ctx, const QString &fromUrl)
     return !ctx.skypeName.isEmpty() && fromUrl.endsWith(ctx.skypeName);
 }
 
+QString typingName(const SelfContext &ctx, const QJsonObject &resource, const QString &oneToOneTitle)
+{
+    const QString shown = resource.value(QLatin1String("imdisplayname")).toString().trimmed();
+    if (!shown.isEmpty()) return shown;
+    const QString mri = resource.value(QLatin1String("from")).toString().section(QLatin1Char('/'), -1);
+    for (const QString &key : {mri, mri.toLower()}) {
+        const auto person = ctx.people.constFind(key);
+        if (person != ctx.people.cend() && !person->displayName.isEmpty()) return person->displayName;
+    }
+    return oneToOneTitle;
+}
+
 QString titleFromMembers(const SelfContext &ctx, const QString &conversationId, bool oneToOne)
 {
     const auto members = ctx.chatMembers.constFind(conversationId);

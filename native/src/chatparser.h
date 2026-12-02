@@ -30,6 +30,10 @@ struct SelfContext {
 QString selfMri(const SelfContext &ctx);
 // "from" is a contact URL ending in the MRI, e.g. ".../contacts/8:orgid:<guid>".
 bool isSelf(const SelfContext &ctx, const QString &fromUrl);
+// Who is typing, for "<name> is typing...": the event's imdisplayname, which Teams often leaves
+// empty, else the name known for the MRI in its "from", else `oneToOneTitle` (the other person of a
+// one-to-one chat, "" elsewhere); empty when none is known.
+QString typingName(const SelfContext &ctx, const QJsonObject &resource, const QString &oneToOneTitle);
 // "Donata Gabelloni" (one-to-one), "Donata, Riccardo e Tommaso", "Giovanni, Michele, +2"; empty when no member name is known.
 QString titleFromMembers(const SelfContext &ctx, const QString &conversationId, bool oneToOne);
 // properties.emotions -> [{key, emoji, count, mine, names}]
