@@ -36,9 +36,30 @@ QQC2.Popup {
         remoteUrl = remote || ""
         animated = remoteUrl !== "" && backend.mediaAnimated(remoteUrl)
         fullRemote = !animated && remoteUrl.indexOf("/views/imgo") >= 0 ? remoteUrl.replace("/views/imgo", "/views/imgpsh_fullsize") : ""
+        glide.stop()
         zoom = 1.0
         open()
     }
+    // The keys and buttons glide to their zoom: each frame is a setZoom around the same point, so
+    // that point stays put as with the wheel. Another press while gliding goes on from where it was
+    // heading; the wheel and a touchpad stop a glide and zoom at once.
+    readonly property real glideTarget: glide.running ? glide.to : zoom
+    readonly property bool gliding: glide.running
+    property real glideZoom: 1.0
+    property point glideAt
+    onGlideZoomChanged: if (glide.running) setZoom(glideZoom, glideAt.x, glideAt.y)
+    NumberAnimation { id: glide; target: viewer; property: "glideZoom"; duration: 150; easing.type: Easing.OutCubic }
+    function glideZoomTo(value, cx, cy) {
+        const next = Math.max(minZoom, Math.min(maxZoom, value))
+        glide.stop()
+        if (next === zoom) return
+        glideAt = Qt.point(cx, cy)
+        glide.from = zoom
+        glide.to = next
+        glide.start()
+    }
+    function glideBy(factor) { glideZoomTo(glideTarget * factor, flick.width / 2, flick.height / 2) }
+
     function setZoom(value, cx, cy) {
         const old = zoom
         const next = Math.max(minZoom, Math.min(maxZoom, value))
@@ -58,9 +79,9 @@ QQC2.Popup {
     contentItem: Item {
         focus: true
         Keys.onPressed: event => {
-            if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { viewer.setZoom(viewer.zoom * 1.4, flick.width / 2, flick.height / 2); event.accepted = true }
-            else if (event.key === Qt.Key_Minus) { viewer.setZoom(viewer.zoom / 1.4, flick.width / 2, flick.height / 2); event.accepted = true }
-            else if (event.key === Qt.Key_0) { viewer.zoom = 1.0; event.accepted = true }
+            if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { viewer.glideBy(1.4); event.accepted = true }
+            else if (event.key === Qt.Key_Minus) { viewer.glideBy(1 / 1.4); event.accepted = true }
+            else if (event.key === Qt.Key_0) { viewer.glideZoomTo(1.0, flick.width / 2, flick.height / 2); event.accepted = true }
         }
         Flickable {
             id: flick
@@ -85,7 +106,7 @@ QQC2.Popup {
                     }
                     onDoubleTapped: (point, button) => {
                         const v = flick.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
-                        viewer.setZoom(viewer.zoom > 1.01 ? 1.0 : 2.5, v.x, v.y)
+                        viewer.glideZoomTo(viewer.glideTarget > 1.01 ? 1.0 : 2.5, v.x, v.y)
                     }
                 }
             }
@@ -149,7 +170,9 @@ QQC2.Popup {
             onWheel: event => {
                 const notch = Qt.styleHints.wheelScrollLines * theme.textSize * 1.6 / 2
                 const notches = event.pixelDelta.y !== 0 ? event.pixelDelta.y / notch : event.angleDelta.y / 120
-                if (notches !== 0) viewer.setZoom(viewer.zoom * Math.pow(1.15, notches), point.position.x, point.position.y)
+                if (notches === 0) return
+                glide.stop()
+                viewer.setZoom(viewer.zoom * Math.pow(1.15, notches), point.position.x, point.position.y)
             }
         }
 
@@ -159,15 +182,15 @@ QQC2.Popup {
             spacing: theme.smallSpacing
             IconButton {
                 glyph: "zoom-out"; tint: "white"; tip: qsTr("Zoom out")
-                enabled: viewer.zoom > viewer.minZoom
-                onClicked: viewer.setZoom(viewer.zoom / 1.4, flick.width / 2, flick.height / 2)
+                enabled: viewer.glideTarget > viewer.minZoom
+                onClicked: viewer.glideBy(1 / 1.4)
             }
             IconButton {
                 glyph: "zoom-in"; tint: "white"; tip: qsTr("Zoom in")
-                enabled: viewer.zoom < viewer.maxZoom
-                onClicked: viewer.setZoom(viewer.zoom * 1.4, flick.width / 2, flick.height / 2)
+                enabled: viewer.glideTarget < viewer.maxZoom
+                onClicked: viewer.glideBy(1.4)
             }
-            IconButton { glyph: "fit"; tint: "white"; tip: qsTr("Fit to window"); onClicked: viewer.zoom = 1.0 }
+            IconButton { glyph: "fit"; tint: "white"; tip: qsTr("Fit to window"); onClicked: viewer.glideZoomTo(1.0, flick.width / 2, flick.height / 2) }
             IconButton {
                 glyph: "save"; tint: "white"; tip: qsTr("Save image")
                 visible: viewer.remoteUrl !== ""

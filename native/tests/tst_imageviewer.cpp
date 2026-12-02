@@ -55,6 +55,12 @@ class ImageViewerTest : public QObject
 
     QQuickItem *picture() { QQuickItem *p = viewer->findChild<QQuickItem *>(QStringLiteral("viewerPicture")); Q_ASSERT(p); return p; }
     double zoom() const { return viewer->property("zoom").toDouble(); }
+    // The keys glide to their zoom: wait for the glide to end.
+    bool settled() const { return !viewer->property("gliding").toBool(); }
+
+    std::function<void()> stepCheck;
+public slots:
+    void onZoomStep() { if (stepCheck) stepCheck(); }
 
 private slots:
     void initTestCase()
@@ -202,10 +208,12 @@ private slots:
         };
         // 400x200 in 400x300, then 1.4 times: wider than the view, still shorter than it.
         QTest::keyClick(&window, Qt::Key_Plus);
-        QVERIFY(inBounds()); // at once, with no animation to come back from
+        QTRY_VERIFY(settled());
+        QVERIFY(inBounds()); // with no animation to come back from
         QCOMPARE(flick->property("moving").toBool(), false);
         QVERIFY(qAbs(centerOfView().x() - 0.5) < 0.01 && qAbs(centerOfView().y() - 0.5) < 0.01);
         QTest::keyClick(&window, Qt::Key_Plus); // taller than the view too
+        QTRY_VERIFY(settled());
         QVERIFY(inBounds());
         QVERIFY(qAbs(centerOfView().x() - 0.5) < 0.01 && qAbs(centerOfView().y() - 0.5) < 0.01);
         // Zooming at a point keeps that point of the picture under it.
@@ -220,6 +228,7 @@ private slots:
         QTest::keyClick(&window, Qt::Key_Minus);
         QTest::keyClick(&window, Qt::Key_Minus);
         QTest::keyClick(&window, Qt::Key_Minus);
+        QTRY_VERIFY(settled());
         QVERIFY(inBounds());
         QCOMPARE(flick->property("contentX").toDouble(), 0.0);
         QCOMPARE(flick->property("contentY").toDouble(), 0.0);
@@ -232,6 +241,7 @@ private slots:
         QTRY_VERIFY(viewer->property("opened").toBool());
         QTRY_COMPARE(picture()->width(), 400.0);
         QTest::keyClick(&window, Qt::Key_Plus); // 560x280 in 400x300: a band above and below
+        QTRY_VERIFY(settled());
         QVERIFY(zoom() > 1.0);
         QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, QPoint(200, 150)); // on the picture: stays
         QTest::qWait(400); // past the double-click interval
@@ -253,13 +263,54 @@ private slots:
         QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QString()));
         QTRY_VERIFY(viewer->property("opened").toBool());
         QTest::keyClick(&window, Qt::Key_Plus);
-        QVERIFY(zoom() > 1.3);
+        QTRY_VERIFY(settled());
+        QVERIFY(qAbs(zoom() - 1.4) < 0.001);
         QTest::keyClick(&window, Qt::Key_Minus);
+        QTRY_VERIFY(settled());
         QCOMPARE(zoom(), 1.0);
+        // Two quick presses: the second goes on from where the first was heading.
         QTest::keyClick(&window, Qt::Key_Plus);
         QTest::keyClick(&window, Qt::Key_Plus);
+        QTRY_VERIFY(settled());
+        QVERIFY(qAbs(zoom() - 1.96) < 0.001);
         QTest::keyClick(&window, Qt::Key_0);
+        QTRY_VERIFY(settled());
         QCOMPARE(zoom(), 1.0);
+    }
+
+    void theKeysGlideToTheirZoomKeepingTheMiddleInPlace()
+    {
+        // Not a jump: the zoom passes through the values between, and every step keeps the
+        // picture's middle under the view's middle, inside the bounds.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QString()));
+        QTRY_COMPARE(picture()->width(), 400.0);
+        QQuickItem *flick = viewer->findChild<QQuickItem *>(QStringLiteral("viewerFlick"));
+        QList<double> steps;
+        bool kept = true;
+        // After each glide step (the viewer's own handler, connected first, has placed the view).
+        auto watch = connect(viewer, SIGNAL(glideZoomChanged()), this, SLOT(onZoomStep()));
+        Q_UNUSED(watch);
+        stepCheck = [&] {
+            steps << zoom();
+            const QPointF p = picture()->mapFromItem(flick, QPointF(flick->width() / 2, flick->height() / 2));
+            if (qAbs(p.x() / picture()->width() - 0.5) > 0.01 || qAbs(p.y() / picture()->height() - 0.5) > 0.01) kept = false;
+        };
+        QTest::keyClick(&window, Qt::Key_Plus);
+        QTest::keyClick(&window, Qt::Key_Plus);
+        QTRY_VERIFY(settled());
+        disconnect(viewer, SIGNAL(glideZoomChanged()), this, SLOT(onZoomStep()));
+        stepCheck = nullptr;
+        QVERIFY2(steps.size() >= 3, qPrintable(QString::number(steps.size())));
+        QVERIFY(std::any_of(steps.cbegin(), steps.cend(), [](double z) { return z > 1.05 && z < 1.9; }));
+        QVERIFY(kept);
+        // The wheel stops a glide and zooms at once.
+        QTest::keyClick(&window, Qt::Key_Minus);
+        const QPointF at(200, 150);
+        QWheelEvent event(at, window.mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        const double before = zoom();
+        QGuiApplication::sendEvent(&window, &event);
+        QVERIFY(settled());
+        QVERIFY(qAbs(zoom() - qMin(8.0, before * 1.15)) < 0.001);
     }
     void escapeClosesIt()
     {
