@@ -88,5 +88,4 @@ camera: the roster shape and whether the controller needs a renegotiation for th
 
 ## Not done yet
 
-Meetings (`meetingInfo`), hold/transfer, call keep-alive, device selection, in-band media
-control plane, more than one remote video at a time (group calls show one).
+Hold and transfer, call keep-alive, the in-band media control plane, and more than one remote video at a time (group calls show one). Joining a meeting (`meetingInfo`) and choosing the microphone, speaker and camera are done; a meeting's extras (lobby control, hand raising, in-meeting chat) are non-goals in `plan.md`.

@@ -43,7 +43,7 @@ cmake --install native/build
 
 This replaces `~/.local/bin/omateams` and `omateams-signin`; a running OmaTeams keeps the old copy until it is restarted. Never restart the operator's running app without asking, and never while a call may be on. Check what got installed with `cmp native/build/omateams ~/.local/bin/omateams`.
 
-On another machine: `cd packaging/arch && makepkg -fsi`.
+On another machine: `cd packaging/arch && makepkg -fsi` (`packaging/README.md` has the detail).
 
 The log is `~/.cache/omateams/omateams/omateams.log` (categories `omateams.*`; `QT_FORCE_STDERR_LOGGING=1` sends it to the terminal too).
 

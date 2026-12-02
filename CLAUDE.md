@@ -10,7 +10,7 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 - `decisions/`: what has been decided and why, one file per decision named by its slug. `decisions/CLAUDE.md` has the rules and a command that lists every decision with its summary.
 - `discussions/`: longer reasoning that spans decisions (the Qt Quick rewrite, nothing moving at start-up).
 - `build-instructions.md`: packages, building, testing, installing, a sandboxed second instance.
-- `README.md`: for people using the app. `native/tests/README.md`: what each test file covers. `native/docs/calling-protocol.md`: the Teams calling protocol as understood.
+- `README.md`: for people using the app. `packaging/README.md`: installing the package on another machine. `native/tests/README.md`: what each test file covers. `native/docs/calling-protocol.md`: the Teams calling protocol as understood.
 - `context/`: how each part works today. Read the matching file before touching a part:
 
 | File | Covers |

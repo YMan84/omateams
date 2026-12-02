@@ -5,7 +5,7 @@ status: active
 ---
 # Follow the Omarchy theme live, with an ordinary chat layout
 
-`src/theme.h` and `src/theme.cpp` are copied from omaci (`~/Git/omaci`, MIT), as Omabraid did, with omaci's notice at the top of both files and in `LICENSES/omaci-MIT.txt`. The class reads `~/.local/state/omarchy/current/theme/colors.toml` and watches it, so a theme switch recolors the window at once; it takes the monospace font from fontconfig, the text size from Omarchy's `shell.toml` and the corner rounding from Hyprland. OmaTeams changes its copy freely, for example to derive the colors a chat needs (bubbles, people's colors, presence colors). Everything in QML is drawn from `theme`, never a fixed color or size.
+`native/src/theme.h` and `native/src/theme.cpp` are copied from omaci (`~/Git/omaci`, MIT), as Omabraid did, with omaci's notice at the top of both files and in `LICENSES/omaci-MIT.txt`. The class reads `~/.local/state/omarchy/current/theme/colors.toml` and watches it, so a theme switch recolors the window at once; it takes the monospace font from fontconfig, the text size from Omarchy's `shell.toml` and the corner rounding from Hyprland. OmaTeams changes its copy freely, for example to derive the colors a chat needs (bubbles, people's colors, presence colors). Everything in QML is drawn from `theme`, never a fixed color or size.
 
 What applies from omaci is the `Theme` class only. Its look (one monospace font on a character grid, panels as thin frames with titles in their edge, plain text only) does not: a chat needs rounded bubbles, avatars, pictures inline and rich text (bold, links, mentions), so omaci's `Mono` and `Panel` components were not copied.
 

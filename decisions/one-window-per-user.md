@@ -5,7 +5,7 @@ status: active
 ---
 # One window per user, and --open-chat
 
-OmaTeams runs once per user (`src/instance.*`, the pattern of omaci and Omabraid): a second start connects to the running instance's local socket (`omateams-<user>`), hands over "show" or "open-chat <id>" (`omateams --open-chat <id>`) and exits; with nothing answering it starts normally and opens the chat once the saved list is up. The running window raises itself through Hyprland (`hyprctl dispatch`, which takes Lua here), since a Wayland app cannot raise itself.
+OmaTeams runs once per user (`native/src/instance.*`, the pattern of omaci and Omabraid): a second start connects to the running instance's local socket (`omateams-<user>`), hands over "show" or "open-chat <id>" (`omateams --open-chat <id>`) and exits; with nothing answering it starts normally and opens the chat once the saved list is up. The running window raises itself through Hyprland (`hyprctl dispatch`, which takes Lua here), since a Wayland app cannot raise itself.
 
 This is how the atom launcher's `ot` opens a chat (`launcher-chats-file`) and how a desktop notification's action reaches the window.
 

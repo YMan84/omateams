@@ -5,7 +5,7 @@ status: active
 ---
 # Chats we are no longer in
 
-Teams keeps chats in the list after the user has left or been removed, and the service answers 403 (AclCheckFailed) to every read of them. Such a chat would be unread forever and would raise an error each time it is opened. OmaTeams learns at start-up which chats these are by probing their read markers (`ChatExclusions`, `src/chatexclusions.*`), marks them read for good, shows "You are no longer a member of this chat." when one is opened, and offers to hide it on this computer.
+Teams keeps chats in the list after the user has left or been removed, and the service answers 403 (AclCheckFailed) to every read of them. Such a chat would be unread forever and would raise an error each time it is opened. OmaTeams learns at start-up which chats these are by probing their read markers (`ChatExclusions`, `native/src/chatexclusions.*`), marks them read for good, shows "You are no longer a member of this chat." when one is opened, and offers to hide it on this computer.
 
 Some chats also refuse the service's own "hidden" property (400 "not allowed"); those are hidden locally instead. The exclusions are saved with the chat list.
 
