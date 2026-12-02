@@ -60,6 +60,8 @@ QtObject {
     property string typingText: ""
     property string quoteWho: ""
     property string quoteText: ""
+    property string threadQuoteWho: ""
+    property string threadQuoteText: ""
 
     property string selfDisplayName: "Sam Example"
     property string selfMriValue: "8:orgid:self"
@@ -177,8 +179,10 @@ QtObject {
     function clipboardHasImage() { return false }
     function stageClipboardImage() { return "" }
     function toggleReaction(id, key) { record("react:" + id + ":" + key) }
-    function setQuote(id) { quoteWho = "Ada Lovelace"; quoteText = "The engine might compose elaborate pieces of music." }
+    function setQuote(id) { record("quote:" + id); quoteWho = "Ada Lovelace"; quoteText = "The engine might compose elaborate pieces of music." }
     function clearQuote() { quoteWho = ""; quoteText = "" }
+    function setThreadQuote(id) { record("threadQuote:" + id); threadQuoteWho = "Grace Hopper"; threadQuoteText = "Shipped it." }
+    function clearThreadQuote() { threadQuoteWho = ""; threadQuoteText = "" }
     function editMessage(id, text) { record("edit:" + id + "=" + text) }
     function deleteMessage(id) { record("delete:" + id) }
     function downloadFile(file) {}

@@ -17,6 +17,9 @@ Item {
     onSearchingChanged: if (!searching) backend.chatFilter = ""
     function startSearch() { searching = true; chatSearch.forceActiveFocus() }
     function focusComposer() { composer.focusInput() }
+    // A quote waits in the chat it was picked in: another chat drops it.
+    readonly property string conversationId: backend.currentConversationId
+    onConversationIdChanged: backend.clearQuote()
 
     // Jumping to a message (a Ctrl+F hit's "Show in chat"): the view scrolls to it once the
     // stretch around it is loaded, and it is outlined for a moment.
@@ -195,6 +198,7 @@ Item {
                 searchHit: backend.chatFilter !== ""
                 highlighted: page.highlightedId !== "" && row.id === page.highlightedId
                 onJumpRequested: messageId => backend.jumpToMessage(messageId)
+                onQuoteRequested: messageId => backend.setQuote(messageId)
                 onThreadRequested: postId => {
                     backend.openThread(postId)
                     page.app.openThread()
@@ -226,6 +230,7 @@ Item {
 
         // The message being quoted in the next one (Teams "reply").
         Banner {
+            objectName: "quoteBanner"
             Layout.fillWidth: true
             Layout.margins: theme.spacing
             Layout.bottomMargin: 0

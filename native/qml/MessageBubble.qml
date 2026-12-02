@@ -35,6 +35,8 @@ Item {
     // A Ctrl+F hit: its chip shows it in the chat (jumpRequested) instead of opening a thread.
     property bool searchHit: false
     signal jumpRequested(string messageId)
+    // Reply (quote it in the next message): the page decides whose quote it is, the chat's or the thread's.
+    signal quoteRequested(string messageId)
     // The message jumped to: outlined for a moment.
     property bool highlighted: false
 
@@ -92,7 +94,7 @@ Item {
             onClicked: messageMenu.popup()
             PopupMenu {
                 id: messageMenu
-                MenuEntry { glyph: "reply"; text: qsTr("Reply"); onTriggered: backend.setQuote(msg.id) }
+                MenuEntry { objectName: "replyEntry"; glyph: "reply"; text: qsTr("Reply"); onTriggered: msg.quoteRequested(msg.id) }
                 MenuEntry { glyph: "copy"; text: qsTr("Copy text"); onTriggered: backend.copyToClipboard(msg.content) }
                 MenuLine { visible: msg.mine }
                 MenuEntry { visible: msg.mine; glyph: "edit"; text: qsTr("Edit"); onTriggered: msg.app.editMessage(msg.id, msg.content) }

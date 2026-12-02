@@ -280,6 +280,42 @@ private slots:
         QCOMPARE(m.index(0).data(CalendarModel::NowRole).toBool(), true);
         QCOMPARE(m.index(1).data(CalendarModel::NowRole).toBool(), false);
     }
+
+    void aPendingQuoteIsPickedFromItsOwnListAndUsedOnce()
+    {
+        // Backend keeps one quote for the chat and one for the thread, each picked from its own list:
+        // a thread's reply is not in the chat's list, so the chat's quote could never pick it.
+        MessageItem reply = message("r2", 200, false, QStringLiteral("Shipped\n   it, <b>finally</b>."));
+        reply.from = QStringLiteral("Grace Hopper");
+        reply.fromId = QStringLiteral("8:orgid:grace");
+        MessageModel chat, thread;
+        chat.setItems({message("r1", 100)});
+        thread.setItems({reply, message("r1", 100)});
+
+        PendingQuote quote;
+        QVERIFY(!quote.pick(chat, "r2"));
+        QVERIFY(quote.isEmpty());
+        QVERIFY(quote.pick(thread, "r2"));
+        QCOMPARE(quote.id, QStringLiteral("r2"));
+        QCOMPARE(quote.who, QStringLiteral("Grace Hopper"));
+        QCOMPARE(quote.mri, QStringLiteral("8:orgid:grace"));
+        QCOMPARE(quote.text, QStringLiteral("Shipped it, <b>finally</b>.")); // on one line; escaped when sent
+        QVERIFY(!quote.pick(thread, "missing"));
+        QCOMPARE(quote.id, QStringLiteral("r2")); // a message not there leaves the quote as it was
+
+        // Taken for the message sent: Teams' reply blockquote, and nothing left to send twice.
+        const QString html = quote.take();
+        QVERIFY(html.startsWith(QStringLiteral("<blockquote itemscope=\"\" itemtype=\"http://schema.skype.com/Reply\" itemid=\"r2\">")));
+        QVERIFY(html.contains(QStringLiteral("itemid=\"8:orgid:grace\">Grace Hopper</strong>")));
+        QVERIFY(html.contains(QStringLiteral("<p itemprop=\"preview\">Shipped it, &lt;b&gt;finally&lt;/b&gt;.</p>")));
+        QVERIFY(quote.isEmpty());
+        QCOMPARE(quote.take(), QString());
+
+        // Teams' preview stops at 200 characters.
+        thread.setItems({message("long", 300, false, QString(250, QLatin1Char('x')))});
+        QVERIFY(quote.pick(thread, "long"));
+        QCOMPARE(quote.text.size(), 200);
+    }
 };
 
 QTEST_GUILESS_MAIN(ModelsTest)

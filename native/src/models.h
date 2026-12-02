@@ -230,3 +230,16 @@ private:
     QVector<MessageItem> m_items;
     QList<qint64> m_horizons;
 };
+
+// A message picked to be quoted in the next one sent (Teams' "Reply with quote"). Backend keeps one
+// for the chat and one for the open thread, each picked from its own list, so a quote chosen in one
+// is never sent from the other.
+struct PendingQuote
+{
+    QString id, mri, who, text;
+    bool isEmpty() const { return id.isEmpty(); }
+    // Picks the message from the list; false, and nothing changed, when it is not in it.
+    bool pick(const MessageModel &model, const QString &messageId);
+    // The quote to put before the message's text (replyQuoteHtml), leaving nothing pending; "" when none.
+    QString take();
+};

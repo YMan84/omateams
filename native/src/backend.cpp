@@ -723,7 +723,7 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
 void Backend::sendMessage(const QString &text)
 {
     if (m_currentConversationId.isEmpty() || text.trimmed().isEmpty()) return;
-    m_client.sendMessage(m_currentConversationId, quoteHtml() + textToHtml(text), m_selfDisplayName);
+    m_client.sendMessage(m_currentConversationId, takeQuote(false) + textToHtml(text), m_selfDisplayName);
 }
 
 void Backend::handleSelf(const QJsonObject &props)
@@ -952,7 +952,7 @@ void Backend::refreshThread()
 void Backend::sendReply(const QString &text)
 {
     if (m_currentConversationId.isEmpty() || m_currentThreadId.isEmpty() || text.trimmed().isEmpty()) return;
-    m_client.sendMessage(m_currentConversationId, textToHtml(text), m_selfDisplayName, m_currentThreadId);
+    m_client.sendMessage(m_currentConversationId, takeQuote(true) + textToHtml(text), m_selfDisplayName, m_currentThreadId);
 }
 
 void Backend::markCurrentRead()
@@ -1693,7 +1693,7 @@ void Backend::sendMessageWithMentions(const QString &text, const QVariantList &m
     QJsonObject properties;
     if (!mentionList.isEmpty())
         properties.insert(QStringLiteral("mentions"), QString::fromUtf8(QJsonDocument(mentionList).toJson(QJsonDocument::Compact)));
-    m_client.sendMessage(m_currentConversationId, quoteHtml() + QStringLiteral("<p>%1</p>").arg(html), m_selfDisplayName,
+    m_client.sendMessage(m_currentConversationId, takeQuote(inThread) + QStringLiteral("<p>%1</p>").arg(html), m_selfDisplayName,
                          inThread ? m_currentThreadId : QString(), properties);
 }
 
@@ -1874,30 +1874,35 @@ void Backend::addMembers(const QString &id, const QStringList &mris)
 
 void Backend::setQuote(const QString &messageId)
 {
-    for (const MessageItem &m : m_messages.items()) {
-        if (m.id != messageId) continue;
-        m_quoteId = m.id;
-        m_quoteMri = m.fromId;
-        m_quoteWho = m.from;
-        m_quoteText = m.content.simplified().left(200);
-        emit quoteChanged();
-        return;
-    }
+    if (m_quote.pick(m_messages, messageId)) emit quoteChanged();
 }
 
 void Backend::clearQuote()
 {
-    if (m_quoteId.isEmpty()) return;
-    m_quoteId.clear(); m_quoteMri.clear(); m_quoteWho.clear(); m_quoteText.clear();
+    if (m_quote.isEmpty()) return;
+    m_quote = {};
     emit quoteChanged();
 }
 
-QString Backend::quoteHtml()
+void Backend::setThreadQuote(const QString &messageId)
 {
-    // Teams' reply quote: see replyQuoteHtml().
-    if (m_quoteId.isEmpty()) return {};
-    const QString html = replyQuoteHtml(m_quoteId, m_quoteMri, m_quoteWho, m_quoteText);
-    clearQuote();
+    if (m_threadQuote.pick(m_thread, messageId)) emit threadQuoteChanged();
+}
+
+void Backend::clearThreadQuote()
+{
+    if (m_threadQuote.isEmpty()) return;
+    m_threadQuote = {};
+    emit threadQuoteChanged();
+}
+
+QString Backend::takeQuote(bool thread)
+{
+    PendingQuote &quote = thread ? m_threadQuote : m_quote;
+    if (quote.isEmpty()) return {};
+    const QString html = quote.take();
+    if (thread) emit threadQuoteChanged();
+    else emit quoteChanged();
     return html;
 }
 

@@ -1,4 +1,5 @@
 #include "models.h"
+#include "content.h"
 #include "demo.h"
 
 #include <QHash>
@@ -397,6 +398,25 @@ const MessageItem *MessageModel::find(const QString &id) const
     for (const auto &m : m_items)
         if (m.id == id) return &m;
     return nullptr;
+}
+
+bool PendingQuote::pick(const MessageModel &model, const QString &messageId)
+{
+    const MessageItem *m = model.find(messageId);
+    if (!m) return false;
+    id = m->id;
+    mri = m->fromId;
+    who = m->from;
+    text = m->content.simplified().left(200); // Teams' preview stops at 200 characters
+    return true;
+}
+
+QString PendingQuote::take()
+{
+    if (isEmpty()) return {};
+    const QString html = Content::replyQuoteHtml(id, mri, who, text);
+    *this = {};
+    return html;
 }
 
 void MessageModel::setReadHorizons(const QList<qint64> &horizons)

@@ -12,6 +12,9 @@ Item {
     // A Ctrl+F hit that is a reply ("Show in thread"): once the thread is shown, it scrolls to
     // that reply and outlines it for a moment.
     property string highlightedId: ""
+    // A quote waits in the thread it was picked in: another thread, or closing it, drops it.
+    readonly property string threadKey: backend.currentConversationId + "/" + backend.currentThreadId
+    onThreadKeyChanged: backend.clearThreadQuote()
     Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
     Timer {
         id: scrollTimer
@@ -59,19 +62,21 @@ Item {
             delegate: MessageBubble {
                 id: row
                 highlighted: page.highlightedId !== "" && row.id === page.highlightedId
+                onQuoteRequested: messageId => backend.setThreadQuote(messageId)
             }
         }
 
-        // The message being quoted in the next one (Teams "reply").
+        // The message being quoted in the next reply (Teams "reply"): the thread's own, not the chat's.
         Banner {
+            objectName: "threadQuoteBanner"
             Layout.fillWidth: true
             Layout.margins: theme.spacing
             Layout.bottomMargin: 0
-            visible: backend.quoteWho !== ""
+            visible: backend.threadQuoteWho !== ""
             textFormat: Text.StyledText
-            text: "<b>" + backend.quoteWho + "</b>: " + backend.quoteText
+            text: "<b>" + backend.threadQuoteWho + "</b>: " + backend.threadQuoteText
             closable: true
-            onClosed: backend.clearQuote()
+            onClosed: backend.clearThreadQuote()
         }
         Composer {
             id: composer

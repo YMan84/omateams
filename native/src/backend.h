@@ -288,9 +288,12 @@ public:
     Q_PROPERTY(bool indexing READ indexing NOTIFY messageResultsChanged)
     QVariantList messageResults() const { return m_messageResults; }
     bool indexing() const { return !m_indexQueue.isEmpty(); }
-    // Quoting a message in the next one sent (Teams "reply" blockquote).
+    // Quoting a message in the next one sent (Teams "reply" blockquote): the chat's, from its list,
+    // and the open thread's, from the thread's (PendingQuote).
     Q_INVOKABLE void setQuote(const QString &messageId);
     Q_INVOKABLE void clearQuote();
+    Q_INVOKABLE void setThreadQuote(const QString &messageId);
+    Q_INVOKABLE void clearThreadQuote();
     // A Teams meeting in the calendar (Microsoft Graph); attendees: e-mail addresses.
     Q_INVOKABLE void createMeeting(const QString &subject, const QDateTime &start, const QDateTime &end, const QStringList &attendees);
     Q_PROPERTY(QString activityFilter READ activityFilter WRITE setActivityFilter NOTIFY activityChanged)
@@ -299,10 +302,14 @@ public:
     int startTab() const { return qEnvironmentVariableIsSet("OMATEAMS_START_TAB") ? qEnvironmentVariableIntValue("OMATEAMS_START_TAB") : -1; }
     Q_PROPERTY(QString quoteWho READ quoteWho NOTIFY quoteChanged)
     Q_PROPERTY(QString quoteText READ quoteText NOTIFY quoteChanged)
+    Q_PROPERTY(QString threadQuoteWho READ threadQuoteWho NOTIFY threadQuoteChanged)
+    Q_PROPERTY(QString threadQuoteText READ threadQuoteText NOTIFY threadQuoteChanged)
     QString activityFilter() const { return m_activityFilter; }
     void setActivityFilter(const QString &filter);
-    QString quoteWho() const { return Demo::name(m_quoteWho); }
-    QString quoteText() const { return Demo::text(m_quoteText); }
+    QString quoteWho() const { return Demo::name(m_quote.who); }
+    QString quoteText() const { return Demo::text(m_quote.text); }
+    QString threadQuoteWho() const { return Demo::name(m_threadQuote.who); }
+    QString threadQuoteText() const { return Demo::text(m_threadQuote.text); }
     // Own status: "Available", "Busy", "DoNotDisturb", "BeRightBack", "Away", "Offline".
     Q_INVOKABLE void setMyAvailability(const QString &availability);
     Q_INVOKABLE void setStatusMessage(const QString &message);
@@ -332,6 +339,7 @@ signals:
     void unreadOnlyChanged();
     void activityChanged();
     void quoteChanged();
+    void threadQuoteChanged();
     void messageResultsChanged();
     void chatFilterChanged();
     void chatHitsChanged();
@@ -513,9 +521,10 @@ private:
     QVector<ActivityItem> m_allActivity;
     QSet<QString> m_knownActivity;   // ids seen: a new unread one is notified
     bool m_activityLoaded = false;
-    QString m_quoteId, m_quoteMri, m_quoteWho, m_quoteText;
+    PendingQuote m_quote, m_threadQuote;
     bool doNotDisturb() const { return m_presence.value(selfMri()) == QLatin1String("DoNotDisturb"); }
-    QString quoteHtml();
+    // The pending quote of the chat or of the thread, as HTML to put before the text; it is used up.
+    QString takeQuote(bool thread);
     ScreenCastPortal m_screenCast;
     QPointer<KNotification> m_ringNotification;
     void notifyDownloaded(const QString &path);

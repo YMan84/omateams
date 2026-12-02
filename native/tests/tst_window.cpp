@@ -854,6 +854,51 @@ private slots:
         QTRY_VERIFY(!shown("thread"));
     }
 
+    void replyInAThreadQuotesIntoTheThreadsOwnBox()
+    {
+        // With the chat and a thread side by side, each box has its own quote: Reply on a thread's
+        // message quotes it above the thread's box only, and the chat's Reply above the chat's only.
+        selectChat("19:general@thread.tacv2", "Engineering › General");
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_VERIFY(shown("thread"));
+        QVERIFY(shown("chat"));
+        backend->setProperty("calls", QVariantList());
+        const auto reply = [this](const char *list, int index) {
+            QQuickItem *row = nullptr;
+            QVERIFY(QMetaObject::invokeMethod(item(list), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, index)));
+            QVERIFY(row);
+            QObject *entry = row->findChild<QObject *>("replyEntry");
+            QVERIFY(entry);
+            QVERIFY(QMetaObject::invokeMethod(entry, "click"));
+        };
+        const auto calls = [this] { return backend->property("calls").toStringList(); };
+
+        reply("threadList", 0); // Grace's "Shipped it." (newest first)
+        QTRY_VERIFY(shown("threadQuoteBanner"));
+        QCOMPARE(calls(), QStringList({"threadQuote:r2"}));
+        QVERIFY(!shown("quoteBanner"));
+        screenshot("dark-thread-quote");
+
+        reply("messageList", 1); // Grace's "The build is green again"
+        QTRY_VERIFY(shown("quoteBanner"));
+        QCOMPARE(calls().filter("uote:"), QStringList({"threadQuote:r2", "quote:m5"}));
+        QVERIFY(shown("threadQuoteBanner"));
+
+        // Another thread drops the thread's quote; the chat keeps its own until another chat.
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m4")));
+        QTRY_VERIFY(!item("threadQuoteBanner")->isVisible());
+        QVERIFY(shown("quoteBanner"));
+        reply("threadList", 0);
+        QTRY_VERIFY(shown("threadQuoteBanner"));
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+        QCOMPARE(backend->property("threadQuoteWho").toString(), QString());
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QTRY_VERIFY(!item("quoteBanner")->isVisible());
+        QCOMPARE(backend->property("quoteWho").toString(), QString());
+    }
+
     void theOpenConversationAndThreadComeBackAfterARestart()
     {
         // What is open is kept as it changes.
