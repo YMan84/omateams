@@ -213,10 +213,11 @@ public:
     // database, and jumpedTo says where to scroll; a channel reply opens its thread beside its post.
     // While that stretch is shown (awayFromNewest), new messages are kept but not added to it;
     // scrolling down loads the next messages (loadNewer) until it meets the newest, and
-    // jumpToNewest goes straight back.
+    // jumpToNewest goes straight back. False, and nothing changes, when the database does not
+    // have the message.
     Q_PROPERTY(bool awayFromNewest READ awayFromNewest NOTIFY historyChanged)
     bool awayFromNewest() const { return m_awayFromNewest; }
-    Q_INVOKABLE void jumpToMessage(const QString &messageId);
+    Q_INVOKABLE bool jumpToMessage(const QString &messageId);
     Q_INVOKABLE void loadNewer();
     Q_INVOKABLE void jumpToNewest();
     // "Keep full history" of the open conversation (historycrawler.h), and how far it has got:
@@ -281,6 +282,10 @@ public:
     Q_INVOKABLE void markActivityRead();
     // One Activity entry read (clicked in the Activity tab, or its notification).
     Q_INVOKABLE void markActivityItemRead(const QString &id);
+    // An Activity entry opened (clicked in the Activity tab, or its notification): its chat at the
+    // message it is about (jumpToMessage), and the entry read. A message the database does not have
+    // opens the chat at the newest and emits jumpMissed; a channel reply still opens its thread.
+    Q_INVOKABLE void openActivityItem(const QString &id);
     // Search in the messages this client has seen: the open chats' pages, the local cache
     // and, on the first search, the newest page of every chat (fetched one by one).
     Q_INVOKABLE void searchMessages(const QString &text);
@@ -346,6 +351,8 @@ signals:
     // After jumpToMessage: the message to scroll to and mark, the thread opened for it ("" for
     // none), and the reply in that thread that was asked for (scrolled to and marked there).
     void jumpedTo(const QString &messageId, const QString &threadId, const QString &replyId);
+    // After openActivityItem: the message is not in the database, the chat shows its newest.
+    void jumpMissed();
     void peopleResultsChanged();
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.

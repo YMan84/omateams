@@ -111,6 +111,7 @@ private:
 
 struct ActivityItem {
     QString id, type, subtype, who, whoMri, text, preview, where, threadId, messageId;
+    QString replyChainId; // a channel reply's post (sourceReplyChainId); the message itself for a post
     qint64 timestamp = 0;
     bool read = false;
 };

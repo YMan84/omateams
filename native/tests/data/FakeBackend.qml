@@ -152,6 +152,13 @@ QtObject {
     // As Backend: the entry read in its model (the window test hands in the real ActivityModel).
     function markActivityItemRead(id) { record("activityRead:" + id); activityReadRequested(id) }
     signal activityReadRequested(string id)
+    // As Backend: read in place, then the jump; "missing" stands for a message the database lacks.
+    function openActivityItem(id) {
+        record("openActivity:" + id)
+        activityReadRequested(id)
+        if (id === "missing") jumpMissed(); else jumpedTo("m1", "", "")
+    }
+    signal jumpMissed()
     function dismissNativeCallState() { record("dismissCallState"); nativeCallState = "" }
     function muteNativeCall(m) {}
     function setCameraEnabled(on) {}

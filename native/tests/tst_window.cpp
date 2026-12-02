@@ -1108,9 +1108,10 @@ private slots:
         call("selectTab", 0);
     }
 
-    void clickingAnActivityEntryMarksItReadAndOpensItsChat()
+    void clickingAnActivityEntryOpensItsChatAtTheMessageAndMarksItRead()
     {
-        // Each Activity entry has its own read flag in Teams: opening one sets it (Backend asks Teams).
+        // The entry opens its chat at the message it is about (Backend::openActivityItem jumps to it),
+        // and each Activity entry has its own read flag in Teams: opening one sets it.
         call("selectTab", 3);
         QQuickItem *list = item("activityList");
         QTRY_VERIFY(list->isVisible());
@@ -1123,11 +1124,35 @@ private slots:
         auto rebuild = connect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
         Q_UNUSED(rebuild);
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint());
-        QTRY_VERIFY(backend->property("calls").toStringList().contains("activityRead:a1"));
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("openActivity:a1"));
         QVERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
         QVERIFY(backend->property("calls").toStringList().indexOf("select:19:releases@thread.tacv2")
-                < backend->property("calls").toStringList().indexOf("activityRead:a1")); // opened first
+                < backend->property("calls").toStringList().indexOf("openActivity:a1")); // opened first
+        QTRY_COMPARE(item("chat")->property("highlightedId").toString(), QStringLiteral("m1")); // at the message
         disconnect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
+        activity.setItems(before);
+        call("selectTab", 0);
+    }
+
+    void anActivityEntryWhoseMessageIsNotSavedSaysSoUnderTheTitle()
+    {
+        // The database lacks the message: the chat opens at the newest, and the line under its title
+        // says why for a few seconds.
+        const QVector<ActivityItem> before = activity.items();
+        ActivityItem missing = before.first();
+        missing.id = "missing";
+        activity.setItems({missing});
+        call("selectTab", 3);
+        QQuickItem *list = item("activityList");
+        QTRY_VERIFY(list->isVisible());
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)) && row);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint());
+        QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), QStringLiteral("That message is not saved here yet: showing the newest"));
+        screenshot("dark-activity-missing");
+        // Another chat drops it.
+        selectChat("19:general@thread.tacv2", "General");
+        QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), backend->property("fullHistoryStatus").toString());
         activity.setItems(before);
         call("selectTab", 0);
     }

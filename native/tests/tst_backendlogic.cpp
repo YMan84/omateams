@@ -220,6 +220,16 @@ private slots:
         QCOMPARE(items[0].timestamp, qint64(1794549600000)); // composetime of the entry, 06:00 UTC
     }
 
+    void activityKeepsTheChannelPostOfAReply()
+    {
+        // OST activity-feed.md: a reply's sourceReplyChainId is its post, a post's is itself.
+        const QJsonObject reply = activity("a4", "reactionInChat", "like", {{"sourceReplyChainId", qint64(1700000000000)}});
+        const QVector<ActivityItem> items = parseActivity({reply, activity("a5", "mention")}, [](const QString &) { return QString(); });
+        QCOMPARE(items[0].replyChainId, QStringLiteral("1700000000000"));
+        QCOMPARE(items[0].messageId, QStringLiteral("1700000000100"));
+        QVERIFY(items[1].replyChainId.isEmpty());
+    }
+
     void activitySkipsEntriesWithoutAnActivityAndReadsObjectsAsWellAsStrings()
     {
         QJsonObject asObject{{"id", "a3"}, {"properties", QJsonObject{{"activity", QJsonObject{{"activityType", "mention"}}}, {"isread", true}}}};

@@ -1720,8 +1720,8 @@ void Backend::handleActivity(const QJsonArray &arr)
         const QString entry = it.id;
         KNotificationAction *open = n->addDefaultAction(tr("Open"));
         connect(open, &KNotificationAction::activated, this, [this, thread, entry] {
-            markActivityItemRead(entry); // opened: read in the Activity tab too
-            if (!thread.isEmpty()) emit openConversationRequested(thread);
+            if (!thread.isEmpty()) emit openConversationRequested(thread); // the window comes up on the chat
+            openActivityItem(entry); // at the message, and read in the Activity tab too
         });
         n->sendEvent();
     }
@@ -1754,6 +1754,25 @@ void Backend::markActivityRead()
 void Backend::markActivityItemRead(const QString &id)
 {
     markActivityItemsRead([&id](const ActivityItem &it) { return it.id == id; });
+}
+
+void Backend::openActivityItem(const QString &id)
+{
+    const auto found = std::find_if(m_allActivity.cbegin(), m_allActivity.cend(), [&id](const ActivityItem &it) { return it.id == id; });
+    if (found == m_allActivity.cend()) return;
+    const ActivityItem item = *found; // a copy: the list may change under what follows
+    markActivityItemRead(id);
+    if (item.threadId.isEmpty()) return;
+    selectConversation(item.threadId, item.who);
+    if (item.messageId.isEmpty() || jumpToMessage(item.messageId)) return;
+    qInfo().noquote() << "activity: message" << item.messageId << "is not in the database";
+    // A channel reply opens its thread anyway: the thread reads its post and replies.
+    if (currentIsChannel() && !item.replyChainId.isEmpty() && item.replyChainId != item.messageId) {
+        openThread(item.replyChainId);
+        emit jumpedTo(QString(), item.replyChainId, item.messageId);
+        return;
+    }
+    emit jumpMissed();
 }
 
 void Backend::markActivityItemsRead(const std::function<bool(const ActivityItem &)> &which)
@@ -2111,11 +2130,11 @@ void Backend::loadStateCache()
     }
 }
 
-void Backend::jumpToMessage(const QString &messageId)
+bool Backend::jumpToMessage(const QString &messageId)
 {
     const QString cid = m_currentConversationId;
     std::optional<MessageItem> hit = m_store->message(cid, messageId);
-    if (!hit) return;
+    if (!hit) return false;
     const bool channel = currentIsChannel();
     // A channel reply: the view goes to its post, and the thread opens beside it.
     QString threadId, replyId;
@@ -2123,7 +2142,7 @@ void Backend::jumpToMessage(const QString &messageId)
         threadId = hit->rootId;
         replyId = hit->id;
         hit = m_store->message(cid, threadId);
-        if (!hit) { openThread(threadId); emit jumpedTo(QString(), threadId, replyId); return; }
+        if (!hit) { openThread(threadId); emit jumpedTo(QString(), threadId, replyId); return true; }
     }
     QVector<MessageItem> older, newer;
     if (channel) {
@@ -2157,6 +2176,7 @@ void Backend::jumpToMessage(const QString &messageId)
     emit historyChanged();
     if (!threadId.isEmpty()) openThread(threadId);
     emit jumpedTo(hit->id, threadId, replyId);
+    return true;
 }
 
 void Backend::loadNewer()

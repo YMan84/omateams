@@ -19,7 +19,10 @@ Item {
     function focusComposer() { composer.focusInput() }
     // A quote waits in the chat it was picked in: another chat drops it.
     readonly property string conversationId: backend.currentConversationId
-    onConversationIdChanged: backend.clearQuote()
+    onConversationIdChanged: { backend.clearQuote(); notice = "" }
+    // A line under the title for a few seconds: an Activity entry's message is not saved here.
+    property string notice: ""
+    Timer { id: noticeTimer; interval: 6000; onTriggered: page.notice = "" }
 
     // Jumping to a message (a Ctrl+F hit's "Show in chat"): the view scrolls to it once the
     // stretch around it is loaded, and it is outlined for a moment.
@@ -27,7 +30,12 @@ Item {
     Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
     Connections {
         target: backend
+        function onJumpMissed() {
+            page.notice = qsTr("That message is not saved here yet: showing the newest")
+            noticeTimer.restart()
+        }
         function onJumpedTo(messageId, threadId, replyId) {
+            page.notice = ""
             page.searching = false
             if (threadId !== "") page.app.openThread()
             if (messageId === "") return
@@ -57,7 +65,7 @@ Item {
         PageHeader {
             objectName: "chatHeader"
             title: backend.currentConversationTitle || qsTr("Chat")
-            subtitle: backend.fullHistoryStatus
+            subtitle: page.notice || backend.fullHistoryStatus
             showBack: page.showBack
             onBack: page.back()
             IconButton {

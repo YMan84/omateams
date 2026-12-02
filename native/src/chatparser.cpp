@@ -307,6 +307,7 @@ QVector<ActivityItem> parseActivity(const QJsonArray &arr, const WhereResolver &
         it.preview = htmlToText(a.value(QLatin1String("messagePreview")).toString()).simplified();
         it.threadId = a.value(QLatin1String("sourceThreadId")).toString();
         it.messageId = a.value(QLatin1String("sourceMessageId")).toVariant().toString();
+        it.replyChainId = a.value(QLatin1String("sourceReplyChainId")).toVariant().toString();
         it.timestamp = parseTime(a.value(QLatin1String("activityTimestamp")).toString(o.value(QLatin1String("composetime")).toString()));
         it.read = props.value(QLatin1String("isread")).toVariant().toBool();
         // What happened, in words.
