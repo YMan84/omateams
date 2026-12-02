@@ -41,13 +41,17 @@ QQC2.Popup {
     }
     function setZoom(value, cx, cy) {
         const old = zoom
-        zoom = Math.max(minZoom, Math.min(maxZoom, value))
-        if (zoom === old) return
-        // Keep the point under the cursor (cx, cy in the view) where it was.
-        const ratio = zoom / old
-        flick.contentX = (flick.contentX + cx) * ratio - cx
-        flick.contentY = (flick.contentY + cy) * ratio - cy
-        flick.returnToBounds()
+        const next = Math.max(minZoom, Math.min(maxZoom, value))
+        if (next === old || picture.width <= 0 || picture.height <= 0) { zoom = next; return }
+        // Keep the picture's point under (cx, cy in the view) where it was, as a fraction of the
+        // picture (it sits centered while smaller than the view, at the content's corner once bigger).
+        const fx = (flick.contentX + cx - picture.x) / picture.width
+        const fy = (flick.contentY + cy - picture.y) / picture.height
+        zoom = next // the picture's size and place follow at once
+        // Straight to a place inside the bounds: placing it outside and letting the Flickable
+        // return (returnToBounds) animated, and the picture bounced to a corner and back.
+        flick.contentX = Math.max(0, Math.min(flick.contentWidth - flick.width, fx * picture.width + picture.x - cx))
+        flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, fy * picture.height + picture.y - cy))
     }
 
     focus: true
@@ -60,6 +64,7 @@ QQC2.Popup {
         }
         Flickable {
             id: flick
+            objectName: "viewerFlick"
             anchors.fill: parent
             clip: true
             contentWidth: Math.max(width, picture.width)
@@ -117,9 +122,16 @@ QQC2.Popup {
         }
 
         // Wheel zooms around the cursor; a click outside the picture closes; double click toggles.
+        // By how far it moved: a mouse wheel's notch is 15%, and a touchpad's fingers zoom as much
+        // over the distance that scrolls a list one notch at 1x (WheelScroll without the scroll
+        // speed). A fixed step per event zoomed far too fast on a touchpad, which sends many small ones.
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onWheel: event => viewer.setZoom(viewer.zoom * (event.angleDelta.y > 0 ? 1.15 : 1 / 1.15), point.position.x, point.position.y)
+            onWheel: event => {
+                const notch = Qt.styleHints.wheelScrollLines * theme.textSize * 1.6
+                const notches = event.pixelDelta.y !== 0 ? event.pixelDelta.y / notch : event.angleDelta.y / 120
+                if (notches !== 0) viewer.setZoom(viewer.zoom * Math.pow(1.15, notches), point.position.x, point.position.y)
+            }
         }
         TapHandler {
             onTapped: (point, button) => {

@@ -1,6 +1,9 @@
 // The picture viewer (qml/ImageViewer.qml) in a QML engine with a stand-in backend: it opens over
 // the window with the picture fitted, zooms inside its limits, goes back to "fit", and closes.
 #include <QGuiApplication>
+#include <QStyleHints>
+#include <QWheelEvent>
+#include <cmath>
 #include <QImage>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -158,6 +161,70 @@ private slots:
         QCOMPARE(zoom(), 2.0);
         QTRY_COMPARE(picture()->width(), 800.0);
     }
+    void aTouchpadZoomsByHowFarTheFingersMove()
+    {
+        // A touchpad sends many small steps: each zooms by its distance, not by a mouse notch's 15%.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QStringLiteral("https://x/img")));
+        QTRY_COMPARE(picture()->property("status").toInt(), 1);
+        const QPointF at(200, 150);
+        const auto wheel = [&](QPoint pixels, QPoint angle) {
+            QWheelEvent event(at, window.mapToGlobal(at), pixels, angle, Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+            QGuiApplication::sendEvent(&window, &event);
+        };
+        for (int i = 0; i < 10; ++i) wheel(QPoint(0, 2), QPoint(0, 2)); // 20 px of finger travel
+        const double notch = QGuiApplication::styleHints()->wheelScrollLines() * theme.textSize() * 1.6;
+        QVERIFY2(qAbs(zoom() - std::pow(1.15, 20 / notch)) < 0.01, qPrintable(QString::number(zoom())));
+        QVERIFY(zoom() < 1.15); // less than one mouse notch; each step used to be 15%
+        // A mouse wheel's notch is still 15%.
+        viewer->setProperty("zoom", 1.0);
+        wheel(QPoint(), QPoint(0, 120));
+        QVERIFY(qAbs(zoom() - 1.15) < 0.001);
+    }
+
+    void zoomingKeepsThePictureInPlaceWithNoBounce()
+    {
+        // The view goes straight to its new place, inside its bounds: placed outside them, the
+        // Flickable returned with an animation, and the picture bounced to a corner and back.
+        QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QStringLiteral("https://x/img")));
+        QTRY_COMPARE(picture()->property("status").toInt(), 1);
+        QTRY_COMPARE(picture()->width(), 400.0);
+        QQuickItem *flick = viewer->findChild<QQuickItem *>(QStringLiteral("viewerFlick"));
+        QVERIFY(flick);
+        const auto inBounds = [&] {
+            const double x = flick->property("contentX").toDouble(), y = flick->property("contentY").toDouble();
+            const double maxX = qMax(0.0, flick->property("contentWidth").toDouble() - flick->width());
+            const double maxY = qMax(0.0, flick->property("contentHeight").toDouble() - flick->height());
+            return x >= -0.01 && y >= -0.01 && x <= maxX + 0.01 && y <= maxY + 0.01;
+        };
+        const auto centerOfView = [&] { // the picture's point under the middle of the view, as a fraction of it
+            const QPointF p = picture()->mapFromItem(flick, QPointF(flick->width() / 2, flick->height() / 2));
+            return QPointF(p.x() / picture()->width(), p.y() / picture()->height());
+        };
+        // 400x200 in 400x300, then 1.4 times: wider than the view, still shorter than it.
+        QTest::keyClick(&window, Qt::Key_Plus);
+        QVERIFY(inBounds()); // at once, with no animation to come back from
+        QCOMPARE(flick->property("moving").toBool(), false);
+        QVERIFY(qAbs(centerOfView().x() - 0.5) < 0.01 && qAbs(centerOfView().y() - 0.5) < 0.01);
+        QTest::keyClick(&window, Qt::Key_Plus); // taller than the view too
+        QVERIFY(inBounds());
+        QVERIFY(qAbs(centerOfView().x() - 0.5) < 0.01 && qAbs(centerOfView().y() - 0.5) < 0.01);
+        // Zooming at a point keeps that point of the picture under it.
+        const QPointF at(100, 100);
+        const QPointF before = picture()->mapFromItem(flick, at);
+        const double fx = before.x() / picture()->width(), fy = before.y() / picture()->height();
+        QVERIFY(QMetaObject::invokeMethod(viewer, "setZoom", Q_ARG(QVariant, zoom() * 1.3), Q_ARG(QVariant, at.x()), Q_ARG(QVariant, at.y())));
+        const QPointF after = picture()->mapFromItem(flick, at);
+        QVERIFY(qAbs(after.x() / picture()->width() - fx) < 0.01 && qAbs(after.y() / picture()->height() - fy) < 0.01);
+        QVERIFY(inBounds());
+        // Back out to fit: centered again, at once.
+        QTest::keyClick(&window, Qt::Key_Minus);
+        QTest::keyClick(&window, Qt::Key_Minus);
+        QTest::keyClick(&window, Qt::Key_Minus);
+        QVERIFY(inBounds());
+        QCOMPARE(flick->property("contentX").toDouble(), 0.0);
+        QCOMPARE(flick->property("contentY").toDouble(), 0.0);
+    }
+
     void showingAnotherPictureStartsFitted()
     {
         QMetaObject::invokeMethod(viewer, "show", Q_ARG(QVariant, imageUrl), Q_ARG(QVariant, QString()));
