@@ -625,6 +625,7 @@ private slots:
             return react != nullptr;
         }());
         const QPointF button = react->mapToScene(QPointF(react->width() / 2, react->height() / 2));
+        emojis->setCustomEmoji({{"zzorgmoji;0-wus-d1-zz", "zzorgmoji", 1}}); // the organization's, from the chat service
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, button.toPoint());
         QTRY_VERIFY(shown("emojiSearch"));
         QQuickItem *search = item("emojiSearch");
@@ -651,11 +652,11 @@ private slots:
                                                        .arg(picker.width()).arg(picker.height()).arg(button.x()).arg(button.y())));
         int quickShown = 0;
         for (QQuickItem *c : item("emojiQuick")->childItems()) quickShown += c->isVisible() && c->width() > 0;
-        QCOMPARE(quickShown, 4);
+        QCOMPARE(quickShown, 5);
         QVariantList quick = emojis->quick();
         QStringList quickKeys;
         for (const auto &q : quick) quickKeys << q.toMap().value("key").toString();
-        QCOMPARE(quickKeys, (QStringList{"like", "heart", "laugh", "surprised"}));
+        QCOMPARE(quickKeys, (QStringList{"like", "heart", "laugh", "surprised", "sad"}));
         screenshot("emoji-picker");
         for (const char c : QByteArray("fire")) QTest::keyClick(window, c);
         QTRY_COMPARE(emojis->query(), QStringLiteral("fire"));
@@ -676,6 +677,12 @@ private slots:
         QQuickItem *emojiButton = item("composerEmojiButton");
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, emojiButton->mapToScene(QPointF(emojiButton->width() / 2, emojiButton->height() / 2)).toPoint());
         QTRY_VERIFY(shown("emojiSearch") && item("emojiSearch")->hasActiveFocus());
+        // The organization's emoji are for reactions only: not offered here.
+        QVERIFY(!emojis->withCustom());
+        for (const char c : QByteArray("zzorgmoji")) QTest::keyClick(window, c);
+        QTRY_COMPARE(emojis->query(), QStringLiteral("zzorgmoji"));
+        QCOMPARE(emojis->count(), 0);
+        item("emojiSearch")->setProperty("text", "");
         for (const char c : QByteArray("party popper")) QTest::keyClick(window, c);
         QTRY_VERIFY(emojis->count() > 0);
         QTest::keyClick(window, Qt::Key_Return);
@@ -698,6 +705,19 @@ private slots:
         QTRY_VERIFY(shown("emojiSearch"));
         QTRY_VERIFY(item("emojiQuick")->mapToScene(QPointF(0, 0)).x() >= myReact->mapToScene(QPointF(myReact->width(), 0)).x());
         screenshot("emoji-picker-own-message");
+        // For a reaction the organization's emoji are found, drawn as their picture.
+        QVERIFY(emojis->withCustom());
+        for (const char c : QByteArray("zzorg")) QTest::keyClick(window, c);
+        QTRY_COMPARE(emojis->count(), 1);
+        QCOMPARE(emojis->at(0).value("key").toString(), QStringLiteral("zzorgmoji;0-wus-d1-zz"));
+        // (Delegates are in the list's visual tree, not among its QObject children.)
+        const std::function<bool(QQuickItem *)> pictureShown = [&](QQuickItem *i) {
+            if (i->objectName() == QLatin1String("customEmojiPicture") && i->isVisible()) return true;
+            for (QQuickItem *c : i->childItems()) if (pictureShown(c)) return true;
+            return false;
+        };
+        QTRY_VERIFY(pictureShown(item("emojiGrid")));
+        screenshot("emoji-picker-organization");
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!shown("emojiSearch"));
     }

@@ -126,6 +126,8 @@ int main(int argc, char *argv[])
     if (!engine.rootObjects().isEmpty())
         desktop.setWindow(qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()));
     QObject::connect(&backend, &Backend::unreadCountChanged, &desktop, [&] { desktop.setUnreadCount(backend.unreadCount()); });
+    // The organization's own emoji join the reaction picker.
+    QObject::connect(&backend, &Backend::customEmojiFetched, &emojis, &EmojiCatalog::setCustomEmojiReply);
     // Later starts hand their request to this window (Instance): shown and raised, or the chat opened.
     auto *mainWindow = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     Instance instance;

@@ -362,6 +362,8 @@ signals:
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.
     void openConversationRequested(const QString &id);
+    // The organization's emoji list (EmojiCatalog::parseCustomEmoji reads it).
+    void customEmojiFetched(const QJsonObject &reply);
 
 private:
     void setState(State s);
@@ -410,6 +412,8 @@ private:
     // Who we are and who the others are, for the parsers in chatparser.h.
     ChatParser::SelfContext selfContext() const { return {m_selfSkypeName, m_people, m_chatMembers}; }
     void loadPeople();
+    // The organization's own emoji, once per session (customEmojiFetched; main.cpp hands them to the picker).
+    void loadCustomEmoji();
     // The open channel's team roster, once per session (m_teamMembers).
     void fetchTeamMembers();
     void handleThreadMembers(const QString &teamId, const QJsonObject &response);

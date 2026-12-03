@@ -191,6 +191,17 @@ QNetworkRequest TeamsClient::makeTeamsApiRequest(const QUrl &url, const QString 
     return req;
 }
 
+void TeamsClient::fetchCustomEmoji(const QString &csaBearer)
+{
+    // OST src/api/custom_emoji.rs: the whole list, no paging (Teams caps it at 5000).
+    QNetworkRequest request = makeTeamsApiRequest(QUrl(m_hosts.teams + QStringLiteral("/api/csa/api/v1/customemoji/metadata")), csaBearer);
+    request.setRawHeader("x-ms-client-type", "web");
+    QNetworkReply *reply = m_nam.get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        finish(QStringLiteral("custom emoji"), reply, [this](const QJsonDocument &doc, QNetworkReply *) { emit customEmojiFetched(doc.object()); });
+    });
+}
+
 void TeamsClient::fetchChatsAndTeams(const QString &csaBearer)
 {
     // purple-teams: teams_get_friend_list() -> /api/csa/api/v1/teams/users/me

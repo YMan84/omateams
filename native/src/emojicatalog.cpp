@@ -7,6 +7,8 @@
 #include <QJsonObject>
 #include <QLoggingCategory>
 #include <QSettings>
+#include <QSet>
+#include <QRegularExpression>
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -27,7 +29,8 @@ std::unique_ptr<QSettings> open(const QString &file)
 
 const QStringList &EmojiUsage::defaults()
 {
-    static const QStringList keys{QStringLiteral("like"), QStringLiteral("heart"), QStringLiteral("laugh"), QStringLiteral("surprised")};
+    static const QStringList keys{QStringLiteral("like"), QStringLiteral("heart"), QStringLiteral("laugh"), QStringLiteral("surprised"),
+                                  QStringLiteral("sad")};
     return keys;
 }
 
@@ -122,6 +125,70 @@ void EmojiCatalog::load()
             m_all << entry;
         }
     }
+    m_standard = int(m_all.size());
+}
+
+bool EmojiCatalog::isCustomKey(const QString &key)
+{
+    const qsizetype semicolon = key.indexOf(QLatin1Char(';'));
+    return semicolon > 0 && semicolon < key.size() - 1 && key.count(QLatin1Char(';')) == 1;
+}
+
+QVector<EmojiCatalog::CustomEmoji> EmojiCatalog::parseCustomEmoji(const QJsonObject &reply)
+{
+    QVector<CustomEmoji> out;
+    QSet<QString> seen;
+    for (const auto &c : reply.value(QLatin1String("categories")).toArray())
+        for (const auto &v : c.toObject().value(QLatin1String("emoticons")).toArray()) {
+            const QJsonObject e = v.toObject();
+            const QString key = e.value(QLatin1String("id")).toString();
+            if (e.value(QLatin1String("isDeleted")).toBool() || !isCustomKey(key) || seen.contains(key)) continue;
+            seen.insert(key);
+            QString name = e.value(QLatin1String("shortcuts")).toArray().at(0).toString();
+            if (name.isEmpty()) name = key.section(QLatin1Char(';'), 0, 0);
+            const QJsonValue created = e.value(QLatin1String("createdOn"));
+            out << CustomEmoji{key, name, created.isString() ? created.toString().toLongLong() : qint64(created.toDouble())};
+        }
+    std::stable_sort(out.begin(), out.end(), [](const CustomEmoji &a, const CustomEmoji &b) { return a.createdOn > b.createdOn; });
+    return out;
+}
+
+void EmojiCatalog::setCustomEmoji(const QVector<CustomEmoji> &list)
+{
+    for (int i = m_standard; i < m_all.size(); ++i) m_byKey.remove(m_all[i].key);
+    m_all.resize(m_standard);
+    for (const CustomEmoji &c : list) {
+        Entry entry;
+        entry.key = c.key;
+        entry.emoji = QLatin1Char(':') + c.name + QLatin1Char(':');
+        entry.name = c.name;
+        entry.category = tr("Custom");
+        entry.lowerName = c.name.toLower();
+        // "party-parrot" is found by "parrot" too.
+        entry.nameWords = entry.lowerName.split(QRegularExpression(QStringLiteral("[-_ ]+")), Qt::SkipEmptyParts);
+        entry.custom = true;
+        m_byKey.insert(entry.key, int(m_all.size()));
+        m_all << entry;
+    }
+    qCInfo(lcEmoji) << "organization emoji:" << list.size();
+    rebuild();
+    emit queryChanged();
+}
+
+void EmojiCatalog::setWithCustom(bool on)
+{
+    if (on == m_withCustom) return;
+    const QVariantList before = quick();
+    m_withCustom = on;
+    rebuild();
+    emit queryChanged();
+    if (quick() != before) emit quickChanged();
+}
+
+QVariantMap EmojiCatalog::entryMap(const Entry &e) const
+{
+    return {{QStringLiteral("key"), e.key}, {QStringLiteral("emoji"), e.emoji}, {QStringLiteral("name"), e.name},
+            {QStringLiteral("custom"), e.custom}};
 }
 
 int EmojiCatalog::score(const Entry &e, const QStringList &words) const
@@ -151,6 +218,7 @@ void EmojiCatalog::rebuild()
         // Every emoji, by category, each under its header.
         QString category;
         for (int i = 0; i < m_all.size(); ++i) {
+            if (!usable(m_all[i])) continue;
             if (m_all[i].category != category || m_rows.isEmpty()) {
                 category = m_all[i].category;
                 m_rows << Row{category, int(m_shown.size()), 0};
@@ -163,7 +231,8 @@ void EmojiCatalog::rebuild()
     } else {
         QVector<QPair<int, int>> matches; // score, index
         for (int i = 0; i < m_all.size(); ++i)
-            if (const int s = score(m_all[i], words)) matches << qMakePair(s, i);
+            if (usable(m_all[i]))
+                if (const int s = score(m_all[i], words)) matches << qMakePair(s, i);
         // The best first; among equals the shorter name ("Fire" before "Fire engine").
         std::stable_sort(matches.begin(), matches.end(), [this](const auto &a, const auto &b) {
             if (a.first != b.first) return a.first > b.first;
@@ -213,8 +282,9 @@ QHash<int, QByteArray> EmojiCatalog::roleNames() const
 QVariantMap EmojiCatalog::at(int index) const
 {
     if (index < 0 || index >= m_shown.size()) return {};
-    const Entry &e = m_all[m_shown[index]];
-    return {{QStringLiteral("key"), e.key}, {QStringLiteral("emoji"), e.emoji}, {QStringLiteral("name"), e.name}, {QStringLiteral("index"), index}};
+    QVariantMap map = entryMap(m_all[m_shown[index]]);
+    map.insert(QStringLiteral("index"), index);
+    return map;
 }
 
 int EmojiCatalog::rowOf(int index) const
@@ -232,20 +302,26 @@ QString EmojiCatalog::emojiFor(const QString &key) const
 
 QVariantList EmojiCatalog::quick() const
 {
+    // The most used that can be picked here: an organization's emoji only for a reaction, and drawn
+    // from its key alone (the list may not be in yet), as Teams does.
     QVariantList out;
-    for (const QString &key : m_usage.top(kQuick, m_now())) {
-        const auto it = m_byKey.constFind(key);
-        if (it == m_byKey.cend()) continue;
-        const Entry &e = m_all[*it];
-        out << QVariantMap{{QStringLiteral("key"), e.key}, {QStringLiteral("emoji"), e.emoji}, {QStringLiteral("name"), e.name}};
+    for (const QString &key : m_usage.top(int(m_usage.size()) + kQuick, m_now())) {
+        if (out.size() == kQuick) break;
+        if (const auto it = m_byKey.constFind(key); it != m_byKey.cend()) {
+            if (usable(m_all[*it])) out << entryMap(m_all[*it]);
+        } else if (m_withCustom && isCustomKey(key)) {
+            const QString name = key.section(QLatin1Char(';'), 0, 0);
+            out << QVariantMap{{QStringLiteral("key"), key}, {QStringLiteral("emoji"), QLatin1Char(':') + name + QLatin1Char(':')},
+                               {QStringLiteral("name"), name}, {QStringLiteral("custom"), true}};
+        }
     }
     return out;
 }
 
 void EmojiCatalog::recordUse(const QString &key)
 {
-    // Only emoji of the list count (an organization's own emoji has no place in the quick row).
-    if (!m_byKey.contains(key)) return;
+    // Emoji of the list, and an organization's own (a reaction): nothing else counts.
+    if (!m_byKey.contains(key) && !isCustomKey(key)) return;
     const QVariantList before = quick();
     m_usage.record(key, m_now());
     const auto settings = open(m_settingsFile);

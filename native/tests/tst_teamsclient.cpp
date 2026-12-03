@@ -177,6 +177,18 @@ private slots:
         QCOMPARE(spy[0].at(0).toString(), QStringLiteral("19:team@thread.tacv2"));
     }
 
+    void fetchCustomEmojiAsksTheChatServiceAggregator()
+    {
+        server.answer = R"({"categories":[]})";
+        QSignalSpy spy(&client, &TeamsClient::customEmojiFetched);
+        const Request &r = send([&] { client.fetchCustomEmoji("csa-token"); }, &spy);
+        QCOMPARE(r.method, QByteArray("GET"));
+        QCOMPARE(r.path(), QStringLiteral("/api/csa/api/v1/customemoji/metadata"));
+        QCOMPARE(r.headers.value("authorization"), QByteArray("Bearer csa-token"));
+        QCOMPARE(r.headers.value("x-ms-client-type"), QByteArray("web"));
+        QVERIFY(spy[0].at(0).toJsonObject().contains("categories"));
+    }
+
     void anAnswerThatIsNotJsonGivesEmptyResults()
     {
         server.answer = "<html>gateway</html>";

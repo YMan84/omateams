@@ -10,7 +10,8 @@ import QtQuick.Layouts
 // row: the quick reactions, learned from use (`emojis.quick`), and a narrow search, focused, so
 // typing finds at once. Typing widens the picker to the matches' grid, which shows away from the
 // button, the row staying where it opened (Enter takes the first match, the arrows move, Esc
-// closes). Every pick counts toward the quick reactions.
+// closes). Every pick counts toward the quick reactions. For a reaction (opened beside the React
+// button) the organization's own emoji take part too, as pictures; the message box cannot send them yet.
 QQC2.Popup {
     id: picker
     objectName: "emojiPicker"
@@ -38,6 +39,7 @@ QQC2.Popup {
         picker.onPick = callback
         picker.towardStart = towardStart
         picker.beside = beside === true
+        emojis.withCustom = picker.beside
         picker.parent = anchor
         // The matches above the row when they fit there, else below it.
         const top = anchor.mapToItem(null, 0, 0).y
@@ -68,8 +70,10 @@ QQC2.Popup {
     // One row while nothing is typed; as wide as the matches' grid while searching. Toward the
     // start, the right edge stays at the button as it widens.
     readonly property real compactWidth: quickRow.implicitWidth + theme.smallSpacing + picker.searchWidth + picker.padding * 2
-    // Narrow while nothing is typed (no magnifier: "Find" says it); it fills the row once searching.
-    readonly property real searchWidth: theme.controlHeight * 2
+    // Narrow while nothing is typed (no magnifier: "Find" says it): just room for the word, with slim
+    // padding; it fills the row once searching.
+    readonly property real searchWidth: Math.ceil(findWord.advanceWidth) + (theme.smallSpacing + 2) * 2 + 2
+    TextMetrics { id: findWord; font: search.font; text: search.placeholderText }
     readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
     width: picker.searching ? picker.fullWidth : picker.compactWidth
     x: picker.beside ? (parent ? parent.width + theme.smallSpacing : 0)
@@ -87,6 +91,7 @@ QQC2.Popup {
     }
     onClosed: {
         emojis.query = ""
+        emojis.withCustom = false
         picker.parent = picker.home
     }
     property Item home: null
@@ -119,6 +124,8 @@ QQC2.Popup {
                         width: Math.round(picker.cell * 1.15)
                         height: width
                         emoji: modelData.emoji
+                        key: modelData.key
+                        custom: modelData.custom === true
                         tip: modelData.name
                         big: true
                         onClicked: picker.pick(modelData)
@@ -133,6 +140,8 @@ QQC2.Popup {
                 Layout.minimumWidth: picker.searchWidth
                 Layout.alignment: Qt.AlignVCenter
                 placeholderText: qsTr("Find")
+                leftPadding: theme.smallSpacing + 2
+                rightPadding: theme.smallSpacing + 2
                 onTextChanged: {
                     emojis.query = text
                     picker.selected = 0
@@ -202,6 +211,8 @@ QQC2.Popup {
                                 width: picker.cell
                                 height: picker.cell
                                 emoji: modelData.emoji
+                                key: modelData.key
+                                custom: modelData.custom === true
                                 tip: modelData.name
                                 current: modelData.index === picker.selected && search.text !== ""
                                 onClicked: picker.pick(modelData)

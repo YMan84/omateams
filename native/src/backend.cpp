@@ -104,6 +104,7 @@ Backend::Backend(QObject *parent) : QObject(parent)
     connect(&m_client, &TeamsClient::presenceFetched, this, &Backend::handlePresence);
     connect(this, &Backend::currentConversationChanged, this, &Backend::currentMembersChanged);
     connect(&m_client, &TeamsClient::threadMembersFetched, this, &Backend::handleThreadMembers);
+    connect(&m_client, &TeamsClient::customEmojiFetched, this, &Backend::customEmojiFetched);
     connect(&m_client, &TeamsClient::readHorizonsFetched, this, [this](const QString &cid, const QJsonObject &o) {
         m_probing.remove(cid); // a probe that was answered: we are in that chat
         if (cid != m_currentConversationId) return;
@@ -522,6 +523,11 @@ void Backend::onClientError(const QString &context, int httpStatus, const QStrin
         m_crawler->pageFailed();
         return;
     }
+    // The organization's emoji (a policy may refuse them): the picker goes without, asked again next session.
+    if (context == QLatin1String("custom emoji")) {
+        qInfo().noquote() << "organization emoji not had:" << QStringLiteral("HTTP %1").arg(httpStatus) << message.left(200);
+        return;
+    }
     // A team roster (the @mention list of its channels): the list stays empty, asked again next session.
     if (context == QLatin1String("team roster")) {
         qInfo().noquote() << "team roster not had:" << QStringLiteral("HTTP %1").arg(httpStatus) << message.left(200);
@@ -785,7 +791,7 @@ void Backend::handleConversations(const QJsonArray &arr, bool incremental)
         m_cacheSaveTimer.start();
         // Names, members and teams once per session (the cache has them too, but the
         // presence polling and fresh members start from here).
-        if (!m_peopleLoaded) { m_peopleLoaded = true; loadPeople(); }
+        if (!m_peopleLoaded) { m_peopleLoaded = true; loadPeople(); loadCustomEmoji(); }
         // Demo mode: a chat open from the start, for screenshots.
         if (Demo::enabled() && !items.isEmpty() && m_currentConversationId.isEmpty()) {
             QString first = items.first().id;
@@ -1032,6 +1038,12 @@ void Backend::loadPeople()
 {
     m_oauth.accessToken(QStringLiteral("https://chatsvcagg.teams.microsoft.com"),
                         [this](const QString &token) { m_client.fetchChatsAndTeams(token); });
+}
+
+void Backend::loadCustomEmoji()
+{
+    m_oauth.accessToken(QStringLiteral("https://chatsvcagg.teams.microsoft.com"),
+                        [this](const QString &token) { m_client.fetchCustomEmoji(token); });
 }
 
 void Backend::handleChatsAndTeams(const QJsonObject &summary)

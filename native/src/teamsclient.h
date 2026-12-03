@@ -95,6 +95,9 @@ public:
     void fetchReadHorizons(const QString &conversationId);
     // A thread's roster, its first 100 members (a team's, for the @mention list of its channels).
     void fetchThreadMembers(const QString &threadId);
+    // The organization's own emoji: GET {teams}/api/csa/api/v1/customemoji/metadata with the CSA
+    // bearer (OST docs/spec/custom-emoji.md, src/api/custom_emoji.rs).
+    void fetchCustomEmoji(const QString &csaBearer);
     void markRead(const QString &conversationId, const QString &lastMessageId, const QString &lastClientMessageId);
     // One Activity entry read (its own "isread", which the feed's consumption horizon does not
     // change): what Teams does when the entry is opened (OST src/api/activity.rs mark_item_read).
@@ -126,6 +129,7 @@ signals:
     void presenceEndpointRegistered();
     void readHorizonsFetched(const QString &conversationId, const QJsonObject &response);
     void threadMembersFetched(const QString &threadId, const QJsonObject &response);
+    void customEmojiFetched(const QJsonObject &response);
     // httpStatus is 0 for network errors.
     void errorOccurred(const QString &context, int httpStatus, const QString &message);
 
