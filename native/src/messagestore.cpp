@@ -143,7 +143,7 @@ MessageStore::MessageStore(const QString &path) : m_path(path), m_connection(QSt
     }
     // The account's messages: readable by the user only (the journal files take the same rights).
     QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
-    exec(QStringLiteral("PRAGMA journal_mode = WAL")); // readers (omateams --thread) beside the writer
+    exec(QStringLiteral("PRAGMA journal_mode = WAL")); // a reader process can read beside the writer
     exec(QStringLiteral("PRAGMA synchronous = NORMAL"));
     QSqlQuery version(QSqlDatabase::database(m_connection));
     const int schema = version.exec(QStringLiteral("PRAGMA user_version")) && version.next() ? version.value(0).toInt() : 0;
