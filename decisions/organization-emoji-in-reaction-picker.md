@@ -12,3 +12,7 @@ The picker searched Teams' bundled list only, so an organization's own emoji cou
 - **Quick reactions.** They count toward the learned row like Teams' emoji (amending `learned-quick-reactions`, where they did not), and one in the row is drawn from its key alone, as Teams does, so it shows before the list arrives. The row has five slots; Teams' fifth default, sad, starts the fifth.
 - **Pictures.** The picker draws the still picture (`imgt2`), so an open picker never animates; it downloads only for the cells on screen, through the media cache.
 - **Search field.** In the compact row it is just wide enough for "Find", with slim padding.
+
+## Amended 2026-12-02
+
+The search in the compact row has no word in it: an empty box as wide as a quick reaction. Typing shows what it does.

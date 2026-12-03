@@ -653,6 +653,12 @@ private slots:
         int quickShown = 0;
         for (QQuickItem *c : item("emojiQuick")->childItems()) quickShown += c->isVisible() && c->width() > 0;
         QCOMPARE(quickShown, 5);
+        // The search is an empty box as wide as a quick reaction: no word in it.
+        QVERIFY(search->property("placeholderText").toString().isEmpty());
+        QQuickItem *firstQuick = nullptr;
+        for (QQuickItem *c : item("emojiQuick")->childItems()) if (!firstQuick && c->isVisible() && c->width() > 0) firstQuick = c;
+        QVERIFY(firstQuick);
+        QCOMPARE(search->width(), firstQuick->width());
         QVariantList quick = emojis->quick();
         QStringList quickKeys;
         for (const auto &q : quick) quickKeys << q.toMap().value("key").toString();

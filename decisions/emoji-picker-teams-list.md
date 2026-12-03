@@ -10,3 +10,7 @@ A reaction only shows for other people if it is sent with Teams' own emoticon id
 There is one picker for the window (`EmojiPicker.qml`, `app.pickEmoji`), for the React button, the add-reaction chip and the message box's emoji button. It opens as one small row (the quick reactions of `learned-quick-reactions` and a narrow "Find" field, focused), so a reaction is a short hop from the button: to the right of the React button on every message (the mouse always moves right), above the message box's button (to its right is the text being typed). Typing shows the matches in rows of eight, growing away from the button while the row stays put; names and keywords match, an exact name and shorter names first ("fire" gives 🔥, not 🚒); Enter takes the first, arrows move, Esc closes.
 
 Rejected: a fixed set of emoji (the old six reactions and the composer's 32), showing all categories on open (some 30 emoji every time), and fetching the catalog at run time.
+
+## Amended 2026-12-02
+
+The "Find" word is gone: the search in the compact row is an empty box as wide as a quick reaction (`organization-emoji-in-reaction-picker`).

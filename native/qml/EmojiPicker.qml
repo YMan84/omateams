@@ -70,10 +70,9 @@ QQC2.Popup {
     // One row while nothing is typed; as wide as the matches' grid while searching. Toward the
     // start, the right edge stays at the button as it widens.
     readonly property real compactWidth: quickRow.implicitWidth + theme.smallSpacing + picker.searchWidth + picker.padding * 2
-    // Narrow while nothing is typed (no magnifier: "Find" says it): just room for the word, with slim
-    // padding; it fills the row once searching.
-    readonly property real searchWidth: Math.ceil(findWord.advanceWidth) + (theme.smallSpacing + 2) * 2 + 2
-    TextMetrics { id: findWord; font: search.font; text: search.placeholderText }
+    // While nothing is typed the search is an empty box the size of a quick reaction (no word, no
+    // magnifier: typing shows what it does); it fills the row once searching.
+    readonly property real searchWidth: Math.round(picker.cell * 1.15)
     readonly property real fullWidth: Math.max(picker.compactWidth, picker.cell * 8 + picker.padding * 2 + theme.spacing)
     width: picker.searching ? picker.fullWidth : picker.compactWidth
     x: picker.beside ? (parent ? parent.width + theme.smallSpacing : 0)
@@ -139,7 +138,7 @@ QQC2.Popup {
                 Layout.fillWidth: true
                 Layout.minimumWidth: picker.searchWidth
                 Layout.alignment: Qt.AlignVCenter
-                placeholderText: qsTr("Find")
+                Accessible.name: qsTr("Find an emoji")
                 leftPadding: theme.smallSpacing + 2
                 rightPadding: theme.smallSpacing + 2
                 onTextChanged: {
