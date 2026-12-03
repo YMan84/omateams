@@ -169,6 +169,47 @@ private slots:
         QVERIFY(!out.contains("a=label:main-video")); // the first one was rejected: no label
     }
 
+    void everyAudioAndVideoSectionSaysRtcpRsizeOnce()
+    {
+        // webrtcbin's answer to a Teams renegotiation offer has no a=rtcp-rsize, while its first offer
+        // had it on every section: Teams ended the call with SdpParsingFailure
+        // ("CannotRemoveRtcpCapabilities"). The answer must keep it, and an offer must not get two.
+        const QString answer = sdp({"v=0", "o=- 1 1 IN IP4 0.0.0.0", "s=-", "t=0 0", "a=group:BUNDLE audio0 video1 video2",
+            "m=audio 9 UDP/TLS/RTP/SAVPF 102", "c=IN IP4 0.0.0.0", "a=setup:active", "a=rtcp-mux", "a=mid:audio0", "a=sendrecv",
+            "a=rtpmap:102 OPUS/48000/2", "a=ssrc:111 cname:u@h",
+            "m=video 0 UDP/TLS/RTP/SAVPF 107", "c=IN IP4 0.0.0.0", "a=bundle-only", "a=rtcp-mux", "a=mid:video1", "a=sendrecv",
+            "a=rtpmap:107 H264/90000", "a=ssrc:222 cname:u@h",
+            "m=video 0 UDP/TLS/RTP/SAVPF 107", "c=IN IP4 0.0.0.0", "a=bundle-only", "a=rtcp-mux", "a=mid:video2", "a=sendrecv",
+            "a=rtpmap:107 H264/90000", "a=ssrc:333 cname:u@h"});
+        const RejectedSections rejected{{"4", "m=x-data 9 UDP/TLS/RTP/SAVPF 127 126"}};
+        const auto rsizePerSection = [](const QStringList &out) {
+            QList<int> counts;
+            for (const QString &l : out) {
+                if (l.startsWith(QLatin1String("m="))) counts << 0;
+                else if (l == QLatin1String("a=rtcp-rsize") && !counts.isEmpty()) ++counts.last();
+            }
+            return counts;
+        };
+        const QStringList out = linesOf(toTeams(answer, {kHostCandidate}, rejected));
+        QCOMPARE(rsizePerSection(out), (QList<int>{1, 1, 1, 0})); // the rejected x-data section gets none
+        QCOMPARE(out.value(out.indexOf("m=audio 37465 RTP/SAVP 102") + 1), QStringLiteral("c=IN IP4 192.168.1.138"));
+
+        // webrtcbin's offer already has it: still once per section.
+        QString offer = answer;
+        offer.replace("a=rtcp-mux\r\n", "a=rtcp-mux\r\na=rtcp-rsize\r\n");
+        QCOMPARE(rsizePerSection(linesOf(toTeams(offer, {kHostCandidate}, {}))), (QList<int>{1, 1, 1}));
+    }
+
+    void aSectionWebrtcbinRejectedGetsNoRtcpRsize()
+    {
+        const QString answer = sdp({"v=0", "o=- 1 1 IN IP4 0.0.0.0", "s=-", "t=0 0",
+            "m=audio 9 UDP/TLS/RTP/SAVPF 102", "c=IN IP4 0.0.0.0", "a=rtcp-mux", "a=mid:audio0",
+            "m=video 0 UDP/TLS/RTP/SAVPF 107", "c=IN IP4 1.2.3.4", "a=rtcp-rsize", "a=mid:video1"});
+        const QStringList out = linesOf(toTeams(answer, {kHostCandidate}, {}));
+        QCOMPARE(out.count("a=rtcp-rsize"), 1);
+        QVERIFY(out.indexOf("a=rtcp-rsize") < out.indexOf("m=video 0 RTP/SAVP 107"));
+    }
+
     // --- Teams -> webrtcbin ---------------------------------------------------------------
 
     void theSecureProfileBecomesWhatWebrtcbinReads()

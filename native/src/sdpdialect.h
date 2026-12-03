@@ -13,7 +13,8 @@ namespace SdpDialect {
 using RejectedSections = QList<QPair<QString, QString>>;
 
 // webrtcbin's SDP -> what Teams' media controller reads. A section webrtcbin rejected (port 0,
-// not bundle-only) goes back rejected: port 0, its connection line, mid and a=inactive. `candidates` are our ICE candidates
+// not bundle-only) goes back rejected: port 0, its connection line, mid and a=inactive. Every other audio
+// and video section carries a=rtcp-rsize, offer or answer. `candidates` are our ICE candidates
 // ("candidate:..."), `rejected` the sections of an offer we answer that go back with port 0.
 QString toTeams(const QString &sdp, const QStringList &candidates, const RejectedSections &rejected);
 

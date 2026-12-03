@@ -71,6 +71,12 @@ QString toTeams(const QString &input, const QStringList &candidates, const Rejec
     int videoSections = 0;
     int sectionIndex = -1;
     bool skipping = false;
+    // Every audio and video section says a=rtcp-rsize, in offers and answers alike. webrtcbin
+    // writes it in its offers only, and Teams ends a call whose answer to its renegotiation
+    // drops it ("CannotRemoveRtcpCapabilities", SdpParsingFailure): a session agreed with it
+    // must keep it. Teams' own offers carry it on every section. Written as the section's
+    // first attribute; webrtcbin's own line is dropped so there is one.
+    bool rsizePending = false;
     // Port 9 (Chrome) or 0 with a=bundle-only (webrtcbin's bundled sections): Teams reads
     // both as disabled media, so every section gets the real port.
     static const QRegularExpression mline(QStringLiteral("^m=(\\w+) [09] "));
@@ -79,6 +85,7 @@ QString toTeams(const QString &input, const QStringList &candidates, const Rejec
         if (l.startsWith(QLatin1String("m="))) {
             kind = l.section(QLatin1Char(' '), 0, 0).mid(2);
             if (kind == QLatin1String("video")) ++videoSections;
+            rsizePending = false;
             skipping = sections.value(++sectionIndex).rejected;
             if (skipping) {
                 QStringList f = l.split(QLatin1Char(' '));
@@ -90,6 +97,16 @@ QString toTeams(const QString &input, const QStringList &candidates, const Rejec
             }
             if (!ip.isEmpty()) l.replace(mline, QStringLiteral("m=\\1 %1 ").arg(port));
             l.replace(QLatin1String("UDP/TLS/RTP/SAVPF"), QLatin1String("RTP/SAVP"));
+            rsizePending = kind == QLatin1String("audio") || kind == QLatin1String("video");
+            out << l;
+            continue;
+        }
+        if (rsizePending && l.startsWith(QLatin1String("a="))) {
+            out << QStringLiteral("a=rtcp-rsize");
+            rsizePending = false;
+        }
+        if (l == QLatin1String("a=rtcp-rsize") && (kind == QLatin1String("audio") || kind == QLatin1String("video"))) {
+            continue; // written above
         } else if (l == QLatin1String("a=bundle-only")) {
             continue;
         } else if (!ip.isEmpty() && l == QLatin1String("c=IN IP4 0.0.0.0")) {

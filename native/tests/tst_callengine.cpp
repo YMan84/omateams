@@ -67,6 +67,9 @@ private slots:
         QVERIFY(lines.filter("52.112.227.237").isEmpty()); // Teams' own address is never ours in an answer
         QVERIFY(lines.filter("a=setup:passive").isEmpty()); // we answer as the active DTLS side
         QVERIFY(lines.filter("a=setup:active").size() >= 3);
+        // Teams' offer and our first offer have a=rtcp-rsize on every section; an answer without it
+        // ended the call with SdpParsingFailure ("CannotRemoveRtcpCapabilities").
+        QCOMPARE(answer.split(QStringLiteral("\r\nm="), Qt::SkipEmptyParts).mid(1).filter(QStringLiteral("\r\na=rtcp-rsize\r\n")).size(), 3);
     }
     // We are the answerer (Tommaso called us): Teams offers its video sections receive-only for
     // its side ("recvonly") and the screen section inactive. Our answer must say we send on the
