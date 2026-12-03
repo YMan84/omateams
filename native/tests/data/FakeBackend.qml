@@ -185,6 +185,8 @@ QtObject {
     function sendReply(text) { record("reply:" + text) }
     function sendMessageWithMentions(text, mentions, inThread) { record("send:" + text) }
     function sendAttachments(urls, inThread) {}
+    signal picturesMessageDone(int id, bool sent)
+    function sendWithPictures(text, mentions, pictures, inThread) { return 0 }
     function clipboardHasImage() { return false }
     function stageClipboardImage() { return "" }
     function toggleReaction(id, key) { record("react:" + id + ":" + key) }

@@ -189,6 +189,58 @@ QString textToHtml(const QString &text)
     return html;
 }
 
+QString textToHtmlWithMentions(const QString &text, const QVariantList &mentions, QJsonArray *mentionList)
+{
+    // Each "@Name" becomes a marker of private-use characters, which Markdown, escaping and links
+    // leave alone; after textToHtml each marker becomes its mention span. The longest name wins where
+    // two overlap ("@Bob Smith" over "@Bob").
+    struct Found { qsizetype at, length; QString mri, name; };
+    QList<Found> found;
+    for (const QVariant &v : mentions) {
+        const QVariantMap m = v.toMap();
+        const QString name = m.value(QStringLiteral("name")).toString(), mri = m.value(QStringLiteral("mri")).toString();
+        if (name.isEmpty() || mri.isEmpty()) continue;
+        const QString typed = QLatin1Char('@') + name;
+        for (qsizetype at = text.indexOf(typed); at >= 0; at = text.indexOf(typed, at + typed.size()))
+            found.append({at, typed.size(), mri, name});
+    }
+    std::sort(found.begin(), found.end(), [](const Found &a, const Found &b) { return a.at != b.at ? a.at < b.at : a.length > b.length; });
+    QList<Found> kept;
+    for (const Found &f : std::as_const(found))
+        if (kept.isEmpty() || f.at >= kept.last().at + kept.last().length) kept.append(f);
+    const QChar open(0xF8F0), close(0xF8F1); // inline code and links take their markers from U+E000 up
+    QString marked = text;
+    for (qsizetype k = kept.size() - 1; k >= 0; --k)
+        marked.replace(kept[k].at, kept[k].length, open + QString::number(k) + close);
+
+    QString html = textToHtml(marked);
+    static const QRegularExpression marker(QStringLiteral("\\x{F8F0}(\\d+)\\x{F8F1}"));
+    QString out;
+    qsizetype last = 0;
+    int itemid = 0;
+    for (auto it = marker.globalMatch(html); it.hasNext();) {
+        const auto m = it.next();
+        out += html.mid(last, m.capturedStart() - last);
+        last = m.capturedEnd();
+        const Found &f = kept.value(m.captured(1).toInt());
+        // Inside code (an inline `code` or a code block) the name stays as typed.
+        const QString before = html.left(m.capturedStart());
+        if (before.count(QLatin1String("<code")) > before.count(QLatin1String("</code>"))) {
+            out += (QLatin1Char('@') + f.name).toHtmlEscaped();
+            continue;
+        }
+        out += QStringLiteral("<span itemtype=\"http://schema.skype.com/Mention\" itemscope=\"\" itemid=\"%1\">%2</span>").arg(itemid).arg(f.name.toHtmlEscaped());
+        if (mentionList)
+            mentionList->append(QJsonObject{{QStringLiteral("@type"), QStringLiteral("http://schema.skype.com/Mention")},
+                                            {QStringLiteral("itemid"), itemid},
+                                            {QStringLiteral("mri"), f.mri},
+                                            {QStringLiteral("mentionType"), QStringLiteral("person")},
+                                            {QStringLiteral("displayName"), f.name}});
+        ++itemid;
+    }
+    return out + html.mid(last);
+}
+
 // A link marker inside the plain text: one private-use character per <a href> found.
 constexpr char16_t kLinkMarkerBase = 0xE000;
 // An organization's own emoji inside the text: one private-use character per emoji found.

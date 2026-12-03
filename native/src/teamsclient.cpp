@@ -164,7 +164,7 @@ void TeamsClient::fetchHistoryPage(const QString &conversationId, qint64 beforeM
 }
 
 void TeamsClient::sendMessage(const QString &conversationId, const QString &html, const QString &displayName,
-                              const QString &replyToId, const QJsonObject &properties)
+                              const QString &replyToId, const QJsonObject &properties, const QStringList &amsReferences)
 {
     // purple-teams: teams_send_message(). A channel reply goes to "<channel>;messageid=<post id>",
     // the same form as the conversationLink of replies.
@@ -177,6 +177,8 @@ void TeamsClient::sendMessage(const QString &conversationId, const QString &html
     body.insert(QStringLiteral("contenttype"), QStringLiteral("text"));
     body.insert(QStringLiteral("imdisplayname"), displayName);
     if (!properties.isEmpty()) body.insert(QStringLiteral("properties"), properties);
+    // Teams lists a message's pasted pictures here (OST src/api/outbox.rs, desktop/src/backend.rs send_rich_media).
+    if (!amsReferences.isEmpty()) body.insert(QStringLiteral("amsreferences"), QJsonArray::fromStringList(amsReferences));
     chatSend(QStringLiteral("send"), "POST", chatUrl(QStringLiteral("/v1/users/ME/conversations/%1/messages").arg(enc)), body,
              [this, conversationId](const QJsonDocument &, QNetworkReply *) { emit messageSent(conversationId); });
 }
@@ -441,10 +443,14 @@ void TeamsClient::createChat(const QStringList &memberMris, const QString &selfM
              });
 }
 
-void TeamsClient::sendImage(const QString &conversationId, const QByteArray &data, const QString &fileName,
-                            const QString &displayName, const QString &replyToId)
+void TeamsClient::uploadImage(const QString &conversationId, const QByteArray &data, const QString &fileName,
+                              std::function<void(const QString &objectId)> done)
 {
-    if (!canFetch() || m_tokens.skypeToken.isEmpty()) { emit errorOccurred(QStringLiteral("image"), 0, QStringLiteral("missing skypetoken")); return; }
+    if (!canFetch() || m_tokens.skypeToken.isEmpty()) {
+        emit errorOccurred(QStringLiteral("image"), 0, QStringLiteral("missing skypetoken"));
+        done(QString());
+        return;
+    }
     const QByteArray auth = "skype_token " + m_tokens.skypeToken.toUtf8();
     const QString base = m_hosts.media + QStringLiteral("/v1/objects/");
 
@@ -465,6 +471,7 @@ void TeamsClient::sendImage(const QString &conversationId, const QByteArray &dat
         if (reply->error() != QNetworkReply::NoError || id.isEmpty()) {
             emit imageUploading(false);
             emit errorOccurred(QStringLiteral("image"), reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), reply->errorString());
+            done(QString());
             return;
         }
         QNetworkRequest put{QUrl(base + QString::fromLatin1(QUrl::toPercentEncoding(id)) + QStringLiteral("/content/imgpsh"))};
@@ -478,16 +485,17 @@ void TeamsClient::sendImage(const QString &conversationId, const QByteArray &dat
             emit imageUploading(false);
             if (upload->error() != QNetworkReply::NoError) {
                 emit errorOccurred(QStringLiteral("image"), upload->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), upload->errorString());
+                done(QString());
                 return;
             }
-            // purple-teams: teams_conversation_send_image_part2_cb()
-            const QString url = QStringLiteral("https://as-api.asm.skype.com/v1/objects/%1/views/imgo").arg(QString::fromLatin1(QUrl::toPercentEncoding(id)));
-            const QString html = QStringLiteral("<p><img itemscope=\"image\" style=\"vertical-align:bottom\" src=\"%1\" alt=\"image\" "
-                                                "itemtype=\"http://schema.skype.com/AMSImage\" height=\"250\" id=\"%2\" itemid=\"%2\" "
-                                                "href=\"%1\" target-src=\"%1\"></p>").arg(url, id.toHtmlEscaped());
-            sendMessage(conversationId, html, displayName, replyToId);
+            done(id);
         });
     });
+}
+
+QString TeamsClient::imageViewUrl(const QString &objectId)
+{
+    return QStringLiteral("https://as-api.asm.skype.com/v1/objects/%1/views/imgo").arg(QString::fromLatin1(QUrl::toPercentEncoding(objectId)));
 }
 
 void TeamsClient::fetchReadHorizons(const QString &conversationId)

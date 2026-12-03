@@ -88,6 +88,8 @@ add_library(omateams_core STATIC
     src/statecache.h
     src/teamsclient.cpp
     src/teamsclient.h
+    src/picturemessage.cpp
+    src/picturemessage.h
     src/models.cpp
     src/models.h
     src/preferences.cpp

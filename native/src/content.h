@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 #include <QStringList>
@@ -32,6 +33,12 @@ QString htmlToText(const QString &html);
 // **bold**, *italic* or _italic_, ~~strike~~, `code`, ``` code blocks ```, "- " and "1. " lists and
 // "> " quotes; everything else is text (escaped), one <p> with <br> for the line breaks.
 QString textToHtml(const QString &text);
+// textToHtml, with every "@Name" of a person picked in the message box (`mentions`: [{mri, name}])
+// written as Teams' mention (a span with itemtype .../Mention and itemid N, the name without "@"),
+// and `mentionList` given properties.mentions' entries, one per span in order: {"@type", itemid, mri,
+// mentionType "person", displayName} (OST docs/spec/messages-and-composer.md, as Teams sends them).
+// An "@Name" inside code stays text and is no mention.
+QString textToHtmlWithMentions(const QString &text, const QVariantList &mentions, QJsonArray *mentionList);
 // A code block as Teams sends it (the CodeBlockEditor paragraph and <pre class="language-…"><code>),
 // `language` one of Teams' ids or an alias ("py", "sh"), plain text otherwise.
 QString codeBlockHtml(const QString &code, const QString &language = {});

@@ -10,7 +10,8 @@ import OmaTeams
 // puts the selected lines in a code block, or starts an empty one. The text is plain with
 // Markdown (content.h textToHtml): code blocks, `code` and web addresses are colored as they will
 // be sent (MarkdownHighlighter). Files dropped, picked or pasted wait above the field as
-// attachments, and go with Enter (or are removed).
+// attachments, and go with Enter (or are removed). Pictures go in the same message as the text,
+// after it; while they upload the box keeps everything, and keeps it when an upload fails.
 ColumnLayout {
     id: composer
     property alias placeholderText: input.placeholderText
@@ -50,21 +51,45 @@ ColumnLayout {
         input.forceActiveFocus()
     }
 
+    // The number of the text-and-pictures message on its way (backend.sendWithPictures), 0 when none.
+    property int pendingSend: 0
+    readonly property bool sending: pendingSend > 0
+
     function submit() {
+        if (sending) return
         const text = input.text
         const hasText = text.trim().length > 0
         if (!hasText && attachments.length === 0) return
-        // The text goes first, then the attachments: one message each, as before.
+        const pictures = attachments.filter(a => a.image)
+        if (pictures.length > 0) {
+            // The text and the pictures as one message, as Teams sends a pasted picture; the box
+            // is cleared when it is on its way (finishSend), and kept when it cannot be sent.
+            pendingSend = backend.sendWithPictures(hasText ? text : "", hasText ? mentions : [], pictures.map(a => a.url), inThread)
+            return
+        }
         if (hasText) {
             if (mentions.length > 0) backend.sendMessageWithMentions(text, mentions, inThread)
             else composer.send(text)
         }
-        if (attachments.length > 0) {
-            backend.sendAttachments(attachments.map(a => a.url), inThread)
-            attachments = []
-        }
+        finishSend()
+    }
+
+    // The message went: the other files follow it (one message each), and the box is emptied.
+    function finishSend() {
+        const files = attachments.filter(a => !a.image)
+        if (files.length > 0) backend.sendAttachments(files.map(a => a.url), inThread)
+        attachments = []
         mentions = []
         input.clear()
+    }
+
+    Connections {
+        target: backend
+        function onPicturesMessageDone(id, sent) {
+            if (id !== composer.pendingSend) return
+            composer.pendingSend = 0
+            if (sent) composer.finishSend()
+        }
     }
 
     // "@" plus what follows it up to the cursor, or null when not writing a mention.
@@ -107,12 +132,21 @@ ColumnLayout {
     // Where the attachments would go: another chat or thread drops them, so a file staged
     // for one conversation is never sent to another.
     property string target: ""
-    onTargetChanged: attachments = []
+    onTargetChanged: {
+        // A message on its way still goes where it was written; what it carries leaves the box.
+        if (sending) {
+            pendingSend = 0
+            mentions = []
+            input.clear()
+        }
+        attachments = []
+    }
 
     // Attachments waiting for Enter: [{url, name, image}].
     property var attachments: []
 
     function addFiles(urls) {
+        if (sending) return
         const added = []
         for (const u of urls) {
             const url = u.toString()
@@ -169,6 +203,7 @@ ColumnLayout {
                         glyphSize: theme.smallTextSize
                         tint: theme.dim
                         tip: qsTr("Remove")
+                        enabled: !composer.sending
                         onClicked: composer.removeAttachment(chip.index)
                     }
                 }
@@ -242,6 +277,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.maximumHeight: theme.textSize * 12
                 framed: false
+                readOnly: composer.sending
                 onTextChanged: {
                     if (text.length > 0) backend.userTyping()
                     composer.refreshMentions()
@@ -258,7 +294,7 @@ ColumnLayout {
                 }
                 Keys.onEscapePressed: event => {
                     if (mentionPopup.opened) mentionPopup.close()
-                    else if (composer.attachments.length > 0) composer.attachments = []
+                    else if (composer.attachments.length > 0 && !composer.sending) composer.attachments = []
                     else event.accepted = false
                 }
                 Keys.onEnterPressed: event => composer.submit()
@@ -302,7 +338,7 @@ ColumnLayout {
                 glyph: "attach"
                 tip: qsTr("Attach (pictures can also be pasted with Ctrl+V)")
                 tint: theme.dim
-                enabled: composer.enabled && !backend.uploading
+                enabled: composer.enabled && !backend.uploading && !composer.sending
                 onClicked: attachMenu.popup()
                 PopupMenu {
                     id: attachMenu
@@ -344,7 +380,7 @@ ColumnLayout {
                 glyph: "send"
                 tip: qsTr("Send")
                 tint: theme.accent
-                enabled: input.text.trim().length > 0 || composer.attachments.length > 0
+                enabled: !composer.sending && (input.text.trim().length > 0 || composer.attachments.length > 0)
                 onClicked: composer.submit()
             }
         }

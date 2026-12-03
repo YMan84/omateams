@@ -8,7 +8,7 @@ Start here. OmaTeams is a personal fork of Kollega (`fork-of-kollega`): a native
 - `native/src/main.cpp`: start-up and nothing else: the file log, the single-instance hand-over, the context properties, the tray wiring, raising the window.
 - `native/src/backend.*`: `Backend`, the one object QML talks to; it owns the clients, models, stores and timers and holds the state machine (`context/sign-in.md`, `context/connection.md`).
 - `native/src/oauth.*`, `websignin.*`, `signinhelper.*`, `native/signin/`: sign-in and tokens (`context/sign-in.md`).
-- `native/src/teamsclient.*`, `trouter.*`, `trouterframes.*`, `connection.*`, `fileuploader.*`: the Teams services, the push channel, the connection status and file upload through Microsoft Graph (`context/connection.md`).
+- `native/src/teamsclient.*`, `trouter.*`, `trouterframes.*`, `connection.*`, `fileuploader.*`, `picturemessage.*`: the Teams services, the push channel, the connection status and file upload through Microsoft Graph (`context/connection.md`).
 - `native/src/instance.*`, `chatrows.*`, `desktopintegration.*`, `native/data/omateams.notifyrc`: one window per user, the launcher's chat list, tray and start at login, notifications (`context/desktop-integration.md`).
 - `native/src/content.*`, `chatparser.*`, `markdownhighlighter.*`: Teams HTML and chat service JSON to what the window shows, and the message box's highlighting (`context/messages.md`, `context/conversations.md`).
 - `native/src/models.*`, `statecache.*`, `chatexclusions.*`: the list models, the saved chat list's JSON format, and the chats we cannot use (`context/conversations.md`).

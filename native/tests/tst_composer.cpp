@@ -30,6 +30,7 @@ public:
     void setMembers(const QVariantList &list) { members = list; emit currentMembersChanged(); }
 signals:
     void currentMembersChanged();
+    void picturesMessageDone(int id, bool sent);
 public:
 
     Q_INVOKABLE void userTyping() {}
@@ -42,8 +43,16 @@ public:
         calls << QStringLiteral("attachments(%1;%2)").arg(list.join(','), inThread ? "thread" : "chat");
     }
     Q_INVOKABLE void sendMessageWithMentions(const QString &text, const QVariantList &, bool) { calls << "mentions:" + text; }
+    Q_INVOKABLE int sendWithPictures(const QString &text, const QVariantList &mentions, const QVariantList &pictures, bool inThread)
+    {
+        QStringList list;
+        for (const QVariant &u : pictures) list << u.toString();
+        calls << QStringLiteral("pictures(%1;%2;%3;%4 mentions)").arg(text, list.join(','), inThread ? "thread" : "chat").arg(mentions.size());
+        return nextPictureMessage;
+    }
 
     bool hasImage = false;
+    int nextPictureMessage = 7; // what sendWithPictures answers; 0: it could not start
     QStringList calls; // what the composer asked the backend to do, in order
 };
 
@@ -86,6 +95,7 @@ private slots:
     {
         backend.calls.clear();
         backend.hasImage = false;
+        backend.nextPictureMessage = 7;
         composer = qobject_cast<QQuickItem *>(component->create());
         QVERIFY(composer);
         composer->setParentItem(window.contentItem());
@@ -260,14 +270,94 @@ private slots:
 
     // --- sending ----------------------------------------------------------------------------
 
-    void enterWithOnlyAttachmentsSendsThem()
+    void enterWithOnlyFilesSendsThem()
     {
-        add({"file:///a/1.txt", "file:///a/2.png"});
+        add({"file:///a/1.txt", "file:///a/2.pdf"});
         QSignalSpy sent(composer, SIGNAL(send(QString)));
         QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
         QCOMPARE(sent.count(), 0); // no text, no message
-        QCOMPARE(backend.calls, QStringList{"attachments(file:///a/1.txt,file:///a/2.png;chat)"});
+        QCOMPARE(backend.calls, QStringList{"attachments(file:///a/1.txt,file:///a/2.pdf;chat)"});
         QCOMPARE(attachments().size(), 0);
+    }
+
+    // Teams sends text and a pasted picture as one message: so does the box, the pictures after the text.
+    void textAndPicturesGoAsOneMessage()
+    {
+        add({"file:///a/1.png", "file:///a/notes.txt", "file:///a/2.jpg"});
+        typeInto("look at these");
+        QSignalSpy sent(composer, SIGNAL(send(QString)));
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(sent.count(), 0); // not a message of its own
+        QCOMPARE(backend.calls, QStringList{"pictures(look at these;file:///a/1.png,file:///a/2.jpg;chat;0 mentions)"});
+        // Until it is on its way the box keeps everything, and Enter does not send it twice.
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("look at these"));
+        QCOMPARE(attachments().size(), 3);
+        QVERIFY(composer->property("sending").toBool());
+        QVERIFY(input()->property("readOnly").toBool());
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(backend.calls.size(), 1);
+        emit backend.picturesMessageDone(6, true); // another send's: not this box's
+        QCOMPARE(attachments().size(), 3);
+        // Sent: the other files follow, and the box is emptied.
+        emit backend.picturesMessageDone(7, true);
+        QCOMPARE(backend.calls, (QStringList{"pictures(look at these;file:///a/1.png,file:///a/2.jpg;chat;0 mentions)", "attachments(file:///a/notes.txt;chat)"}));
+        QCOMPARE(input()->property("text").toString(), QString());
+        QCOMPARE(attachments().size(), 0);
+        QVERIFY(!composer->property("sending").toBool());
+    }
+
+    void onlyPicturesGoAsOneMessageWithoutText()
+    {
+        add({"file:///a/1.png", "file:///a/2.png"});
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(backend.calls, QStringList{"pictures(;file:///a/1.png,file:///a/2.png;chat;0 mentions)"});
+    }
+
+    void mentionsGoWithThePictures()
+    {
+        composer->setProperty("mentions", QVariantList{QVariantMap{{"mri", "8:orgid:bob"}, {"name", "Bob Smith"}}});
+        add({"file:///a/1.png"});
+        typeInto("@Bob Smith see");
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(backend.calls, QStringList{"pictures(@Bob Smith see;file:///a/1.png;chat;1 mentions)"});
+    }
+
+    void whatCouldNotBeSentStaysInTheBox()
+    {
+        add({"file:///a/1.png"});
+        typeInto("hello");
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        emit backend.picturesMessageDone(7, false); // an upload failed
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("hello"));
+        QCOMPARE(attachments().size(), 1);
+        QVERIFY(!composer->property("sending").toBool()); // Enter tries again
+        backend.nextPictureMessage = 0; // a picture that cannot be read: it does not even start
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(input()->property("text").toString(), QStringLiteral("hello"));
+        QCOMPARE(attachments().size(), 1);
+        QVERIFY(!composer->property("sending").toBool());
+    }
+
+    void inAThreadThePicturesGoToTheThread()
+    {
+        composer->setProperty("inThread", true);
+        add({"file:///a/1.png"});
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        QCOMPARE(backend.calls, QStringList{"pictures(;file:///a/1.png;thread;0 mentions)"});
+    }
+
+    void leavingTheChatWhilePicturesUploadEmptiesTheBox()
+    {
+        composer->setProperty("target", "chat-a");
+        add({"file:///a/1.png"});
+        typeInto("hello");
+        QVERIFY(QMetaObject::invokeMethod(composer, "submit"));
+        composer->setProperty("target", "chat-b"); // the message still goes to chat-a
+        QCOMPARE(input()->property("text").toString(), QString());
+        QCOMPARE(attachments().size(), 0);
+        QVERIFY(!composer->property("sending").toBool());
+        emit backend.picturesMessageDone(7, true);
+        QCOMPARE(backend.calls.size(), 1); // nothing more from chat-b's box
     }
 
     void textGoesFirstThenTheAttachments()

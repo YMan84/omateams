@@ -4,6 +4,7 @@
 #include "chatrows.h"
 #include "connection.h"
 #include "content.h"
+#include "picturemessage.h"
 #include "demo.h"
 #include "mediadevices.h"
 #include "statecache.h"
@@ -1347,49 +1348,10 @@ void Backend::handleEvent(const QJsonObject &event)
     }
 }
 
-namespace {
-constexpr qint64 kMaxImageUploadBytes = 20 * 1024 * 1024;
-}
-
-void Backend::sendImageData(const QByteArray &data, const QString &fileName, bool inThread)
-{
-    if (m_currentConversationId.isEmpty() || data.isEmpty()) return;
-    if (data.size() > kMaxImageUploadBytes) {
-        setError(tr("Picture too large (20 MB at most)."));
-        return;
-    }
-    m_client.sendImage(m_currentConversationId, data, fileName, m_selfDisplayName, inThread ? m_currentThreadId : QString());
-}
-
-void Backend::sendImageFile(const QUrl &file, bool inThread)
-{
-    QFile f(file.toLocalFile());
-    if (!f.open(QIODevice::ReadOnly)) {
-        setError(tr("Cannot read %1").arg(file.toLocalFile()));
-        return;
-    }
-    if (f.size() > kMaxImageUploadBytes) {
-        setError(tr("Picture too large (20 MB at most)."));
-        return;
-    }
-    sendImageData(f.readAll(), QFileInfo(f).fileName(), inThread);
-}
-
 bool Backend::clipboardHasImage() const
 {
     const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
     return mime && mime->hasImage();
-}
-
-void Backend::sendClipboardImage(bool inThread)
-{
-    const QImage image = QGuiApplication::clipboard()->image();
-    if (image.isNull()) return;
-    QByteArray png;
-    QBuffer buffer(&png);
-    buffer.open(QIODevice::WriteOnly);
-    image.save(&buffer, "PNG");
-    sendImageData(png, QStringLiteral("image.png"), inThread);
 }
 
 void Backend::sendFile(const QUrl &file, bool inThread)
@@ -1450,14 +1412,9 @@ void Backend::selectDevice(const QString &kind, const QString &id)
 
 void Backend::sendAttachments(const QVariantList &urls, bool inThread)
 {
-    static const QSet<QString> pictures{QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("gif"),
-                                        QStringLiteral("webp"), QStringLiteral("bmp")};
     for (const QVariant &v : urls) {
         const QUrl url = v.toUrl();
-        if (!url.isLocalFile()) continue;
-        // Pictures go inline, the other files through OneDrive/SharePoint, one after the other.
-        if (pictures.contains(QFileInfo(url.toLocalFile()).suffix().toLower())) sendImageFile(url, inThread);
-        else sendFile(url, inThread);
+        if (url.isLocalFile()) sendFile(url, inThread);
     }
 }
 
@@ -1743,26 +1700,61 @@ void Backend::sendMessageWithMentions(const QString &text, const QVariantList &m
 {
     if (m_currentConversationId.isEmpty() || text.trimmed().isEmpty()) return;
     if (inThread && m_currentThreadId.isEmpty()) return;
-    // Teams: "<at id=\"N\">Name</at>" in the HTML, properties.mentions (JSON string) with the MRIs.
-    QString html = text.trimmed().toHtmlEscaped();
-    QJsonArray mentionList;
-    int id = 0;
-    for (const QVariant &v : mentions) {
-        const QVariantMap m = v.toMap();
-        const QString name = m.value(QStringLiteral("name")).toString().toHtmlEscaped();
-        const QString mri = m.value(QStringLiteral("mri")).toString();
-        if (name.isEmpty() || mri.isEmpty() || !html.contains(QLatin1Char('@') + name)) continue;
-        html.replace(QLatin1Char('@') + name, QStringLiteral("<at id=\"%1\">%2</at>").arg(id).arg(name));
-        mentionList.append(QJsonObject{{QStringLiteral("id"), id}, {QStringLiteral("mri"), mri},
-                                       {QStringLiteral("mentionType"), QStringLiteral("person")}, {QStringLiteral("displayName"), name}});
-        ++id;
-    }
-    html.replace(QLatin1Char('\n'), QStringLiteral("<br>"));
     QJsonObject properties;
-    if (!mentionList.isEmpty())
-        properties.insert(QStringLiteral("mentions"), QString::fromUtf8(QJsonDocument(mentionList).toJson(QJsonDocument::Compact)));
-    m_client.sendMessage(m_currentConversationId, takeQuote(inThread) + QStringLiteral("<p>%1</p>").arg(html), m_selfDisplayName,
+    const QString html = mentionsHtml(text, mentions, &properties);
+    m_client.sendMessage(m_currentConversationId, takeQuote(inThread) + html, m_selfDisplayName,
                          inThread ? m_currentThreadId : QString(), properties);
+}
+
+int Backend::sendWithPictures(const QString &text, const QVariantList &mentions, const QVariantList &pictures, bool inThread)
+{
+    if (m_currentConversationId.isEmpty() || (inThread && m_currentThreadId.isEmpty())) return 0;
+    QStringList files;
+    for (const QVariant &v : pictures)
+        if (v.toUrl().isLocalFile()) files << v.toUrl().toLocalFile();
+    auto *sender = new PictureMessage(&m_client, files, this);
+    if (const QString problem = sender->prepare(); !problem.isEmpty()) {
+        delete sender;
+        setError(problem);
+        return 0;
+    }
+    PictureMessage::Message message;
+    message.conversationId = m_currentConversationId;
+    message.replyToId = inThread ? m_currentThreadId : QString();
+    message.displayName = m_selfDisplayName;
+    // The quote goes with this message; it comes back above the box if nothing is sent.
+    const PendingQuote quote = inThread ? m_threadQuote : m_quote;
+    message.bodyHtml = takeQuote(inThread);
+    if (!text.trimmed().isEmpty()) message.bodyHtml += mentions.isEmpty() ? textToHtml(text) : mentionsHtml(text, mentions, &message.properties);
+    sender->setMessage(message);
+    const int id = ++m_lastPictureMessage;
+    connect(sender, &PictureMessage::finished, this, [this, sender, id, quote, message, inThread](bool sent, const QString &error) {
+        sender->deleteLater();
+        if (!sent) {
+            if (!error.isEmpty()) setError(error);
+            PendingQuote &now = inThread ? m_threadQuote : m_quote;
+            const bool samePlace = message.conversationId == m_currentConversationId && (!inThread || message.replyToId == m_currentThreadId);
+            if (!quote.isEmpty() && now.isEmpty() && samePlace) {
+                now = quote;
+                if (inThread) emit threadQuoteChanged();
+                else emit quoteChanged();
+            }
+        }
+        emit picturesMessageDone(id, sent);
+    });
+    // Started from the event loop, so picturesMessageDone never comes before the caller has the number.
+    QMetaObject::invokeMethod(sender, &PictureMessage::start, Qt::QueuedConnection);
+    return id;
+}
+
+QString Backend::mentionsHtml(const QString &text, const QVariantList &mentions, QJsonObject *properties) const
+{
+    // The Markdown of any message, the mentions as Teams writes them; properties.mentions is a JSON string.
+    QJsonArray mentionList;
+    const QString html = textToHtmlWithMentions(text, mentions, &mentionList);
+    if (!mentionList.isEmpty())
+        properties->insert(QStringLiteral("mentions"), QString::fromUtf8(QJsonDocument(mentionList).toJson(QJsonDocument::Compact)));
+    return html;
 }
 
 void Backend::handleActivity(const QJsonArray &arr)

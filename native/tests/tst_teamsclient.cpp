@@ -2,6 +2,7 @@
 // what it sends (method, path, query, headers, body) and what it emits for the answers.
 #include "fakeserver.h"
 #include "teamsclient.h"
+#include "picturemessage.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -10,6 +11,9 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QUrlQuery>
+#include <QImage>
+#include <QTemporaryDir>
+#include <QFileInfo>
 #include <QtTest>
 
 namespace {
@@ -585,15 +589,15 @@ private slots:
 
     // --- pictures -------------------------------------------------------------------------
 
-    void sendingAPictureCreatesUploadsAndThenPostsTheMessage()
+    void uploadingAPictureCreatesTheObjectThenPutsTheBytes()
     {
         server.respond = [](const Request &) { return QByteArray(R"({"id":"0-eu-d1-xyz"})"); };
         QSignalSpy busy(&client, &TeamsClient::imageUploading);
-        QSignalSpy sent(&client, &TeamsClient::messageSent);
         const QByteArray picture("\x89PNG-bytes", 10);
-        client.sendImage("19:a@thread.v2", picture, "pic.png", "Me");
-        QVERIFY(server.waitForRequests(3));
-        QVERIFY(sent.wait(2000) || sent.count() == 1);
+        QString uploaded = "none";
+        client.uploadImage("19:a@thread.v2", picture, "pic.png", [&](const QString &id) { uploaded = id; });
+        QTRY_COMPARE(uploaded, QStringLiteral("0-eu-d1-xyz"));
+        QCOMPARE(server.requests.size(), 2); // no message: the caller sends it
 
         const Request &create = server.requests[0];
         QCOMPARE(create.method, QByteArray("POST"));
@@ -608,14 +612,9 @@ private slots:
         QCOMPARE(upload.path(), QStringLiteral("/v1/objects/0-eu-d1-xyz/content/imgpsh"));
         QCOMPARE(upload.headers.value("content-type"), QByteArray("application/octet-stream"));
         QCOMPARE(upload.body, picture);
-
-        const Request &message = server.requests[2];
-        QCOMPARE(message.path(), QStringLiteral("/v1/users/ME/conversations/19%3Aa%40thread.v2/messages"));
-        QVERIFY(message.json().value("content").toString().contains(QStringLiteral("0-eu-d1-xyz/views/imgo")));
         QCOMPARE(busy.count(), 2);
         QCOMPARE(busy[0].at(0).toBool(), true);
         QCOMPARE(busy[1].at(0).toBool(), false);
-        QCOMPARE(sent.count(), 1);
     }
 
     void aFailedPictureCreationStopsThere()
@@ -624,14 +623,16 @@ private slots:
         server.answer = "no";
         QSignalSpy busy(&client, &TeamsClient::imageUploading);
         QSignalSpy errors(&client, &TeamsClient::errorOccurred);
-        client.sendImage("19:a", "x", "pic.png", "Me");
+        QString uploaded = "none";
+        client.uploadImage("19:a", "x", "pic.png", [&](const QString &id) { uploaded = id; });
         QVERIFY(errors.wait(5000));
         QCOMPARE(errors[0].at(0).toString(), QStringLiteral("image"));
         QCOMPARE(errors[0].at(1).toInt(), 500);
+        QCOMPARE(uploaded, QString()); // told it failed
         QCOMPARE(busy.count(), 2);
         QCOMPARE(busy[1].at(0).toBool(), false);
         QTest::qWait(150);
-        QCOMPARE(server.requests.size(), 1); // no upload, no message
+        QCOMPARE(server.requests.size(), 1); // no upload
     }
 
     void aPictureNeedsTheSkypeToken()
@@ -640,10 +641,118 @@ private slots:
         t.skypeToken.clear();
         client.setTokens(t);
         QSignalSpy errors(&client, &TeamsClient::errorOccurred);
-        client.sendImage("19:a", "x", "pic.png", "Me");
+        QString uploaded = "none";
+        client.uploadImage("19:a", "x", "pic.png", [&](const QString &id) { uploaded = id; });
         QCOMPARE(errors.count(), 1);
         QCOMPARE(errors[0].at(2).toString(), QStringLiteral("missing skypetoken"));
+        QCOMPARE(uploaded, QString());
         QTest::qWait(100);
+        QVERIFY(server.requests.isEmpty());
+    }
+
+    void aMessageListsItsPicturesInAmsReferences()
+    {
+        const Request &plain = send([&] { client.sendMessage("19:a", "<p>hi</p>", "Me"); });
+        QVERIFY(!plain.json().contains("amsreferences")); // as before for a message without pictures
+        const Request &withPictures = send([&] { client.sendMessage("19:a", "<p>hi</p>", "Me", {}, {}, {"0-a", "0-b"}); });
+        QCOMPARE(withPictures.json().value("amsreferences").toArray(), (QJsonArray{"0-a", "0-b"}));
+    }
+
+    // --- text with pictures (PictureMessage) ------------------------------------------------
+
+    QString pictureFile(QTemporaryDir &dir, const QString &name, const QSize &size, const char *format)
+    {
+        QImage image(size, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        const QString path = dir.filePath(name);
+        return image.save(path, format) ? path : QString();
+    }
+
+    void textAndPicturesGoAsOneMessageAfterTheUploads()
+    {
+        QTemporaryDir dir;
+        const QString png = pictureFile(dir, "shot.png", QSize(320, 200), "PNG");
+        const QString jpg = pictureFile(dir, "photo.jpg", QSize(64, 48), "JPG");
+        QVERIFY(!png.isEmpty() && !jpg.isEmpty());
+        int objects = 0;
+        server.respond = [&](const Request &r) {
+            return r.method == "POST" && r.path() == "/v1/objects/" ? "{\"id\":\"0-eu-d1-p" + QByteArray::number(++objects) + "\"}" : QByteArray("{}");
+        };
+        PictureMessage message(&client, {png, jpg});
+        QCOMPARE(message.prepare(), QString());
+        message.setMessage({"19:a@thread.v2", "", "Me", "<p>look at these</p>", QJsonObject{{"mentions", "[]"}}});
+        QSignalSpy finished(&message, &PictureMessage::finished);
+        message.start();
+        QVERIFY(server.waitForRequests(5));
+        QTRY_COMPARE(finished.count(), 1);
+        QCOMPARE(finished[0].at(0).toBool(), true);
+
+        // Each picture is uploaded before anything is sent, then one message carries them all.
+        QStringList calls;
+        for (const Request &r : std::as_const(server.requests)) calls << QString::fromLatin1(r.method) + " " + r.path();
+        QCOMPARE(calls, (QStringList{"POST /v1/objects/", "PUT /v1/objects/0-eu-d1-p1/content/imgpsh",
+                                     "POST /v1/objects/", "PUT /v1/objects/0-eu-d1-p2/content/imgpsh",
+                                     "POST /v1/users/ME/conversations/19%3Aa%40thread.v2/messages"}));
+        const QJsonObject body = server.requests[4].json();
+        const QString content = body.value("content").toString();
+        QVERIFY(content.startsWith("<p>look at these</p><p><img "));
+        QVERIFY(content.indexOf("0-eu-d1-p1/views/imgo") < content.indexOf("0-eu-d1-p2/views/imgo")); // in order
+        QVERIFY(content.contains("itemscope=\"png\" data-loading-state=\"success\" data-inline-image=\"true\" data-file-size=\""));
+        QVERIFY(content.contains(R"(width="320" height="200")"));
+        QVERIFY(content.contains(R"(itemscope="jpeg")"));
+        QVERIFY(content.contains(R"(width="64" height="48")"));
+        QVERIFY(content.contains("itemtype=\"http:/" "/schema.skype.com/AMSImage\"")); // not a raw string: moc
+        QCOMPARE(content.count("<img "), 2);
+        QCOMPARE(body.value("amsreferences").toArray(), (QJsonArray{"0-eu-d1-p1", "0-eu-d1-p2"}));
+        QCOMPARE(body.value("properties").toObject().value("mentions").toString(), QStringLiteral("[]"));
+        QCOMPARE(server.requests[1].body.size(), QFileInfo(png).size()); // the file as it is
+    }
+
+    void aPictureReplyGoesIntoTheThread()
+    {
+        QTemporaryDir dir;
+        const QString png = pictureFile(dir, "a.png", QSize(8, 8), "PNG");
+        server.respond = [](const Request &r) { return r.method == "POST" && r.path() == "/v1/objects/" ? QByteArray(R"({"id":"0-x"})") : QByteArray("{}"); };
+        PictureMessage message(&client, {png});
+        QCOMPARE(message.prepare(), QString());
+        message.setMessage({"19:chan@thread.tacv2", "1700000000000", "Me", "", {}});
+        message.start();
+        QVERIFY(server.waitForRequests(3));
+        QCOMPARE(server.requests[2].path(), QStringLiteral("/v1/users/ME/conversations/19%3Achan%40thread.tacv2%3Bmessageid%3D1700000000000/messages"));
+        QVERIFY(server.requests[2].json().value("content").toString().startsWith("<p><img ")); // no text: the picture alone
+    }
+
+    void aFailedUploadSendsNothing()
+    {
+        QTemporaryDir dir;
+        const QString first = pictureFile(dir, "1.png", QSize(8, 8), "PNG");
+        const QString second = pictureFile(dir, "2.png", QSize(8, 8), "PNG");
+        int objects = 0;
+        server.respond = [&](const Request &r) { return r.method == "POST" ? "{\"id\":\"0-n" + QByteArray::number(++objects) + "\"}" : QByteArray("{}"); };
+        server.statusOf = [](const Request &r) { return r.method == "PUT" && r.path().contains("0-n2") ? 500 : 200; }; // the second picture's bytes
+        PictureMessage message(&client, {first, second});
+        QCOMPARE(message.prepare(), QString());
+        message.setMessage({"19:a", "", "Me", "<p>hello</p>", {}});
+        QSignalSpy finished(&message, &PictureMessage::finished);
+        message.start();
+        QTRY_COMPARE(finished.count(), 1);
+        QCOMPARE(finished[0].at(0).toBool(), false);
+        QCOMPARE(finished[0].at(1).toString(), QString()); // the client reported the failed upload
+        QTest::qWait(150);
+        for (const Request &r : std::as_const(server.requests)) QVERIFY2(!r.path().endsWith("/messages"), "a message was sent");
+    }
+
+    void aFileThatIsNotAPictureIsRefusedBeforeAnyUpload()
+    {
+        QTemporaryDir dir;
+        QFile text(dir.filePath("notes.png"));
+        QVERIFY(text.open(QIODevice::WriteOnly));
+        text.write("not a picture");
+        text.close();
+        PictureMessage message(&client, {text.fileName()});
+        QVERIFY(message.prepare().contains("notes.png"));
+        PictureMessage missing(&client, {dir.filePath("gone.png")});
+        QVERIFY(!missing.prepare().isEmpty());
         QVERIFY(server.requests.isEmpty());
     }
 };

@@ -21,6 +21,89 @@ private slots:
         QCOMPARE(textToHtml(QStringLiteral("a <b>\nc ")), QStringLiteral("<p>a &lt;b&gt;<br>c</p>"));
     }
 
+    // --- @mentions, as Teams sends them (OST docs/spec/messages-and-composer.md) ------------
+
+    static QString mentionSpan(int itemid, const QString &nameHtml)
+    {
+        return QStringLiteral("<span itemtype=\"http:/" "/schema.skype.com/Mention\" itemscope=\"\" itemid=\"%1\">%2</span>").arg(itemid).arg(nameHtml);
+    }
+    static QVariantMap person(const QString &mri, const QString &name) { return {{"mri", mri}, {"name", name}}; }
+
+    void aMentionIsTeamsMentionSpanAndEntry()
+    {
+        QJsonArray list;
+        const QString html = textToHtmlWithMentions("hi @Bob Smith", {person("8:orgid:bob", "Bob Smith")}, &list);
+        QCOMPARE(html, "<p>hi " + mentionSpan(0, "Bob Smith") + "</p>");
+        QCOMPARE(list.size(), 1);
+        const QJsonObject entry = list[0].toObject();
+        QCOMPARE(entry.value("@type").toString(), QStringLiteral("http:/" "/schema.skype.com/Mention"));
+        QCOMPARE(entry.value("itemid").toInt(-1), 0);
+        QCOMPARE(entry.value("mri").toString(), QStringLiteral("8:orgid:bob"));
+        QCOMPARE(entry.value("mentionType").toString(), QStringLiteral("person"));
+        QCOMPARE(entry.value("displayName").toString(), QStringLiteral("Bob Smith"));
+        QCOMPARE(entry.keys().size(), 5);
+    }
+
+    void aMessageWithMentionsKeepsItsMarkdown()
+    {
+        QJsonArray list;
+        const QString typed = "**hey** @Bob Smith\n- ask @Ann Lee\n- then *done*";
+        const QString html = textToHtmlWithMentions(typed, {person("8:orgid:bob", "Bob Smith"), person("8:orgid:ann", "Ann Lee")}, &list);
+        QString expected = textToHtml("**hey** NAMEA\n- ask NAMEB\n- then *done*");
+        expected.replace("NAMEA", mentionSpan(0, "Bob Smith")).replace("NAMEB", mentionSpan(1, "Ann Lee"));
+        QCOMPARE(html, expected);
+        QVERIFY(html.contains("<ul>"));
+        QCOMPARE(list.size(), 2);
+        QCOMPARE(list[1].toObject().value("mri").toString(), QStringLiteral("8:orgid:ann")); // itemids follow the text
+        QCOMPARE(list[1].toObject().value("itemid").toInt(), 1);
+    }
+
+    void eachMentionOfAPersonIsItsOwnSpan()
+    {
+        QJsonArray list;
+        const QString html = textToHtmlWithMentions("@Bob and @Bob", {person("8:orgid:bob", "Bob")}, &list);
+        QCOMPARE(html, "<p>" + mentionSpan(0, "Bob") + " and " + mentionSpan(1, "Bob") + "</p>");
+        QCOMPARE(list.size(), 2);
+    }
+
+    void theLongerNameWinsWhereTwoOverlap()
+    {
+        QJsonArray list;
+        const QString html = textToHtmlWithMentions("@Bob Smith", {person("8:orgid:b", "Bob"), person("8:orgid:bs", "Bob Smith")}, &list);
+        QCOMPARE(html, "<p>" + mentionSpan(0, "Bob Smith") + "</p>");
+        QCOMPARE(list.size(), 1);
+        QCOMPARE(list[0].toObject().value("mri").toString(), QStringLiteral("8:orgid:bs"));
+    }
+
+    void aNameIsEscapedInTheHtmlButNotInTheEntry()
+    {
+        QJsonArray list;
+        const QString html = textToHtmlWithMentions("@Tom & <Jerry>", {person("8:orgid:t", "Tom & <Jerry>")}, &list);
+        QCOMPARE(html, "<p>" + mentionSpan(0, "Tom &amp; &lt;Jerry&gt;") + "</p>");
+        QCOMPARE(list[0].toObject().value("displayName").toString(), QStringLiteral("Tom & <Jerry>"));
+    }
+
+    void aNameInsideCodeIsNoMention()
+    {
+        QJsonArray list;
+        const QString inlineCode = textToHtmlWithMentions("see `@Bob` and @Bob", {person("8:orgid:bob", "Bob")}, &list);
+        QCOMPARE(inlineCode, textToHtml("see `@Bob` and NAME").replace("NAME", mentionSpan(0, "Bob")));
+        QCOMPARE(list.size(), 1);
+        QJsonArray none;
+        const QString block = textToHtmlWithMentions("```\nping @Bob\n```", {person("8:orgid:bob", "Bob")}, &none);
+        QVERIFY(block.contains("<code>ping @Bob</code>")); // a code block has a new id each time: compared by its code
+        QVERIFY(!block.contains("schema.skype.com/Mention"));
+        QVERIFY(none.isEmpty());
+    }
+
+    void aPickedPersonNoLongerInTheTextIsNoMention()
+    {
+        QJsonArray list;
+        QCOMPARE(textToHtmlWithMentions("hello there", {person("8:orgid:bob", "Bob")}, &list), textToHtml("hello there"));
+        QVERIFY(list.isEmpty());
+        QCOMPARE(textToHtmlWithMentions("hi @Bob", {}, &list), textToHtml("hi @Bob"));
+    }
+
     void parseContentSwapsTeamsEmojiForTheirAlt()
     {
         const ParsedContent p = parseContent(QStringLiteral(

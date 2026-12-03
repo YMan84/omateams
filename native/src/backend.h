@@ -212,6 +212,10 @@ public:
     QVariantList currentMembers() const;
     // mentions: [{mri, name}] of the "@Name" occurrences in text; inThread: channel reply.
     Q_INVOKABLE void sendMessageWithMentions(const QString &text, const QVariantList &mentions, bool inThread);
+    // The text (with its mentions, may be empty) and pictures (file URLs) as one message, the pictures
+    // after the text (PictureMessage). Returns the send's number for picturesMessageDone, or 0 when it
+    // could not start (the error line says why): the message box then keeps what was in it.
+    Q_INVOKABLE int sendWithPictures(const QString &text, const QVariantList &mentions, const QVariantList &pictures, bool inThread);
     // Loads the previous history page of the open conversation (scrolling up).
     Q_INVOKABLE void loadOlder();
     // Jump to a message (a Ctrl+F hit): the view shows the stretch of history around it, from the
@@ -252,14 +256,11 @@ public:
     Q_INVOKABLE void searchPeople(const QString &text);
     // Opens the one-to-one chat with this person, creating it if needed.
     Q_INVOKABLE void startChatWith(const QString &mri, const QString &name);
-    // Images: a file chosen by the user, or the picture in the clipboard (Ctrl+V).
-    // inThread: send as a reply in the open channel thread.
-    Q_INVOKABLE void sendImageFile(const QUrl &file, bool inThread);
+    // A picture in the clipboard (Ctrl+V in the message box stages it with stageClipboardImage).
     Q_INVOKABLE bool clipboardHasImage() const;
-    Q_INVOKABLE void sendClipboardImage(bool inThread);
     // Any file: uploaded to OneDrive / the channel's SharePoint folder and shared as Teams does.
     Q_INVOKABLE void sendFile(const QUrl &file, bool inThread);
-    // The attachments staged in the composer, sent together: pictures inline, other files
+    // Files staged in the composer that are not pictures (those go with sendWithPictures), sent
     // through OneDrive/SharePoint one after the other. `urls`: file URLs.
     // The devices of a kind ("audioInput", "audioOutput", "camera") for the settings page: a list of
     // {id, name} whose first entry is the system default (id ""), the choice kept in the settings
@@ -351,6 +352,8 @@ signals:
     void activityChanged();
     void quoteChanged();
     void threadQuoteChanged();
+    // A sendWithPictures send ended: sent, or nothing went out (the message box keeps it).
+    void picturesMessageDone(int id, bool sent);
     void messageResultsChanged();
     void chatFilterChanged();
     void chatHitsChanged();
@@ -554,7 +557,9 @@ private:
     int m_idleTimeoutId = 0;
     bool m_reportedActive = false;
     int m_unreadCount = 0;
-    void sendImageData(const QByteArray &data, const QString &fileName, bool inThread);
+    // The typed text as HTML (Markdown) with each "@Name" as Teams' mention, and properties.mentions with the MRIs.
+    QString mentionsHtml(const QString &text, const QVariantList &mentions, QJsonObject *properties) const;
+    int m_lastPictureMessage = 0;
     CalendarModel m_calendar;
     AvatarCache m_avatars;
     QTimer m_avatarBatch;  // many pictures arrive together: one refresh for a batch

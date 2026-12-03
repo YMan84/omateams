@@ -58,9 +58,11 @@ public:
     // A page of `pageSize` messages older than `beforeMs` (0: the newest) for the "Keep full history"
     // crawl: answered with historyPageFetched, failing as "history".
     void fetchHistoryPage(const QString &conversationId, qint64 beforeMs, int pageSize);
-    // With replyToId (channels): a reply in the thread of that post.
+    // With replyToId (channels): a reply in the thread of that post. amsReferences: the media service
+    // objects the message shows (its uploaded pictures), sent as Teams' "amsreferences".
     void sendMessage(const QString &conversationId, const QString &html, const QString &displayName,
-                     const QString &replyToId = QString(), const QJsonObject &properties = QJsonObject());
+                     const QString &replyToId = QString(), const QJsonObject &properties = QJsonObject(),
+                     const QStringList &amsReferences = QStringList());
     // Chats with their members, and teams with their channels, in one call (chat service
     // aggregator). `csaBearer` is an access token for https://chatsvcagg.teams.microsoft.com.
     void fetchChatsAndTeams(const QString &csaBearer);
@@ -88,10 +90,13 @@ public:
     void searchUsers(const QString &text, const QString &spacesBearer);
     // New chat with these people (purple-teams: teams_initiate_chat()).
     void createChat(const QStringList &memberMris, const QString &selfMri, bool oneToOne);
-    // Uploads an image to the media service and sends it as a message (purple-teams:
-    // teams_conversation_send_image()). replyToId: channel thread, as in sendMessage().
-    void sendImage(const QString &conversationId, const QByteArray &data, const QString &fileName,
-                   const QString &displayName, const QString &replyToId = QString());
+    // Uploads a picture to the media service, readable by the conversation's members (purple-teams:
+    // teams_conversation_send_image(); OST src/api/client.rs ams_upload_image). `done` gets the new
+    // object's id, or "" when it failed (errorOccurred "image" says why); no message is sent.
+    void uploadImage(const QString &conversationId, const QByteArray &data, const QString &fileName,
+                     std::function<void(const QString &objectId)> done);
+    // The address a message gives an uploaded picture (purple-teams: teams_conversation_send_image_part2_cb()).
+    static QString imageViewUrl(const QString &objectId);
     // How far each member has read (seen in Teams web traffic: threads/<id>/consumptionhorizons).
     void fetchReadHorizons(const QString &conversationId);
     // A thread's roster, its first 100 members (a team's, for the @mention list of its channels).
