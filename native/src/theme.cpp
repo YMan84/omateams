@@ -2,6 +2,7 @@
 // watching follows Omacut (MIT, David Heinemeier Hansson). The MIT notice is in
 // LICENSES/omaci-MIT.txt.
 #include "theme.h"
+#include "presenceinfo.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -118,9 +119,11 @@ QColor Theme::presenceColor(const QString &availability) const
     static const QStringList busy{"Busy", "BusyIdle", "DoNotDisturb", "InACall", "InAConferenceCall", "InAMeeting", "Presenting", "Focusing",
                                   "UrgentInterruptionsOnly"};
     static const QStringList away{"Away", "BeRightBack"};
-    if (available.contains(availability)) return ok();
-    if (busy.contains(availability)) return bad();
-    if (away.contains(availability)) return warn();
+    // Teams' colors, not the theme's green, red and yellow: a theme may make its green orange
+    // (`fixed-presence-colors`). Offline and unknown stay the theme's faint gray.
+    if (available.contains(availability)) return PresenceInfo::availableColor();
+    if (busy.contains(availability)) return PresenceInfo::busyColor();
+    if (away.contains(availability)) return PresenceInfo::awayColor();
     return faint();
 }
 

@@ -10,3 +10,7 @@ status: active
 What applies from omaci is the `Theme` class only. Its look (one monospace font on a character grid, panels as thin frames with titles in their edge, plain text only) does not: a chat needs rounded bubbles, avatars, pictures inline and rich text (bold, links, mentions), so omaci's `Mono` and `Panel` components were not copied.
 
 Rejected: a shared library or repository for the theme (one fix for three apps, but new setup and a build dependency for each, and their needs pull apart), grid frames around a normal message area (the most design work, for a look not wanted), and the full grid look (Teams' formatting flattened to plain text).
+
+## Amended 2026-12-03
+
+Presence colors are the one exception: available, busy and away are Teams' fixed colors, not the palette's green, red and yellow (`fixed-presence-colors`).

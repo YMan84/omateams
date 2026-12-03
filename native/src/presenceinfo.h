@@ -11,6 +11,12 @@ namespace PresenceInfo {
 
 // Theme icon for the status submenu: user-online, user-away, user-offline or user-busy.
 QString presenceIcon(const QString &availability);
+// Teams' presence colors, the same in every theme (`fixed-presence-colors`): the window's dots and
+// rings and the tray's dot all use them.
+QColor availableColor();
+QColor busyColor();
+QColor awayColor();
+QColor offlineColor();
 // The colour of the dot; an invalid colour for an empty (unknown) presence.
 QColor presenceColor(const QString &availability);
 // The words for the tooltip and the menu (translated); an unknown value is shown as it is.

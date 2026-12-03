@@ -16,12 +16,18 @@ QString presenceIcon(const QString &availability)
     return QStringLiteral("user-busy"); // Busy, DoNotDisturb, InACall, InAMeeting, Presenting
 }
 
+// Teams' own (Fluent's presence tokens), so a person's color here is the one everyone else sees.
+QColor availableColor() { return QColor(0x6b, 0xb7, 0x00); }
+QColor busyColor() { return QColor(0xc4, 0x31, 0x4b); }
+QColor awayColor() { return QColor(0xff, 0xaa, 0x44); }
+QColor offlineColor() { return QColor(0x8a, 0x88, 0x86); }
+
 QColor presenceColor(const QString &availability)
 {
-    if (availability == QLatin1String("Available")) return QColor(0x2e, 0xb8, 0x5c);
-    if (availability == QLatin1String("Away") || availability == QLatin1String("BeRightBack")) return QColor(0xf5, 0xb8, 0x00);
-    if (availability == QLatin1String("Offline")) return QColor(0x9a, 0x9a, 0x9a);
-    if (!availability.isEmpty()) return QColor(0xd9, 0x2d, 0x2d); // busy, do not disturb, in a call...
+    if (availability == QLatin1String("Available")) return availableColor();
+    if (availability == QLatin1String("Away") || availability == QLatin1String("BeRightBack")) return awayColor();
+    if (availability == QLatin1String("Offline")) return offlineColor();
+    if (!availability.isEmpty()) return busyColor(); // busy, do not disturb, in a call...
     return {};
 }
 

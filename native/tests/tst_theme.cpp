@@ -102,15 +102,17 @@ private slots:
         QVERIFY(theme.bubbleRadius() > 8);
     }
 
-    void presenceHasTheThemesGreenRedAndYellow()
+    void presenceIsTeamsColorsWhateverTheTheme()
     {
+        // A theme whose green is orange (as some Omarchy themes are) still shows available as green.
         QTemporaryDir dir;
-        writeTheme(dir.path(), "green = \"#00aa00\"\nred = \"#aa0000\"\nyellow = \"#aaaa00\"\n");
+        writeTheme(dir.path(), "green = \"#ff9f0a\"\nred = \"#ff5f4a\"\nyellow = \"#ffc27a\"\n");
         Theme theme(dir.path());
-        QCOMPARE(theme.presenceColor("Available"), QColor("#00aa00"));
-        QCOMPARE(theme.presenceColor("DoNotDisturb"), QColor("#aa0000"));
-        QCOMPARE(theme.presenceColor("InAConferenceCall"), QColor("#aa0000"));
-        QCOMPARE(theme.presenceColor("BeRightBack"), QColor("#aaaa00"));
+        QCOMPARE(theme.presenceColor("Available"), QColor("#6bb700"));
+        QCOMPARE(theme.presenceColor("AvailableIdle"), QColor("#6bb700"));
+        QCOMPARE(theme.presenceColor("DoNotDisturb"), QColor("#c4314b"));
+        QCOMPARE(theme.presenceColor("InAConferenceCall"), QColor("#c4314b"));
+        QCOMPARE(theme.presenceColor("BeRightBack"), QColor("#ffaa44"));
         QCOMPARE(theme.presenceColor("Offline"), theme.faint());
         QCOMPARE(theme.presenceColor(""), theme.faint());
     }
@@ -137,7 +139,7 @@ private slots:
         // Focusing and the like are do not disturb: red.
         QTemporaryDir dir;
         writeTheme(dir.path(), "red = \"#aa0000\"\n");
-        QCOMPARE(Theme(dir.path()).presenceColor("Focusing"), QColor("#aa0000"));
+        QCOMPARE(Theme(dir.path()).presenceColor("Focusing"), QColor("#c4314b"));
     }
 
     void aNameIsAlwaysTheSameColorAndReadsOnTheBackground()

@@ -53,7 +53,7 @@ private slots:
     {
         QTest::addColumn<QString>("availability");
         QTest::addColumn<QColor>("color");
-        const QColor green(0x2e, 0xb8, 0x5c), amber(0xf5, 0xb8, 0x00), grey(0x9a, 0x9a, 0x9a), red(0xd9, 0x2d, 0x2d);
+        const QColor green(0x6b, 0xb7, 0x00), amber(0xff, 0xaa, 0x44), grey(0x8a, 0x88, 0x86), red(0xc4, 0x31, 0x4b);
         QTest::newRow("available") << "Available" << green;
         QTest::newRow("away") << "Away" << amber;
         QTest::newRow("be right back") << "BeRightBack" << amber;
@@ -97,10 +97,10 @@ private slots:
     {
         QTest::addColumn<QString>("availability");
         QTest::addColumn<QColor>("color");
-        QTest::newRow("available") << "Available" << QColor(0x2e, 0xb8, 0x5c);
-        QTest::newRow("away") << "Away" << QColor(0xf5, 0xb8, 0x00);
-        QTest::newRow("offline") << "Offline" << QColor(0x9a, 0x9a, 0x9a);
-        QTest::newRow("busy") << "Busy" << QColor(0xd9, 0x2d, 0x2d);
+        QTest::newRow("available") << "Available" << QColor(0x6b, 0xb7, 0x00);
+        QTest::newRow("away") << "Away" << QColor(0xff, 0xaa, 0x44);
+        QTest::newRow("offline") << "Offline" << QColor(0x8a, 0x88, 0x86);
+        QTest::newRow("busy") << "Busy" << QColor(0xc4, 0x31, 0x4b);
     }
     void theDotIsPaintedInTheCornerAtEverySize()
     {
@@ -124,15 +124,15 @@ private slots:
         const QImage image = icon.pixmap(QSize(128, 128)).toImage();
         const qreal d = 128 * 0.30, centre = 128 - d / 2;
         QVERIFY(close(pixel(image, centre, centre), Qt::white)); // the bar crosses the middle of the dot
-        QVERIFY(close(pixel(image, centre, centre - d * 0.3), QColor(0xd9, 0x2d, 0x2d))); // red above it
-        QVERIFY(close(pixel(image, centre, centre + d * 0.3), QColor(0xd9, 0x2d, 0x2d))); // and below it
+        QVERIFY(close(pixel(image, centre, centre - d * 0.3), QColor(0xc4, 0x31, 0x4b))); // red above it
+        QVERIFY(close(pixel(image, centre, centre + d * 0.3), QColor(0xc4, 0x31, 0x4b))); // and below it
     }
 
     void otherBusyStatesHaveNoBar()
     {
         const QImage image = iconWithPresence(blackIcon(), "Busy").pixmap(QSize(128, 128)).toImage();
         const qreal d = 128 * 0.30;
-        QVERIFY(close(pixel(image, 128 - d / 2, 128 - d / 2), QColor(0xd9, 0x2d, 0x2d)));
+        QVERIFY(close(pixel(image, 128 - d / 2, 128 - d / 2), QColor(0xc4, 0x31, 0x4b)));
     }
 
     void anUnknownPresenceLeavesTheIconAlone()

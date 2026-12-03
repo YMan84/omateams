@@ -117,7 +117,8 @@ public:
     // The theme's own selection color when it has one, else a tint of the accent.
     QColor selection() const { return m_colors.contains("selection") ? color("selection") : mix(color("background"), color("accent"), .3); }
 
-    // The color of a presence ("Available", "Busy", "Away"...): green, red, yellow, or dim.
+    // The color of a presence ("Available", "Busy", "Away"...): Teams' green, red or amber whatever
+    // the theme (`fixed-presence-colors`), or the theme's faint gray for offline and unknown.
     Q_INVOKABLE QColor presenceColor(const QString &availability) const;
     // The symbol inside the availability dot, as Teams draws it (OST desktop/qml/PresenceBadge.qml):
     // an Icons.js name, "presence-available" (a check), "presence-away" (a clock), "presence-dnd" (a
