@@ -14,3 +14,7 @@ How it was found: concepts from `openai/gpt-image-2.6-flare` on OpenRouter, in r
 Rejected: chat-only and people-only motifs (none read as this app), the pastel lavender palette of Omarchy's app icons, and Microsoft's own Teams logo (a purple tile with a T and a person), which this avoids in color and form.
 
 After installing a new icon, the Omarchy shell keeps the old one in memory until `omarchy restart shell`.
+
+## Amended 2026-12-02
+
+The tile is gone and the T is blue: a sky crossbar (#7dcfff) over a strong-blue stem (#3b82f6), enlarged to fill the canvas, so it stands free like Omarchy's own app icons. Of eight blue pairs tried, this one keeps the two bubbles apart at every size and on navy, black and light backgrounds. The other versions, the gold tile among them, are kept in `docs/branding/icon-variants/` with a comparison sheet.

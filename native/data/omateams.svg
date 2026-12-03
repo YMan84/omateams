@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <!-- OmaTeams: a T made of two speech bubbles, in Omarchy's Matte Black theme (gold and amber on
-       near-black). The tile keeps a faint edge so it does not vanish on a black bar. -->
-  <rect x="17" y="17" width="222" height="222" rx="42" fill="#121212" stroke="#2e2e2e" stroke-width="2"/>
-  <!-- The crossbar: a wide bubble, its tail at the bottom left. -->
-  <path d="M52 52H204a8 8 0 0 1 8 8V94a8 8 0 0 1-8 8H92L60 132V102H52a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" fill="#ffc107"/>
-  <!-- The stem: a tall bubble under it, its tail at the bottom right. -->
-  <path d="M108 107H152a5 5 0 0 1 5 5V226L131 216H103V112a5 5 0 0 1 5-5Z" fill="#e68e0d"/>
+  <!-- OmaTeams: a T made of two speech bubbles, a sky-blue crossbar over a blue stem, with no tile
+       behind it, like Omarchy's own app icons. -->
+  <g transform="translate(128 128) scale(1.27) translate(-128 -139)">
+    <!-- The crossbar: a wide bubble, its tail at the bottom left. -->
+    <path d="M52 52H204a8 8 0 0 1 8 8V94a8 8 0 0 1-8 8H92L60 132V102H52a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8Z" fill="#7dcfff"/>
+    <!-- The stem: a tall bubble under it, its tail at the bottom right. -->
+    <path d="M108 107H152a5 5 0 0 1 5 5V226L131 216H103V112a5 5 0 0 1 5-5Z" fill="#3b82f6"/>
+  </g>
 </svg>
