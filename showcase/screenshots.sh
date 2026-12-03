@@ -5,7 +5,8 @@
 # appears on the operator's screens and nothing takes the focus; the output is removed at the end.
 #
 # The headless output is 1920x1080 at scale 2 (960x540 for the app), so QT_SCALE_FACTOR=0.75 lays the
-# window out at 1280x688 and draws it at 1.5x: the pictures are 1920 px wide. A real output is needed:
+# window out at 1280x688 and draws it at 1.5x: the pictures are 1920 px wide. OMATEAMS_SHOWCASE_SCALE
+# changes it: 1 gives a 960x516 window at 2x, the same pixels with everything bigger (the banners). A real output is needed:
 # the offscreen platform cannot draw the round avatars (MultiEffect).
 #
 # Without a list of shots it takes the five of the README and banners; a shot names its picture, the
@@ -19,8 +20,9 @@ repo=$(dirname "$here")
 out=${1:-$here/screenshots}
 shift || true
 shots=("$@")
-[ ${#shots[@]} -gt 0 ] || shots=(chat:default:0:7 one-to-one:claire:0:7 channel-thread:incident:1:7 calendar:default:2:7 activity:default:3:7)
+[ ${#shots[@]} -gt 0 ] || shots=(chat:default:0:7 one-to-one:mike:0:7 channel-thread:incident:1:7 calendar:default:2:7 activity:default:3:7)
 theme=${OMATEAMS_SHOWCASE_THEME:-tokyo-night}
+scale=${OMATEAMS_SHOWCASE_SCALE:-0.75}
 bin=${OMATEAMS_BIN:-$repo/native/build/omateams}
 mkdir -p "$out"
 out=$(cd "$out" && pwd) # absolute: the app starts in another folder
@@ -37,7 +39,7 @@ shot() {
     local name=$1 scene=$2 tab=$3 delay=$4 file="$out/$1.png"
     rm -f "$file"
     local cmd="env OMATEAMS_SHOWCASE=$here OMATEAMS_SHOWCASE_SCENE=$scene OMATEAMS_SHOWCASE_THEME=$theme OMATEAMS_START_TAB=$tab"
-    cmd+=" OMATEAMS_SCREENSHOT=$file OMATEAMS_SCREENSHOT_DELAY=$delay QT_SCALE_FACTOR=0.75 DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent $bin"
+    cmd+=" OMATEAMS_SCREENSHOT=$file OMATEAMS_SCREENSHOT_DELAY=$delay QT_SCALE_FACTOR=$scale DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent $bin"
     # hyprctl dispatch takes Lua here; "silent" keeps the focus where it is.
     hyprctl dispatch "hl.dsp.exec_cmd(\"$cmd\", { workspace = \"$ws silent\" })" > /dev/null
     for _ in $(seq 1 30); do [ -f "$file" ] && break; sleep 1; done

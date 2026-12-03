@@ -1,18 +1,21 @@
 #!/bin/bash
 # showcase/banners.sh: the GitHub social preview (1280x640) and the square LinkedIn image (1200x1200)
-# in docs/branding/, made from the app icon (native/data/omateams.svg) and the showcase's chat
-# screenshot (docs/screenshots/chat.png, from screenshots.sh). Run screenshots.sh first when the window
-# has changed. Tokyo Night colors, to go with the icon's blues; the Nerd Font the desktop uses.
+# in docs/branding/, made from the app icon (native/data/omateams.svg) and a chat screenshot taken for
+# them: a 960-point window at 2x (screenshots.sh at scale 1), so a banner shows the window near its
+# real size and its text stays sharp. Tokyo Night colors, to go with the icon's blues; the Nerd Font
+# the desktop uses.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
 brand=$repo/docs/branding
-shot=$repo/docs/screenshots/chat.png
 icon=$repo/native/data/omateams.svg
 bold=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font:bold')
 regular=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font')
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
+OMATEAMS_SHOWCASE_SCALE=1 "$here/screenshots.sh" "$tmp" banner-chat:default:0:7 > /dev/null
+shot=$tmp/banner-chat.png
+[ -f "$shot" ] || { echo "no chat screenshot for the banners"; exit 1; }
 
 bg1='#16161e' bg2='#1f2335' text='#c0caf5' dim='#a9b1d6' faint='#565f89' sky='#7dcfff' blue='#7aa2f7' panel='#24283b' line='#3b4261'
 

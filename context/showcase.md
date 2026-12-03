@@ -20,7 +20,7 @@ The app on a made-up company (`showcase/showcase.json`) for screenshots, banners
 
 ## Screenshots
 
-`OMATEAMS_SCREENSHOT` (`context/window.md`) saves the window and quits; `showcase/screenshots.sh` runs one showcase per picture on a headless Hyprland output it creates and removes, started with `hl.dsp.exec_cmd(..., { workspace = "<id> silent" })` so no window shows and the focus stays. The offscreen platform cannot be used: it does not draw `MultiEffect`, so the round avatars come out empty. The headless output is 1920x1080 at scale 2, and `QT_SCALE_FACTOR=0.75` lays the window out at 1280x688 drawn at 1.5x.
+`OMATEAMS_SCREENSHOT` (`context/window.md`) saves the window and quits; `showcase/screenshots.sh` runs one showcase per picture on a headless Hyprland output it creates and removes, started with `hl.dsp.exec_cmd(..., { workspace = "<id> silent" })` so no window shows and the focus stays. The offscreen platform cannot be used: it does not draw `MultiEffect`, so the round avatars come out empty. The headless output is 1920x1080 at scale 2, and `QT_SCALE_FACTOR=0.75` lays the window out at 1280x688 drawn at 1.5x. The banners take their own shot at `OMATEAMS_SHOWCASE_SCALE=1` (a 960x516 window at 2x): shrunk into a banner, a 1280-point window's text went soft, a 960-point one's stays near its real size.
 
 ## Known gaps
 

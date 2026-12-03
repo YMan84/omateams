@@ -1,115 +1,115 @@
 {
-  "self": {"key": "robin", "name": "Robin Kowalski", "title": "Product Engineer", "presence": "Available"},
+  "self": {"key": "ryan", "name": "Ryan Mitchell", "title": "Product Engineer", "presence": "Available"},
   "people": [
-    {"key": "claire", "name": "Claire Dubois", "title": "Engineering Manager", "presence": "Busy"},
-    {"key": "tomas", "name": "Tomas Novak", "title": "Backend Engineer", "presence": "Available"},
-    {"key": "freya", "name": "Freya Lindqvist", "title": "Product Designer", "presence": "Available"},
-    {"key": "jonas", "name": "Jonas Becker", "title": "Site Reliability Engineer", "presence": "DoNotDisturb"},
-    {"key": "marta", "name": "Marta Silva", "title": "QA Lead", "presence": "Away"},
-    {"key": "liam", "name": "Liam O'Connell", "title": "Frontend Engineer", "presence": "Available"},
-    {"key": "sofia", "name": "Sofia Marchetti", "title": "Product Manager", "presence": "Busy"},
-    {"key": "pieter", "name": "Pieter de Vries", "title": "Data Engineer", "presence": "BeRightBack"},
-    {"key": "hannah", "name": "Hannah Clarke", "title": "Support Lead", "presence": "Available"},
-    {"key": "luka", "name": "Luka Petrović", "title": "Engineering Intern", "presence": "Available"},
-    {"key": "ingrid", "name": "Ingrid Larsen", "title": "Security Engineer", "presence": "Away"},
+    {"key": "mike", "name": "Mike Sullivan", "title": "Engineering Manager", "presence": "Busy"},
+    {"key": "tyler", "name": "Tyler Brooks", "title": "Backend Engineer", "presence": "Available"},
+    {"key": "jake", "name": "Jake Anderson", "title": "Product Designer", "presence": "Available"},
+    {"key": "dave", "name": "Dave Thompson", "title": "Site Reliability Engineer", "presence": "DoNotDisturb"},
+    {"key": "chris", "name": "Chris Parker", "title": "QA Lead", "presence": "Away"},
+    {"key": "kyle", "name": "Kyle Murphy", "title": "Frontend Engineer", "presence": "Available"},
+    {"key": "nick", "name": "Nick Harrison", "title": "Product Manager", "presence": "Busy"},
+    {"key": "brian", "name": "Brian Walsh", "title": "Data Engineer", "presence": "BeRightBack"},
+    {"key": "greg", "name": "Greg Collins", "title": "Support Lead", "presence": "Available"},
+    {"key": "josh", "name": "Josh Miller", "title": "Engineering Intern", "presence": "Available"},
+    {"key": "eric", "name": "Eric Johnson", "title": "Security Engineer", "presence": "Away"},
     {"key": "ben", "name": "Ben Carter", "title": "CTO", "presence": "Busy"},
-    {"key": "isla", "name": "Isla Campbell", "title": "Customer Success Manager", "presence": "Offline"},
-    {"key": "javier", "name": "Javier Ruiz", "title": "DevOps Engineer", "presence": "Available"},
-    {"key": "lena", "name": "Lena Gruber", "title": "Technical Writer", "presence": "Away"}
+    {"key": "sean", "name": "Sean Reynolds", "title": "Customer Success Manager", "presence": "Offline"},
+    {"key": "matt", "name": "Matt Hughes", "title": "DevOps Engineer", "presence": "Available"},
+    {"key": "andrew", "name": "Andrew Bennett", "title": "Technical Writer", "presence": "Away"}
   ],
 
   "chats": [
-    {"key": "claire", "kind": "oneToOne", "with": "claire", "pinned": true, "unread": true, "messages": [
-      {"from": "claire", "ago": 95, "text": "Morning! Quick one before standup: are we still on track to ship the onboarding flow Thursday?"},
-      {"from": "robin", "ago": 90, "text": "Mostly. The backend is done, Freya is polishing the last screen, and QA starts tomorrow."},
-      {"from": "claire", "ago": 88, "text": "Love it. Anything blocking you?"},
-      {"from": "robin", "ago": 86, "ref": "coffee", "text": "Only my coffee machine. It's been \"warming up\" since Monday.", "reactions": {"laugh": ["claire"]}},
-      {"from": "claire", "ago": 40, "text": "I'll expense a new one if this ships on time 😄", "reactions": {"heart": ["robin"]}},
-      {"from": "robin", "ago": 38, "ref": "deal", "quote": "coffee", "text": "Deal. I have this in writing now."},
-      {"from": "claire", "ago": 12, "ref": "demo", "text": "Also: can you demo it at Friday's all-hands? Five minutes, no slides needed."}
+    {"key": "mike", "kind": "oneToOne", "with": "mike", "pinned": true, "unread": true, "messages": [
+      {"from": "mike", "ago": 95, "text": "Morning! Quick one before standup: are we still on track to ship the onboarding flow Thursday?"},
+      {"from": "ryan", "ago": 90, "text": "Mostly. The backend is done, Jake is polishing the last screen, and QA starts tomorrow."},
+      {"from": "mike", "ago": 88, "text": "Love it. Anything blocking you?"},
+      {"from": "ryan", "ago": 86, "ref": "coffee", "text": "Only my coffee machine. It's been \"warming up\" since Monday.", "reactions": {"laugh": ["mike"]}},
+      {"from": "mike", "ago": 40, "text": "I'll expense a new one if this ships on time 😄", "reactions": {"heart": ["ryan"]}},
+      {"from": "ryan", "ago": 38, "ref": "deal", "quote": "coffee", "text": "Deal. I have this in writing now."},
+      {"from": "mike", "ago": 12, "ref": "demo", "text": "Also: can you demo it at Friday's all-hands? Five minutes, no slides needed."}
     ]},
 
-    {"key": "onboarding", "topic": "Onboarding v2", "members": ["tomas", "freya", "liam", "marta", "sofia"], "pinned": true, "messages": [
-      {"from": "sofia", "ago": 300, "text": "Kicking off: the goal is to cut signup-to-first-project from **9 steps to 3**. The spec is attached, comments welcome.", "file": {"name": "Onboarding v2 spec.docx"}},
-      {"from": "freya", "ago": 240, "ref": "mockup", "text": "First pass at the welcome screen 👇", "image": "media/onboarding-mockup.jpg", "reactions": {"like": ["sofia", "liam", "robin"], "heart": ["tomas"]}},
-      {"from": "liam", "ago": 230, "text": "That empty state is gorgeous. I'm stealing the illustration for the 404 page."},
-      {"from": "freya", "ago": 228, "text": "Over my dead body 😇", "reactions": {"laugh": ["liam", "robin"]}},
-      {"from": "tomas", "ago": 120, "edited": true, "text": "The API for the guided setup is merged. `POST /v2/projects/bootstrap` creates the project, the sample data and the first invite in one go."},
-      {"from": "marta", "ago": 60, "ref": "undefined", "text": "Found a fun one: rename your project to an empty string and it becomes \"undefined\". Filing it 🐛", "reactions": {"laugh": ["liam", "tomas", "robin"]}},
-      {"from": "liam", "ago": 56, "text": "In my defense, \"undefined\" is a very nice name."},
-      {"from": "robin", "ago": 50, "ref": "fix", "text": "@{marta} good catch, I'll take it. The fix is a one-liner.", "reactions": {"like": ["marta", "freya"]}},
-      {"from": "tomas", "ago": 45, "ref": "pr", "text": "@{robin} could you review my PR before lunch? It's tiny. (It's not tiny.)"},
-      {"from": "sofia", "ago": 8, "ref": "freeze", "text": "The demo build looks great. Let's freeze tomorrow at noon ✅", "reactions": {"like": ["robin", "freya", "tomas"]}}
+    {"key": "onboarding", "topic": "Onboarding v2", "members": ["tyler", "jake", "kyle", "chris", "nick"], "pinned": true, "messages": [
+      {"from": "nick", "ago": 300, "text": "Kicking off: the goal is to cut signup-to-first-project from **9 steps to 3**. The spec is attached, comments welcome.", "file": {"name": "Onboarding v2 spec.docx"}},
+      {"from": "jake", "ago": 240, "ref": "mockup", "text": "First pass at the welcome screen 👇", "image": "media/onboarding-mockup.jpg", "reactions": {"like": ["nick", "kyle", "ryan"], "heart": ["tyler"]}},
+      {"from": "kyle", "ago": 230, "text": "That empty state is gorgeous. I'm stealing the illustration for the 404 page."},
+      {"from": "jake", "ago": 228, "text": "Over my dead body 😇", "reactions": {"laugh": ["kyle", "ryan"]}},
+      {"from": "tyler", "ago": 120, "edited": true, "text": "The API for the guided setup is merged. `POST /v2/projects/bootstrap` creates the project, the sample data and the first invite in one go."},
+      {"from": "chris", "ago": 60, "ref": "undefined", "text": "Found a fun one: rename your project to an empty string and it becomes \"undefined\". Filing it 🐛", "reactions": {"laugh": ["kyle", "tyler", "ryan"]}},
+      {"from": "kyle", "ago": 56, "text": "In my defense, \"undefined\" is a very nice name."},
+      {"from": "ryan", "ago": 50, "ref": "fix", "text": "@{chris} good catch, I'll take it. The fix is a one-liner.", "reactions": {"like": ["chris", "jake"]}},
+      {"from": "tyler", "ago": 45, "ref": "pr", "text": "@{ryan} could you review my PR before lunch? It's tiny. (It's not tiny.)"},
+      {"from": "nick", "ago": 8, "ref": "freeze", "text": "The demo build looks great. Let's freeze tomorrow at noon ✅", "reactions": {"like": ["ryan", "jake", "tyler"]}}
     ]},
 
-    {"key": "tomas", "kind": "oneToOne", "with": "tomas", "messages": [
-      {"from": "tomas", "ago": 30, "text": "Did you see the p99 after this morning's deploy? 📉", "image": "media/latency.png"},
-      {"from": "robin", "ago": 28, "text": "From 840 ms to 120 ms?! What did you do?"},
-      {"from": "tomas", "ago": 27, "text": "Added an index. It took four minutes. I've been debugging this for two weeks."},
-      {"from": "robin", "ago": 25, "text": "Classic. Frame that graph.", "reactions": {"laugh": ["tomas"]}}
+    {"key": "tyler", "kind": "oneToOne", "with": "tyler", "messages": [
+      {"from": "tyler", "ago": 30, "text": "Did you see the p99 after this morning's deploy? 📉", "image": "media/latency.png"},
+      {"from": "ryan", "ago": 28, "text": "From 840 ms to 120 ms?! What did you do?"},
+      {"from": "tyler", "ago": 27, "text": "Added an index. It took four minutes. I've been debugging this for two weeks."},
+      {"from": "ryan", "ago": 25, "text": "Classic. Frame that graph.", "reactions": {"laugh": ["tyler"]}}
     ]},
 
-    {"key": "freya", "kind": "oneToOne", "with": "freya", "messages": [
-      {"from": "freya", "ago": 70, "text": "The final onboarding screens are in Figma! Last call for feedback 🎨"},
-      {"from": "robin", "ago": 66, "text": "They look amazing. Shipping them exactly as they are."},
-      {"from": "freya", "ago": 65, "text": "Me, reading that:", "gif": "media/duck.gif", "reactions": {"heart": ["robin"]}}
+    {"key": "jake", "kind": "oneToOne", "with": "jake", "messages": [
+      {"from": "jake", "ago": 70, "text": "The final onboarding screens are in Figma! Last call for feedback 🎨"},
+      {"from": "ryan", "ago": 66, "text": "They look amazing. Shipping them exactly as they are."},
+      {"from": "jake", "ago": 65, "text": "Me, reading that:", "gif": "media/duck.gif", "reactions": {"heart": ["ryan"]}}
     ]},
 
-    {"key": "luka", "kind": "oneToOne", "with": "luka", "messages": [
-      {"from": "luka", "ago": 180, "text": "Hi Robin! Is it normal that my first PR has 47 comments?"},
-      {"from": "robin", "ago": 175, "text": "Completely normal. Mine had 63. Tomas still brings it up."},
-      {"from": "luka", "ago": 170, "text": "That's... oddly reassuring 😅"},
-      {"from": "robin", "ago": 168, "text": "Pair with me after lunch? We'll knock them out together."},
-      {"from": "luka", "ago": 165, "text": "Yes please!! 🙏", "reactions": {"heart": ["robin"]}}
+    {"key": "josh", "kind": "oneToOne", "with": "josh", "messages": [
+      {"from": "josh", "ago": 180, "text": "Hi Ryan! Is it normal that my first PR has 47 comments?"},
+      {"from": "ryan", "ago": 175, "text": "Completely normal. Mine had 63. Tyler still brings it up."},
+      {"from": "josh", "ago": 170, "text": "That's... oddly reassuring 😅"},
+      {"from": "ryan", "ago": 168, "text": "Pair with me after lunch? We'll knock them out together."},
+      {"from": "josh", "ago": 165, "text": "Yes please!! 🙏", "reactions": {"heart": ["ryan"]}}
     ]},
 
-    {"key": "lunch", "topic": "Lunch crew 🌮", "members": ["liam", "pieter", "hannah", "javier"], "messages": [
-      {"from": "pieter", "ago": 420, "text": "Taco Tuesday is back. Who's in?"},
-      {"from": "hannah", "ago": 415, "text": "Me, obviously."},
-      {"from": "javier", "ago": 410, "text": "In, but I'm choosing the salsa this time. Last week was a war crime.", "reactions": {"laugh": ["liam", "hannah", "robin", "pieter"]}},
-      {"from": "liam", "ago": 405, "text": "12:30 at the usual place?"},
-      {"from": "robin", "ago": 400, "text": "👍"}
+    {"key": "lunch", "topic": "Lunch crew 🌮", "members": ["kyle", "brian", "greg", "matt"], "messages": [
+      {"from": "brian", "ago": 420, "text": "Taco Tuesday is back. Who's in?"},
+      {"from": "greg", "ago": 415, "text": "Me, obviously."},
+      {"from": "matt", "ago": 410, "text": "In, but I'm choosing the salsa this time. Last week was a war crime.", "reactions": {"laugh": ["kyle", "greg", "ryan", "brian"]}},
+      {"from": "kyle", "ago": 405, "text": "12:30 at the usual place?"},
+      {"from": "ryan", "ago": 400, "text": "👍"}
     ]},
 
-    {"key": "hannah", "kind": "oneToOne", "with": "hannah", "messages": [
-      {"from": "hannah", "ago": 1500, "text": "A customer asked whether we have a dark mode. I said \"we have a dark everything\"."},
-      {"from": "robin", "ago": 1490, "text": "Accurate.", "reactions": {"laugh": ["hannah"]}}
+    {"key": "greg", "kind": "oneToOne", "with": "greg", "messages": [
+      {"from": "greg", "ago": 1500, "text": "A customer asked whether we have a dark mode. I said \"we have a dark everything\"."},
+      {"from": "ryan", "ago": 1490, "text": "Accurate.", "reactions": {"laugh": ["greg"]}}
     ]},
 
-    {"key": "ql-general", "kind": "channel", "topic": "General", "members": ["claire", "tomas", "freya", "jonas", "marta", "liam", "sofia", "pieter", "hannah", "luka", "ingrid", "ben", "isla", "javier", "lena"], "messages": [
-      {"from": "ben", "ago": 2880, "text": "Please welcome @{luka} to the team! 🎉 He's joining us as an engineering intern for the summer. Be nice. (Tomas.)", "reactions": {"heart": ["claire", "freya", "liam", "sofia", "hannah", "robin"], "1f389_partypopper": ["marta", "javier", "pieter"]}, "replies": [
-        {"from": "tomas", "ago": 2870, "text": "I am always nice."},
-        {"from": "claire", "ago": 2865, "text": "Citation needed.", "reactions": {"laugh": ["ben", "liam", "robin", "luka"]}},
-        {"from": "luka", "ago": 2860, "text": "Thanks everyone, so happy to be here!"}
+    {"key": "ql-general", "kind": "channel", "topic": "General", "members": ["mike", "tyler", "jake", "dave", "chris", "kyle", "nick", "brian", "greg", "josh", "eric", "ben", "sean", "matt", "andrew"], "messages": [
+      {"from": "ben", "ago": 2880, "text": "Please welcome @{josh} to the team! 🎉 He's joining us as an engineering intern for the summer. Be nice. (Tyler.)", "reactions": {"heart": ["mike", "jake", "kyle", "nick", "greg", "ryan"], "1f389_partypopper": ["chris", "matt", "brian"]}, "replies": [
+        {"from": "tyler", "ago": 2870, "text": "I am always nice."},
+        {"from": "mike", "ago": 2865, "text": "Citation needed.", "reactions": {"laugh": ["ben", "kyle", "ryan", "josh"]}},
+        {"from": "josh", "ago": 2860, "text": "Thanks everyone, so happy to be here!"}
       ]},
-      {"from": "sofia", "ago": 600, "text": "The all-hands moves to **Friday at 3 pm**. Snacks are on Ben this time.", "replies": [
-        {"from": "ben", "ago": 590, "text": "I am learning about this just now.", "reactions": {"laugh": ["sofia", "hannah", "robin"]}}
+      {"from": "nick", "ago": 600, "text": "The all-hands moves to **Friday at 3 pm**. Snacks are on Ben this time.", "replies": [
+        {"from": "ben", "ago": 590, "text": "I am learning about this just now.", "reactions": {"laugh": ["nick", "greg", "ryan"]}}
       ]}
     ]},
-    {"key": "ql-releases", "kind": "channel", "topic": "Releases", "members": ["tomas", "jonas", "marta", "liam", "javier", "lena", "hannah"], "messages": [
-      {"from": "javier", "ago": 1440, "text": "**v4.12.0** is out 🚀\n\n- Faster project search\n- Fixed the \"undefined\" project name bug\n- 14 smaller fixes", "reactions": {"like": ["marta", "tomas", "liam", "robin"], "1f525_fire": ["hannah"]}, "replies": [
-        {"from": "marta", "ago": 1430, "text": "QA signed off ✅"},
-        {"from": "hannah", "ago": 1425, "text": "Telling customers now!"}
+    {"key": "ql-releases", "kind": "channel", "topic": "Releases", "members": ["tyler", "dave", "chris", "kyle", "matt", "andrew", "greg"], "messages": [
+      {"from": "matt", "ago": 1440, "text": "**v4.12.0** is out 🚀\n\n- Faster project search\n- Fixed the \"undefined\" project name bug\n- 14 smaller fixes", "reactions": {"like": ["chris", "tyler", "kyle", "ryan"], "1f525_fire": ["greg"]}, "replies": [
+        {"from": "chris", "ago": 1430, "text": "QA signed off ✅"},
+        {"from": "greg", "ago": 1425, "text": "Telling customers now!"}
       ]},
-      {"from": "robin", "ago": 100, "text": "The release notes for **v4.13** are drafted, please add anything I missed.", "file": {"name": "v4.13 release notes.md"}, "replies": [
-        {"from": "lena", "ago": 90, "ref": "typos", "text": "Fixed two typos and one \"utilise\". You're welcome.", "reactions": {"laugh": ["robin", "javier"]}}
+      {"from": "ryan", "ago": 100, "text": "The release notes for **v4.13** are drafted, please add anything I missed.", "file": {"name": "v4.13 release notes.md"}, "replies": [
+        {"from": "andrew", "ago": 90, "ref": "typos", "text": "Fixed two typos and one \"utilise\". You're welcome.", "reactions": {"laugh": ["ryan", "matt"]}}
       ]}
     ]},
-    {"key": "ql-incidents", "kind": "channel", "topic": "Incidents", "members": ["jonas", "ingrid", "javier", "tomas", "ben"], "unread": true, "messages": [
-      {"from": "jonas", "ago": 200, "ref": "incident", "text": "🔴 Elevated error rates on the EU API. Looking into it.", "replies": [
-        {"from": "jonas", "ago": 195, "text": "Found it: a certificate expired. Again."},
-        {"from": "ingrid", "ago": 190, "text": "Adding certificate expiry alerts to my list. The list is long."},
-        {"from": "jonas", "ago": 180, "text": "🟢 Resolved. Root cause: time is a flat circle.", "reactions": {"laugh": ["ingrid", "ben", "robin", "tomas"]}}
+    {"key": "ql-incidents", "kind": "channel", "topic": "Incidents", "members": ["dave", "eric", "matt", "tyler", "ben"], "unread": true, "messages": [
+      {"from": "dave", "ago": 200, "ref": "incident", "text": "🔴 Elevated error rates on the EU API. Looking into it.", "replies": [
+        {"from": "dave", "ago": 195, "text": "Found it: a certificate expired. Again."},
+        {"from": "eric", "ago": 190, "text": "Adding certificate expiry alerts to my list. The list is long."},
+        {"from": "dave", "ago": 180, "text": "🟢 Resolved. Root cause: time is a flat circle.", "reactions": {"laugh": ["eric", "ben", "ryan", "tyler"]}}
       ]}
     ]},
-    {"key": "ql-random", "kind": "channel", "topic": "Random", "members": ["pieter", "liam", "javier", "hannah"], "messages": [
-      {"from": "pieter", "ago": 500, "text": "Hot take: tabs are fine.", "replies": [
-        {"from": "liam", "ago": 495, "text": "Bold of you to say that in public."},
-        {"from": "javier", "ago": 492, "text": "Reported to HR.", "reactions": {"laugh": ["pieter", "liam", "hannah"]}}
+    {"key": "ql-random", "kind": "channel", "topic": "Random", "members": ["brian", "kyle", "matt", "greg"], "messages": [
+      {"from": "brian", "ago": 500, "text": "Hot take: tabs are fine.", "replies": [
+        {"from": "kyle", "ago": 495, "text": "Bold of you to say that in public."},
+        {"from": "matt", "ago": 492, "text": "Reported to HR.", "reactions": {"laugh": ["brian", "kyle", "greg"]}}
       ]}
     ]},
-    {"key": "dg-general", "kind": "channel", "topic": "General", "members": ["freya", "liam", "sofia"], "messages": [
-      {"from": "freya", "ago": 1200, "text": "Design critique moves to **Wednesday** this week. Bring your boldest gradients."}
+    {"key": "dg-general", "kind": "channel", "topic": "General", "members": ["jake", "kyle", "nick"], "messages": [
+      {"from": "jake", "ago": 1200, "text": "Design critique moves to **Wednesday** this week. Bring your boldest gradients."}
     ]}
   ],
 
@@ -119,19 +119,19 @@
   ],
 
   "activity": [
-    {"type": "mention", "who": "tomas", "ref": "pr", "ago": 45},
-    {"type": "reaction", "subtype": "like", "who": "freya", "ref": "fix", "ago": 49},
-    {"type": "reply", "who": "lena", "ref": "typos", "ago": 90, "read": true},
-    {"type": "reaction", "subtype": "laugh", "who": "claire", "ref": "coffee", "ago": 85, "read": true}
+    {"type": "mention", "who": "tyler", "ref": "pr", "ago": 45},
+    {"type": "reaction", "subtype": "like", "who": "jake", "ref": "fix", "ago": 49},
+    {"type": "reply", "who": "andrew", "ref": "typos", "ago": 90, "read": true},
+    {"type": "reaction", "subtype": "laugh", "who": "mike", "ref": "coffee", "ago": 85, "read": true}
   ],
 
   "calendar": [
-    {"subject": "Daily standup", "day": 0, "start": "09:30", "end": "09:45", "organizer": "claire", "chat": "onboarding"},
-    {"subject": "Onboarding v2: design review", "day": 0, "start": "14:00", "end": "15:00", "organizer": "freya", "chat": "onboarding"},
-    {"subject": "1:1 Claire / Robin", "day": 1, "start": "11:00", "end": "11:30", "organizer": "claire", "chat": "claire"},
-    {"subject": "Pairing with Luka", "day": 1, "start": "13:30", "end": "14:30", "organizer": "robin", "chat": "luka"},
-    {"subject": "Sprint planning", "day": 2, "start": "10:00", "end": "11:00", "organizer": "sofia", "chat": "onboarding"},
-    {"subject": "Release freeze 🧊", "day": 3, "start": "12:00", "end": "12:15", "organizer": "javier", "chat": "onboarding"},
+    {"subject": "Daily standup", "day": 0, "start": "09:30", "end": "09:45", "organizer": "mike", "chat": "onboarding"},
+    {"subject": "Onboarding v2: design review", "day": 0, "start": "14:00", "end": "15:00", "organizer": "jake", "chat": "onboarding"},
+    {"subject": "1:1 Mike / Ryan", "day": 1, "start": "11:00", "end": "11:30", "organizer": "mike", "chat": "mike"},
+    {"subject": "Pairing with Josh", "day": 1, "start": "13:30", "end": "14:30", "organizer": "ryan", "chat": "josh"},
+    {"subject": "Sprint planning", "day": 2, "start": "10:00", "end": "11:00", "organizer": "nick", "chat": "onboarding"},
+    {"subject": "Release freeze 🧊", "day": 3, "start": "12:00", "end": "12:15", "organizer": "matt", "chat": "onboarding"},
     {"subject": "All-hands", "day": 4, "start": "15:00", "end": "16:00", "organizer": "ben", "chat": "ql-general"}
   ],
 
@@ -139,19 +139,19 @@
     "default": [
       {"at": 1.5, "open": "onboarding"}
     ],
-    "claire": [
-      {"at": 1.5, "open": "claire"}
+    "mike": [
+      {"at": 1.5, "open": "mike"}
     ],
     "incident": [
       {"at": 1.5, "open": "ql-incidents"},
       {"at": 2.5, "thread": "incident"}
     ],
     "live": [
-      {"at": 1.5, "open": "claire"},
-      {"at": 4, "typing": {"chat": "claire", "who": "claire"}},
-      {"at": 7, "message": {"chat": "claire", "from": "claire", "text": "Also, the coffee machine on the third floor just started smoking. Unrelated, I hope ☕"}},
-      {"at": 10, "reaction": {"ref": "deal", "key": "laugh", "who": "claire"}},
-      {"at": 12, "presence": {"who": "claire", "availability": "Available"}}
+      {"at": 1.5, "open": "mike"},
+      {"at": 4, "typing": {"chat": "mike", "who": "mike"}},
+      {"at": 7, "message": {"chat": "mike", "from": "mike", "text": "Also, the coffee machine on the third floor just started smoking. Unrelated, I hope ☕"}},
+      {"at": 10, "reaction": {"ref": "deal", "key": "laugh", "who": "mike"}},
+      {"at": 12, "presence": {"who": "mike", "availability": "Available"}}
     ]
   }
 }

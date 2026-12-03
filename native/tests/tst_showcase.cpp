@@ -92,7 +92,7 @@ private slots:
         const QJsonArray list = get(d, kChat + "conversations?startTime=0").object().value("conversations").toArray();
         QVERIFY(list.size() >= 8);
         int oneToOne = 0, unread = 0, pinned = 0;
-        bool claire = false;
+        bool mike = false;
         for (const auto &v : list) {
             ConversationItem it;
             bool lastFromOther = false;
@@ -100,9 +100,9 @@ private slots:
             oneToOne += it.type == QLatin1String("oneToOne");
             unread += it.unread;
             pinned += it.pinned;
-            if (it.title == QLatin1String("Claire Dubois")) claire = true; // a one-to-one chat's title is the other person
+            if (it.title == QLatin1String("Mike Sullivan")) mike = true; // a one-to-one chat's title is the other person
         }
-        QVERIFY(claire);
+        QVERIFY(mike);
         QVERIFY(oneToOne >= 4);
         QVERIFY(unread >= 1);
         QVERIFY(pinned >= 2);
@@ -131,8 +131,8 @@ private slots:
             return std::any_of(m.reactions.cbegin(), m.reactions.cend(), [](const QVariant &r) { return r.toMap().value("mine").toBool(); });
         }));
         // A one-to-one chat with a reply quote.
-        const QVector<MessageItem> claire = parseMessages(ctx, get(d, kChat + "conversations/" + enc(d.conversationId("claire")) + "/messages").object().value("messages").toArray(), nullptr);
-        QVERIFY(std::any_of(claire.cbegin(), claire.cend(), [](const MessageItem &m) { return !m.quoteText.isEmpty(); }));
+        const QVector<MessageItem> mike = parseMessages(ctx, get(d, kChat + "conversations/" + enc(d.conversationId("mike")) + "/messages").object().value("messages").toArray(), nullptr);
+        QVERIFY(std::any_of(mike.cbegin(), mike.cend(), [](const MessageItem &m) { return !m.quoteText.isEmpty(); }));
         // A channel: posts with their replies.
         const ChannelMessages incidents = splitChannelMessages(
             parseMessages(ctx, get(d, kChat + "conversations/" + enc(d.conversationId("ql-incidents")) + "/messages").object().value("messages").toArray(), nullptr));
@@ -166,12 +166,12 @@ private slots:
         const QJsonObject self = get(d, kChat + "properties").object();
         QCOMPARE("8:" + self.value("skypeName").toString(), d.selfMri());
         // Presence for the people asked about.
-        const QByteArray ask = QJsonDocument(QJsonArray{QJsonObject{{"mri", d.mriOf("jonas")}}}).toJson();
+        const QByteArray ask = QJsonDocument(QJsonArray{QJsonObject{{"mri", d.mriOf("dave")}}}).toJson();
         const QJsonArray presence = get(d, "https://presence.teams.microsoft.com/v1/presence/getpresence/", "POST", ask).array();
         QCOMPARE(presence.size(), 1);
         QCOMPARE(presence.first().toObject().value("presence").toObject().value("availability").toString(), QStringLiteral("DoNotDisturb"));
         // An avatar and a message's picture are files of the dataset, with an image type.
-        const ShowcaseData::Response avatar = d.respond("GET", QUrl("https://teams.microsoft.com/api/mt/amer/beta/users/x/profilepicturev2/" + enc(d.mriOf("claire"))), {});
+        const ShowcaseData::Response avatar = d.respond("GET", QUrl("https://teams.microsoft.com/api/mt/amer/beta/users/x/profilepicturev2/" + enc(d.mriOf("mike"))), {});
         QCOMPARE(avatar.status, 200);
         QVERIFY(avatar.contentType.startsWith("image/"));
         QCOMPARE(d.respond("GET", QUrl("https://showcase.invalid/showcase/media/duck.gif"), {}).contentType, QByteArray("image/gif"));
@@ -184,7 +184,7 @@ private slots:
     void whatISendAndMyReactionsAreKept()
     {
         ShowcaseData d(dataset(), kNow, kFolder);
-        const QString id = d.conversationId("luka");
+        const QString id = d.conversationId("josh");
         const QString messages = kChat + "conversations/" + enc(id) + "/messages";
         const int before = get(d, messages).object().value("messages").toArray().size();
         const QJsonObject sent{{"content", "<p>See you at 2!</p>"}, {"messagetype", "RichText/Html"}};
@@ -217,18 +217,18 @@ private slots:
         ShowcaseData d(dataset(), kNow, kFolder);
         QVERIFY(d.timeline("live").size() >= 3);
         QVERIFY(d.timeline("no such scene").isEmpty());
-        const QString claire = d.conversationId("claire");
-        const QJsonObject typing = d.typing(QJsonObject{{"chat", "claire"}, {"who", "claire"}});
+        const QString mike = d.conversationId("mike");
+        const QJsonObject typing = d.typing(QJsonObject{{"chat", "mike"}, {"who", "mike"}});
         QCOMPARE(typing.value("resource").toObject().value("messagetype").toString(), QStringLiteral("Control/Typing"));
-        QVERIFY(typing.value("resource").toObject().value("conversationLink").toString().endsWith(claire));
+        QVERIFY(typing.value("resource").toObject().value("conversationLink").toString().endsWith(mike));
         // A message arrives: in the conversation's page, and announced with its link.
-        const QJsonObject arrived = d.arrive(QJsonObject{{"chat", "claire"}, {"from", "claire"}, {"text", "Coffee's fixed!"}});
+        const QJsonObject arrived = d.arrive(QJsonObject{{"chat", "mike"}, {"from", "mike"}, {"text", "Coffee's fixed!"}});
         QCOMPARE(arrived.value("resourceType").toString(), QStringLiteral("NewMessage"));
-        QVERIFY(arrived.value("resource").toObject().value("conversationLink").toString().endsWith(claire));
-        const QJsonArray page = get(d, kChat + "conversations/" + enc(claire) + "/messages").object().value("messages").toArray();
+        QVERIFY(arrived.value("resource").toObject().value("conversationLink").toString().endsWith(mike));
+        const QJsonArray page = get(d, kChat + "conversations/" + enc(mike) + "/messages").object().value("messages").toArray();
         QVERIFY(page.first().toObject().value("content").toString().contains("Coffee's fixed!"));
         // A reaction: one more person on it.
-        const QJsonObject reacted = d.react(QJsonObject{{"ref", "deal"}, {"key", "laugh"}, {"who", "claire"}});
+        const QJsonObject reacted = d.react(QJsonObject{{"ref", "deal"}, {"key", "laugh"}, {"who", "mike"}});
         QCOMPARE(reacted.value("resourceType").toString(), QStringLiteral("MessageUpdate"));
         bool found = false;
         for (const auto &e : reacted.value("resource").toObject().value("properties").toObject().value("emotions").toArray())
