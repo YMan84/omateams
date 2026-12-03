@@ -1,41 +1,17 @@
 # Teams calling protocol: what the native client does
 
-Learned from `omateams-capture --capture` (Teams web test call, 2026-11-12), from Teams web's
-calling code (service-worker cache) and by trial against the live service. Secrets were
-masked in the captures; this file holds structure only. Implementation: `src/nativecall.cpp`
-(signaling) and `src/callengine.cpp` (media, GStreamer webrtcbin).
+Learned from `omateams-capture --capture` (Teams web test call, 2026-11-12), from Teams web's calling code (service-worker cache) and by trial against the live service. Secrets were masked in the captures; this file holds structure only. Implementation: `src/nativecall.cpp` (signaling) and `src/callengine.cpp` (media, GStreamer webrtcbin).
 
 ## Media: standard WebRTC, with a dialect for the SDP text
 
-- Unified Plan, BUNDLE, ICE, DTLS-SRTP, rtcp-mux. Audio: Opus (Microsoft answers with
-  payload type **102**; offering Opus as 102 is what makes webrtcbin map the incoming
-  stream). Video: one H.264 section, `a=label:main-video`, offered `sendrecv` from the
-  start with the camera off, as Teams web does (its offer carries 18 video sections and
-  an `x-data` one; the media controller answered Chrome with H.264 PT 107,
-  `packetization-mode=1;profile-level-id=42C02A`). We offer PT 107 constrained baseline
-  (`42e01f`, `level-asymmetry-allowed=1`); answering a Teams client we take its first
-  H.264 PT with packetization-mode 1 and repeat its profile-level-id string (webrtcbin
-  compares the strings). Screen sharing (`applicationsharing-video`): not done yet.
-- TURN: `GET https://teams.microsoft.com/trap/tokens` (headers `X-Skypetoken`,
-  `api-version: 2`) → `{tokens: [{username, password, realm}], expires}`; relays
-  `turn(s):gateway-eu.az.relay.teams.cloud.microsoft:{3478,443}` (EU region).
-- What we send (`toTeamsDialect`): Teams web rewrites libwebrtc's SDP before sending
-  (`contentType: application/sdp-ngc-1.0`): real address and port in `c=`/`m=` (0.0.0.0 or
-  port 9 means "disabled media" → `DisabledMediaNotSupported`), profile `RTP/SAVP`,
-  `o=` with 127.0.0.1, `b=CT:4000`, `a=rtcp:<port>`, `a=label:main-audio`, no
-  `a=rtcp-mux-only`, no empty lines (an empty ICE candidate ends gathering).
-- What we receive (`fromTeamsDialect`): profile back to `UDP/TLS/RTP/SAVPF`; a direction
-  attribute added when missing (webrtcbin does not apply the RFC 4566 default; its error
-  message says "dtls setup" but it is the direction); candidates with `tcp-pass`/`tcp-act`
-  dropped and the `MTURNID ...` extension removed (libnice); proprietary attributes
-  (`a=x-source-streamid`, `a=x-mediabw`, `a=x-plaza-msi-range`, `a=x-signaling-fb`) are
-  ignored by GStreamer.
+- Unified Plan, BUNDLE, ICE, DTLS-SRTP, rtcp-mux. Audio: Opus (Microsoft answers with payload type **102**; offering Opus as 102 is what makes webrtcbin map the incoming stream). Video: one H.264 section, `a=label:main-video`, offered `sendrecv` from the start with the camera off, as Teams web does (its offer carries 18 video sections and an `x-data` one; the media controller answered Chrome with H.264 PT 107, `packetization-mode=1;profile-level-id=42C02A`). We offer PT 107 constrained baseline (`42e01f`, `level-asymmetry-allowed=1`); answering a Teams client we take its first H.264 PT with packetization-mode 1 and repeat its profile-level-id string (webrtcbin compares the strings). Screen sharing (`applicationsharing-video`): not done yet.
+- TURN: `GET https://teams.microsoft.com/trap/tokens` (headers `X-Skypetoken`, `api-version: 2`) → `{tokens: [{username, password, realm}], expires}`; relays `turn(s):gateway-eu.az.relay.teams.cloud.microsoft:{3478,443}` (EU region).
+- What we send (`toTeamsDialect`): Teams web rewrites libwebrtc's SDP before sending (`contentType: application/sdp-ngc-1.0`): real address and port in `c=`/`m=` (0.0.0.0 or port 9 means "disabled media" → `DisabledMediaNotSupported`), profile `RTP/SAVP`, `o=` with 127.0.0.1, `b=CT:4000`, `a=rtcp:<port>`, `a=label:main-audio`, no `a=rtcp-mux-only`, no empty lines (an empty ICE candidate ends gathering).
+- What we receive (`fromTeamsDialect`): profile back to `UDP/TLS/RTP/SAVPF`; a direction attribute added when missing (webrtcbin does not apply the RFC 4566 default; its error message says "dtls setup" but it is the direction); candidates with `tcp-pass`/`tcp-act` dropped and the `MTURNID ...` extension removed (libnice); proprietary attributes (`a=x-source-streamid`, `a=x-mediabw`, `a=x-plaza-msi-range`, `a=x-signaling-fb`) are ignored by GStreamer.
 
 ## Signaling: REST + JSON on `api.flightproxy.teams.microsoft.com`, events on Trouter
 
-All requests carry `X-Skypetoken` and `X-MS-Migration: True`. Every callback link we hand
-out points at our Trouter address: `<surl>callAgent/<agent uuid>/<8 hex>/<call|conversation>/<event>/`;
-Trouter delivers them as requests whose body may be gzip+base64 (`H4sI...`).
+All requests carry `X-Skypetoken` and `X-MS-Migration: True`. Every callback link we hand out points at our Trouter address: `<surl>callAgent/<agent uuid>/<8 hex>/<call|conversation>/<event>/`; Trouter delivers them as requests whose body may be gzip+base64 (`H4sI...`).
 
 ### Outgoing call
 
@@ -61,10 +37,7 @@ Trouter delivers them as requests whose body may be gzip+base64 (`H4sI...`).
 
 ## Video streams (from Teams web's calling code, `7213d919901961eb_0` in the sign-in cache)
 
-Microsoft's media controller only forwards a video source to a client that asked for it,
-and tells a client when to send its own. Labels: `main-audio`, `main-video`,
-`applicationsharing-video`, `data`. Every section gets a server-side source id
-(`a=x-source-streamid:` in the controller's answer: 201 audio, 202 video).
+Microsoft's media controller only forwards a video source to a client that asked for it, and tells a client when to send its own. Labels: `main-audio`, `main-video`, `applicationsharing-video`, `data`. Every section gets a server-side source id (`a=x-source-streamid:` in the controller's answer: 201 audio, 202 video).
 
 | What | How |
 |---|---|
@@ -75,16 +48,7 @@ and tells a client when to send its own. Labels: `main-audio`, `main-video`,
 
 ## Screen sharing
 
-Teams web's offer carries an `applicationsharing-video` section (mid 18 of 20) from the
-start, `sendrecv`; a Teams desktop client offers it `inactive` and (it seems) renegotiates
-when sharing starts. We offer it as our third section (`main-audio`, `main-video`,
-`applicationsharing-video`), H.264 PT 108, the valve closed until the user shares; the
-source is the desktop portal's PipeWire stream (`src/screencast.cpp`, ScreenCast portal
-over D-Bus: CreateSession → SelectSources → Start → OpenPipeWireRemote). A remote share is
-a video source whose roster label is `applicationsharing-video`: it is requested on our
-screen section and shown on its own sink. Still to confirm in a real call, like the
-camera: the roster shape and whether the controller needs a renegotiation for the
-`inactive` section of a desktop client.
+Teams web's offer carries an `applicationsharing-video` section (mid 18 of 20) from the start, `sendrecv`; a Teams desktop client offers it `inactive` and (it seems) renegotiates when sharing starts. We offer it as our third section (`main-audio`, `main-video`, `applicationsharing-video`), H.264 PT 108, the valve closed until the user shares; the source is the desktop portal's PipeWire stream (`src/screencast.cpp`, ScreenCast portal over D-Bus: CreateSession → SelectSources → Start → OpenPipeWireRemote). A remote share is a video source whose roster label is `applicationsharing-video`: it is requested on our screen section and shown on its own sink. Still to confirm in a real call, like the camera: the roster shape and whether the controller needs a renegotiation for the `inactive` section of a desktop client.
 
 ## Not done yet
 
