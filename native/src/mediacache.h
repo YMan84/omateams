@@ -2,6 +2,7 @@
 
 #include <QHash>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <QSet>
 #include <QStringList>
@@ -34,7 +35,7 @@ private:
     QString pathFor(const QString &remoteUrl) const;
     void pump();
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     QString m_dir;
     QString m_skypeToken;
     QHash<QString, QString> m_known;  // remote URL -> local URL ("" = pending or failed)

@@ -82,6 +82,8 @@ add_library(omateams_core STATIC
     src/signinhelper.h
     src/presenceinfo.cpp
     src/presenceinfo.h
+    src/showcase.cpp
+    src/showcase.h
     src/statecache.cpp
     src/statecache.h
     src/teamsclient.cpp

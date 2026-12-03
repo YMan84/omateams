@@ -17,13 +17,19 @@ November 2026, honestly:
 
 ## Screenshots
 
-Chats and a group conversation (demo data):
+A group conversation at Quarry Labs, the made-up company of showcase mode (`showcase/`):
 
 ![Chat](docs/screenshots/chat.png)
+
+A channel with a thread open beside it:
+
+![Channel thread](docs/screenshots/channel-thread.png)
 
 The calendar week, with meetings to join:
 
 ![Calendar](docs/screenshots/calendar.png)
+
+More in `docs/screenshots/`: a one-to-one chat and the Activity feed.
 
 ## Status
 
@@ -113,9 +119,9 @@ Then "OmaTeams" from the menu, or `omateams`.
   camera on, and with `loop` runs a call between two engines in one process, without calling
   anyone; `share-error` checks that a screen share whose source fails stops without ending the
   call. `cmake --build native/build --target omateams-offer-test`.
-- Screenshots: `OMATEAMS_DEMO=1` replaces every name, title and message with made-up ones;
-  `OMATEAMS_SCREENSHOT=file.png` (with `OMATEAMS_START_TAB=0..3`) saves the window after
-  `OMATEAMS_SCREENSHOT_DELAY` seconds and quits. `docs/screenshots/` was made that way.
+- Screenshots and promo material: `OMATEAMS_SHOWCASE=showcase` runs the app on a made-up company
+  with no network, account or keychain (`showcase/README.md`); `showcase/screenshots.sh` makes
+  `docs/screenshots/` and `showcase/banners.sh` the banners in `docs/branding/`.
 - `native/call/`: `omateams-capture`, Teams web in a QtWebEngine window, a developer tool only
   (`-DBUILD_CALL_HELPER=ON`): with `--capture` it records the protocol traffic, secrets
   masked. The app does not use it.

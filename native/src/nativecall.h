@@ -2,6 +2,7 @@
 
 #include <QJsonObject>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <QSet>
 #include <QTimer>
@@ -114,7 +115,7 @@ private:
     QString m_calleeName;
 
     CallEngine m_engine;
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     Identity m_id;
     QString m_agentId;
     QString m_participantId;

@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <memory>
 
@@ -37,7 +38,7 @@ private:
     void finishWith(const QJsonObject &item, const QString &shareUrl);
     void fail(const QString &message);
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     std::unique_ptr<QFile> m_file;
     QString m_graph;
     QString m_token;

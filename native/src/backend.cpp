@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "showcase.h"
 #include "chatparser.h"
 #include "chatrows.h"
 #include "connection.h"
@@ -339,6 +340,15 @@ Backend::Backend(QObject *parent) : QObject(parent)
     m_indexTimeout.setInterval(std::chrono::seconds(8));
     connect(&m_indexTimeout, &QTimer::timeout, this, [this] { if (!m_indexQueue.isEmpty()) { m_indexQueue.removeFirst(); indexNext(); } });
 
+    // Showcase mode: a session in memory (never the keychain); the timeline opens chats and threads.
+    if (Showcase::active()) {
+        m_oauth.setTokenStore(Showcase::tokenStore());
+        connect(Showcase::Hub::instance(), &Showcase::Hub::openConversation, this, &Backend::openConversationRequested);
+        connect(Showcase::Hub::instance(), &Showcase::Hub::openThread, this, [this](const QString &postId) {
+            openThread(postId);
+            emit jumpedTo(QString(), postId, QString()); // the chat page shows the thread column for it
+        });
+    }
     m_oauth.loadStoredSession();
 }
 

@@ -1,4 +1,5 @@
 #include "trouter.h"
+#include "showcase.h"
 #include "trouterframes.h"
 
 #include <QJsonDocument>
@@ -66,6 +67,13 @@ void Trouter::start(const QString &skypeToken, TokenProvider tokens)
     m_tokens = std::move(tokens);
     m_running = true;
     m_failures = 0;
+    // Showcase mode: no socket; the timeline's pushes arrive as if from here.
+    if (Showcase::active()) {
+        connect(Showcase::Hub::instance(), &Showcase::Hub::eventMessage, this, &Trouter::eventMessage, Qt::UniqueConnection);
+        connect(Showcase::Hub::instance(), &Showcase::Hub::presence, this, &Trouter::presence, Qt::UniqueConnection);
+        setConnected(true);
+        return;
+    }
     requestSession();
 }
 

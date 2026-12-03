@@ -3,6 +3,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <QTimer>
 #include <QWebSocket>
@@ -57,7 +58,7 @@ private:
     void scheduleReconnect();
     QString connectQuery() const;
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     QWebSocket m_socket;
     QTimer m_ping;
     QTimer m_reconnect;

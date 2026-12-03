@@ -27,10 +27,12 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 | `context/presence-and-activity.md` | Presence and rings, the status menu, the Activity feed, the calendar, notifications |
 | `context/calls.md` | Native calls, screen sharing, the call bar, `omateams-offer-test` |
 | `context/tests.md` | The test suite, FakeServer, QML tests, coverage |
+| `context/showcase.md` | Showcase mode: the app on a made-up company for screenshots and promo material |
 
 ## Folders
 
 - `native/`: the CMake project: `src/` (C++; all but `main.cpp` is the library `omateams_core`), `qml/` (the interface, listed in `qml/qml.qrc`), `tests/`, `signin/` (the `omateams-signin` helper), `call/` (developer-only protocol recorder), `data/`, `tools/`, `translations/` (upstream's, not maintained), `docs/`.
+- `showcase/`: the made-up company of showcase mode, and the scripts that make `docs/screenshots/` and the banners (`showcase/README.md`).
 - `packaging/arch/`: the PKGBUILD. `LICENSES/`: notices for code copied in (omaci's `Theme`, MIT). `docs/`: screenshots and branding for the README.
 
 ## Checking a change

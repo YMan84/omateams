@@ -19,6 +19,7 @@
 #include "markdownhighlighter.h"
 #include "emojicatalog.h"
 #include "backend.h"
+#include "showcase.h"
 #include "desktopintegration.h"
 #include "instance.h"
 #include "signinhelper.h"
@@ -71,11 +72,15 @@ static void raise(QQuickWindow *window)
 
 int main(int argc, char *argv[])
 {
+    // Showcase mode works in fresh temporary folders, set before anything reads them.
+    Showcase::isolate();
     // QApplication (not QGuiApplication): the tray's menu is a QMenu.
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("omateams"));
     QCoreApplication::setApplicationName(QStringLiteral("omateams"));
-    QGuiApplication::setDesktopFileName(QStringLiteral("omateams"));
+    // A showcase window has its own app id: shortcuts that find OmaTeams by its class (Super+T)
+    // never land on it, and it never stands in for the operator's own window.
+    QGuiApplication::setDesktopFileName(Showcase::active() ? QStringLiteral("omateams-showcase") : QStringLiteral("omateams"));
 
     // `omateams --open-chat <id>` (the atom launcher's `ot`) opens that chat; a plain start (Super+T,
     // the menu) shows the window. One window per user: when one runs, it is handed the request and
@@ -83,7 +88,8 @@ int main(int argc, char *argv[])
     const QStringList args = QCoreApplication::arguments();
     const qsizetype openChatAt = args.indexOf(QStringLiteral("--open-chat"));
     const QString openChat = openChatAt >= 0 ? args.value(openChatAt + 1) : QString();
-    const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1");
+    const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1")
+        || Showcase::active();
     if (!alone && Instance::handOver(openChat.isEmpty() ? QStringLiteral("show") : QStringLiteral("open-chat ") + openChat)) return 0;
 
     installFileLog();
@@ -103,7 +109,7 @@ int main(int argc, char *argv[])
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         QQuickStyle::setStyle(QStringLiteral("Basic"));
     // The Omarchy theme, followed live, and the operator's preferences (the scroll speed).
-    Theme theme;
+    Theme theme(Showcase::themeDirectory()); // the live Omarchy theme, or the showcase's fixed one
     Preferences preferences;
 
     qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
@@ -123,6 +129,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("emojis"), &emojis);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));
+    Showcase::startTimeline(); // showcase mode: the scene's steps, from now
     if (!engine.rootObjects().isEmpty())
         desktop.setWindow(qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst()));
     QObject::connect(&backend, &Backend::unreadCountChanged, &desktop, [&] { desktop.setUnreadCount(backend.unreadCount()); });

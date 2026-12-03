@@ -2,6 +2,7 @@
 
 #include <QHash>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <QSet>
 #include <QStringList>
@@ -34,7 +35,7 @@ private:
     void pump();
     void download(const QString &mri, const QString &token);
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     QString m_dir;
     QString m_selfGuid;
     QString m_region;

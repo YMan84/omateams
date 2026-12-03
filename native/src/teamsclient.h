@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QUrl>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -146,7 +147,7 @@ private:
     void chatSend(const QString &context, const QByteArray &verb, const QUrl &url, const QJsonObject &body, Callback onSuccess);
     void finish(const QString &context, QNetworkReply *reply, const Callback &onSuccess);
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     TeamsTokens m_tokens;
     QString m_mediaGateway;
     TeamsHosts m_hosts;

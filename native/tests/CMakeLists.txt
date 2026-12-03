@@ -56,6 +56,9 @@ omateams_test(tst_backendlogic)
 omateams_test(tst_models)
 omateams_test(tst_statecache)
 omateams_test(tst_demo)
+omateams_test(tst_showcase)
+# The repository's made-up company, read whole (showcase/).
+target_compile_definitions(tst_showcase PRIVATE OMATEAMS_SHOWCASE_DIR="${CMAKE_SOURCE_DIR}/../showcase")
 
 # Coverage report of src/ from the tests above: cmake --build build --target coverage
 if(OMATEAMS_COVERAGE)

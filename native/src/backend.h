@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <memory>
 #include <QPointer>
@@ -524,7 +525,7 @@ private:
     void startNextFile();
     QString m_uploadConversation;  // where the file being uploaded goes
     QString m_uploadReplyTo;
-    QNetworkAccessManager m_downloads;
+    NetworkAccess m_downloads; // the network, or the showcase's answers (showcase.h)
     bool m_downloading = false;
     NativeCall m_nativeCall;
     bool m_cameraWhenConnected = false;

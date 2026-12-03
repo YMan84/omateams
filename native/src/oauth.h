@@ -6,6 +6,7 @@
 #include <QDateTime>
 #include <QHash>
 #include <QNetworkAccessManager>
+#include "showcase.h"
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
@@ -122,7 +123,7 @@ private:
     // A silent sign-in ended: carry on with the waiting requests, or, when it failed, give the session up.
     void finishRenewal(bool ok);
 
-    QNetworkAccessManager m_nam;
+    NetworkAccess m_nam; // the network, or the showcase's answers (showcase.h)
     std::unique_ptr<TokenStore> m_store;
     QString m_authority;
     QString m_refreshToken;
