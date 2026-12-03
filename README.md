@@ -18,6 +18,10 @@ The calendar week, with meetings to join:
 
 ![Calendar](docs/screenshots/calendar.png)
 
+Omarchy themes:
+
+![Omarchy themes](docs/screenshots/themes.png)
+
 More in `docs/screenshots/`: 
 
 ## Status

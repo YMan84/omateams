@@ -18,7 +18,7 @@ A showcase run never touches the network, the keychain or the real message datab
 - `showcase.json`: the company. Times are minutes ago (`ago`) or days from today (`day`), so it always looks current.
 - `avatars/<key>.jpg`: everyone's picture, illustrated portraits made with an image model (`gpt-image-2.6-flare`); none of them is a real person. The company's people are all men with American names.
 - `media/`: pictures shown in messages: `onboarding-mockup.jpg` (image model), `duck.gif` (four frames from an image model, assembled), `latency.png` (drawn with ImageMagick).
-- `screenshots.sh`, `banners.sh`, `themes.sh`: as above. `themes.sh` takes theme names as arguments (default Tokyo Night, Gruvbox, Flexoki Light, Everforest, Matte Black); run it in the daytime, since past midnight the evening's messages show their dates.
+- `screenshots.sh`, `banners.sh`, `themes.sh`: as above. `themes.sh` takes theme names as arguments (default Tokyo Night, Gruvbox, Everforest, Matte Black and Flexoki Light last); run it in the daytime, since past midnight the evening's messages show their dates.
 
 ## showcase.json
 
