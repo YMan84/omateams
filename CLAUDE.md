@@ -11,6 +11,7 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 - `decisions/`: what has been decided and why, one file per decision named by its slug. `decisions/CLAUDE.md` has the rules and a command that lists every decision with its summary.
 - `discussions/`: longer reasoning that spans decisions (the Qt Quick rewrite, nothing moving at start-up).
 - `build-instructions.md`: packages, building, testing, installing, a sandboxed second instance.
+- OST (`https://github.com/RandyNorthrup/ost`), another Teams client (Rust and Qt), is the main reference for what Teams sends and expects. Before implementing a Teams feature or fixing a bug in one, look at how OST does it: `docs/spec/` (protocol and interface notes measured on Teams, one file per area), `src/api/` (requests and message formats), `desktop/src/backend.rs` and `desktop/qml/` (how its client uses them). Cite it in a comment (`protocol-from-known-sources`); never build, run or fix OST itself. Where its clone is on this machine: `CLAUDE.local.md`.
 - `README.md`: for people using the app. `packaging/README.md`: installing the package on another machine. `native/tests/README.md`: what each test file covers. `native/docs/calling-protocol.md`: the Teams calling protocol as understood.
 - `context/`: how each part works today. Read the matching file before touching a part:
 
