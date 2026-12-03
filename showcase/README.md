@@ -8,6 +8,7 @@ OMATEAMS_SHOWCASE=$PWD/showcase OMATEAMS_SHOWCASE_SCENE=live native/build/omatea
 showcase/screenshots.sh                    # the five pictures of docs/screenshots/, on a hidden output
 showcase/screenshots.sh /tmp/shots live:live:0:8   # one picture of a scene: NAME:SCENE:TAB:DELAY
 showcase/banners.sh                        # docs/branding/social-preview.png and linkedin.png
+showcase/themes.sh                         # docs/screenshots/themes.png: the chat in five Omarchy themes, in slanted bands
 ```
 
 A showcase run never touches the network, the keychain or the real message database: every request is answered from `showcase.json`, the sign-in is a session in memory, and the run works in fresh temporary folders that are removed when it ends. Its window has the app id `omateams-showcase`, so shortcuts that find OmaTeams by its class never land on it. `OMATEAMS_SHOWCASE_THEME=<an Omarchy theme>` fixes the colors (the scripts use `tokyo-night`); without it the window follows the live theme.
@@ -17,7 +18,7 @@ A showcase run never touches the network, the keychain or the real message datab
 - `showcase.json`: the company. Times are minutes ago (`ago`) or days from today (`day`), so it always looks current.
 - `avatars/<key>.jpg`: everyone's picture, illustrated portraits made with an image model (`gpt-image-2.6-flare`); none of them is a real person. The company's people are all men with American names.
 - `media/`: pictures shown in messages: `onboarding-mockup.jpg` (image model), `duck.gif` (four frames from an image model, assembled), `latency.png` (drawn with ImageMagick).
-- `screenshots.sh`, `banners.sh`: as above.
+- `screenshots.sh`, `banners.sh`, `themes.sh`: as above. `themes.sh` takes theme names as arguments (default Tokyo Night, Gruvbox, Flexoki Light, Everforest, Matte Black); run it in the daytime, since past midnight the evening's messages show their dates.
 
 ## showcase.json
 
