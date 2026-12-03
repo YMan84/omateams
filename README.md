@@ -2,19 +2,15 @@
 
 # OmaTeams
 
-OmaTeams is a personal fork of [Kollega](https://github.com/andreacimino/kollega) by Andrea Cimino, renamed and adapted for Omarchy (Arch Linux with Hyprland). Everything below that describes the client itself comes from Kollega.
-
-A **native** Microsoft Teams client (work / school accounts), written in Qt 6 Quick and drawn in the live Omarchy theme (colors, font, text size, rounding). No embedded browser: it talks to the Teams services directly, as the official client does, and uses about 120 MB of memory against ~1 GB for Teams web.
-
-The interface is translated into Italian, German, French, Spanish, Brazilian Portuguese, Simplified Chinese, Japanese, Russian, Korean, Dutch and Polish; the translation is picked automatically from the system language, and English is used for any other. Status as of November 2026, honestly:
+A **native** Microsoft Teams client (work / school accounts), written in Qt 6 Quick and drawn in the live Omarchy theme (colors, font, text size, rounding).  The app talks to the Teams services directly as the official client does (but without the need of an embedded browser for everything other than the initial login) and uses about 120 MB of memory against ~1 GB for Teams web/Teams for Linux.
 
 ## Screenshots
 
-A group conversation at Quarry Labs, the made-up company of showcase mode (`showcase/`):
+Individual and Group Conversations:
 
 ![Chat](docs/screenshots/chat.png)
 
-A channel with a thread open beside it:
+Channels with threads:
 
 ![Channel thread](docs/screenshots/channel-thread.png)
 
@@ -22,7 +18,7 @@ The calendar week, with meetings to join:
 
 ![Calendar](docs/screenshots/calendar.png)
 
-More in `docs/screenshots/`: a one-to-one chat and the Activity feed.
+More in `docs/screenshots/`: 
 
 ## Status
 

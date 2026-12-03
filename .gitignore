@@ -11,3 +11,6 @@
 /packaging/arch/*.tar.gz
 /packaging/arch/*.pkg.tar.*
 /native/build-coverage/
+# This machine's own agent rules and notes (CLAUDE.md, Docs)
+/CLAUDE.local.md
+/local/

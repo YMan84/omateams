@@ -1,11 +1,12 @@
 # OmaTeams
 
-OmaTeams is the operator's native Microsoft Teams client for Omarchy (Arch Linux with Hyprland), for a work account: C++ and plain Qt 6 Quick, drawn in the live Omarchy theme, talking to the Teams services directly with no browser engine in the app. It is a personal fork of Kollega (`fork-of-kollega`): `origin` is upstream and its `develop` is kept for cherry-picks; the fork's work is on `main`, never pushed. It installs into `~/.local` with `cmake --install`, or as a package with `packaging/arch/PKGBUILD`. It replaced Teams for Linux at about a tenth of the memory.
+OmaTeams is the operator's native Microsoft Teams client for Omarchy (Arch Linux with Hyprland), for a work account: C++ and plain Qt 6 Quick, drawn in the live Omarchy theme, talking to the Teams services directly with no browser engine in the app. 
 
 Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` there before running anything.
 
 ## Docs
 
+- `CLAUDE.local.md` (gitignored; absent on a fresh clone): this machine's own rules, how to build and install here and how the operator's running app is handled. When it is there, it comes before the generic commands below. Its longer notes are in `local/`, gitignored too.
 - `plan.md`: goals, open questions, non-goals, architecture anchors and the roadmap. Read it when asked what is left.
 - `decisions/`: what has been decided and why, one file per decision named by its slug. `decisions/CLAUDE.md` has the rules and a command that lists every decision with its summary.
 - `discussions/`: longer reasoning that spans decisions (the Qt Quick rewrite, nothing moving at start-up).
@@ -40,7 +41,7 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 ```bash
 cmake --build native/build
 QT_QPA_PLATFORM=offscreen ctest --test-dir native/build -j2 --output-on-failure
-cmake --install native/build   # only after building the app itself; then the operator restarts it
+cmake --install native/build   # only after building the app itself
 ```
 
 An interface change is also looked at: `OMATEAMS_TEST_SCREENSHOTS=<folder> QT_QPA_PLATFORM=offscreen native/build/tests/tst_window`.
@@ -54,7 +55,6 @@ An interface change is also looked at: `OMATEAMS_TEST_SCREENSHOTS=<folder> QT_QP
 - Source strings in English through `qsTr()`/`tr()`; never translate or run `update_translations` (`english-only`). American spelling.
 - Nothing in QML has a fixed color or size: take it from `theme` (`live-omarchy-theme`).
 - Git: a branch per change off `main`, commit once the suite passes, fast-forward merge, delete the branch, never push; whole files, no AI-attribution trailer, messages never hard-wrapped (`branch-per-change`).
-- Never restart the operator's running OmaTeams without asking, never while a call may be on, and no `OMATEAMS_AUTOTEST` calls without telling them.
 
 ## Security invariants — never regress these
 

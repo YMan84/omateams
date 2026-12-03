@@ -41,7 +41,7 @@ The whole suite runs in about ten seconds, without a display or the network. One
 cmake --install native/build
 ```
 
-This replaces `~/.local/bin/omateams` and `omateams-signin`; a running OmaTeams keeps the old copy until it is restarted. Never restart the operator's running app without asking, and never while a call may be on. Check what got installed with `cmp native/build/omateams ~/.local/bin/omateams`.
+This replaces the installed `omateams` and `omateams-signin`; a running OmaTeams keeps the old copy until it is restarted. A machine's own rules for building, installing and restarting go in the gitignored `CLAUDE.local.md` (see `CLAUDE.md`).
 
 On another machine: `cd packaging/arch && makepkg -fsi` (`packaging/README.md` has the detail).
 
