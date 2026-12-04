@@ -148,6 +148,8 @@ QtObject {
     function startNativeTestCall() {}
     function startNativeCall() {}
     function startNativeVideoCall() {}
+    property string agentError: ""
+    function askAgent(command) { record("askAgent:" + command); return agentError }
     function acceptNativeCall() {}
     function rejectNativeCall() {}
     function hangUpNativeCall() {}

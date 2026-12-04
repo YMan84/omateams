@@ -1,7 +1,13 @@
 #include "chatrows.h"
 
 #include <QSet>
+#include <QStandardPaths>
 #include <algorithm>
+
+QString chatRowsPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/state/chats.tsv");
+}
 
 namespace {
 QString field(QString text)

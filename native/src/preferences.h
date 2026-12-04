@@ -24,6 +24,9 @@ class Preferences : public QObject
     // My picture at the right of my messages (own-avatar-on-own-messages); off (the default, as in
     // Teams), my bubbles take its place.
     Q_PROPERTY(bool showOwnAvatar READ showOwnAvatar WRITE setShowOwnAvatar NOTIFY changed)
+    // The command "Ask agent" runs on the open chat (agent-command-setting), `agent/command` in the
+    // settings file; empty (the default) hides the button. Set by editing the file, read at start.
+    Q_PROPERTY(QString agentCommand READ agentCommand NOTIFY changed)
 
 public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
@@ -44,6 +47,9 @@ public:
     void setPresenceStyle(const QString &style);
     bool showOwnAvatar() const { return m_showOwnAvatar; }
     void setShowOwnAvatar(bool show);
+    QString agentCommand() const { return m_agentCommand; }
+    // Only the tests set it; the operator edits the file.
+    void setAgentCommand(const QString &command);
 
 signals:
     void changed();
@@ -56,4 +62,5 @@ private:
     QString m_lastThread;
     QString m_presenceStyle = QStringLiteral("dot");
     bool m_showOwnAvatar = false;
+    QString m_agentCommand;
 };

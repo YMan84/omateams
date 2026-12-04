@@ -1,12 +1,13 @@
 # Desktop integration
 
-How OmaTeams fits the desktop: one window per user that other starts talk to, raising that window through Hyprland, the chat list the operator's atom launcher reads for its `ot` command, the tray icon and start at login, and desktop notifications.
+How OmaTeams fits the desktop: one window per user that other starts talk to, raising that window through Hyprland, the chat list the operator's atom launcher reads for its `ot` command, "Ask agent", the tray icon and start at login, and desktop notifications.
 
 ## Files
 
 - `native/src/instance.h`, `instance.cpp`: `Instance`, one window per user over a local socket (adapted from Omabraid's).
 - `native/src/main.cpp`: `--open-chat`, the hand-over, `raise()` (Hyprland), the wiring between `Backend` and `DesktopIntegration`.
 - `native/src/chatrows.h`, `chatrows.cpp`: `chatRows()`, the text of the launcher's chat list; `Backend::writeChatRows` writes it.
+- `native/src/agentlauncher.h`, `agentlauncher.cpp`: `Agent::start`, the command "Ask agent" runs; `Backend::askAgent` calls it.
 - `native/src/desktopintegration.h`, `desktopintegration.cpp`: `DesktopIntegration` (QML's `desktop`): tray icon and menu, unread badge, start at login, installing the notification events file.
 - `native/data/omateams.notifyrc`: the notification events (popup and sound per event); `native/data/omateams.desktop.in`: the menu entry.
 - `native/src/backend.cpp`: every `KNotification` (`notifyNewMessage`, the incoming call, `notifyDownloaded`, the Activity and reminder notifications) and `setNotificationPicture`.
@@ -25,9 +26,15 @@ Closing the window hides it (`Main.qml`'s `onClosing`, while `desktop.trayAvaila
 
 ## The launcher's chat list
 
-`Backend::writeChatRows()` writes `<cache>/state/chats.tsv` (`~/.cache/omateams/omateams/state/chats.tsv`) for the atom launcher's `ot` command, which opens a pick with `omateams --open-chat <id>` (`launcher-chats-file`). `chatRows()` makes one line per chat, `title<TAB>last message<TAB>unread mark<TAB>conversation id`, in the chat list's order (pinned first, then the newest); then the channels that are not among the chats as `Team › Channel`, newest first, with their last message where known (`m_channelPreviews`). The unread mark is `●`. Tabs and line breaks inside a field become spaces and runs of spaces collapse. Chats we are no longer in are left out (`context/conversations.md`).
+`Backend::writeChatRows()` writes `<cache>/state/chats.tsv` (`~/.cache/omateams/omateams/state/chats.tsv`) (`chatRowsPath()`) for the atom launcher's `ot` command, which opens a pick with `omateams --open-chat <id>` (`launcher-chats-file`); `omateams-read` takes its titles from it too (`context/message-store.md`). `chatRows()` makes one line per chat, `title<TAB>last message<TAB>unread mark<TAB>conversation id`, in the chat list's order (pinned first, then the newest); then the channels that are not among the chats as `Team › Channel`, newest first, with their last message where known (`m_channelPreviews`). The unread mark is `●`. Tabs and line breaks inside a field become spaces and runs of spaces collapse. Chats we are no longer in are left out (`context/conversations.md`).
 
 The file follows the models: any change to the conversations or the channels (reset, data change, rows inserted, removed or moved) restarts a short timer (`m_chatRowsTimer`), so a burst makes one write. The text is compared with what was last written and skipped when equal; it is written through a `QSaveFile` so the launcher never reads half a file. Demo mode writes nothing.
+
+## Ask agent
+
+A chat's header has an "Ask agent" button (`askAgentButton` in `ChatPage.qml`) when `agent/command` is set in the settings file (`Preferences::agentCommand`, read at start; empty hides it) (`agent-command-setting`). A click calls `backend.askAgent(command)`, which hands `Agent::start` the open conversation's id and title, the open channel thread's id (if any) and the message database's path (`Backend::storePath`). `Agent::start` splits the command with `QProcess::splitCommand` (double quotes group words; single quotes are not special), turns a leading `~/` into the home folder, and starts it detached in the home folder with no shell, adding `OMATEAMS_CHAT_ID`, `OMATEAMS_CHAT_TITLE`, `OMATEAMS_DB` and, only with a thread open, `OMATEAMS_THREAD_ID` to the app's environment (an inherited `OMATEAMS_THREAD_ID` is removed). A program that cannot be started, or no chat open, comes back as a message shown under the chat's title for a few seconds (`page.notice`); what the command does afterwards is its own.
+
+The agent reads the conversation with `omateams-read` (`context/message-store.md`), as far back as the work needs. Nothing here writes to Teams, and nothing for an agent may.
 
 ## Tray and start at login
 

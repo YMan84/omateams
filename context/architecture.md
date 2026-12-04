@@ -9,10 +9,10 @@ Start here. OmaTeams is a personal fork of Kollega (`fork-of-kollega`): a native
 - `native/src/backend.*`: `Backend`, the one object QML talks to; it owns the clients, models, stores and timers and holds the state machine (`context/sign-in.md`, `context/connection.md`).
 - `native/src/oauth.*`, `websignin.*`, `signinhelper.*`, `native/signin/`: sign-in and tokens (`context/sign-in.md`).
 - `native/src/teamsclient.*`, `trouter.*`, `trouterframes.*`, `connection.*`, `fileuploader.*`, `picturemessage.*`: the Teams services, the push channel, the connection status and file upload through Microsoft Graph (`context/connection.md`).
-- `native/src/instance.*`, `chatrows.*`, `desktopintegration.*`, `native/data/omateams.notifyrc`: one window per user, the launcher's chat list, tray and start at login, notifications (`context/desktop-integration.md`).
+- `native/src/instance.*`, `chatrows.*`, `agentlauncher.*`, `desktopintegration.*`, `native/data/omateams.notifyrc`: one window per user, the launcher's chat list, "Ask agent", tray and start at login, notifications (`context/desktop-integration.md`).
 - `native/src/content.*`, `chatparser.*`, `markdownhighlighter.*`: Teams HTML and chat service JSON to what the window shows, and the message box's highlighting (`context/messages.md`, `context/conversations.md`).
 - `native/src/models.*`, `statecache.*`, `chatexclusions.*`: the list models, the saved chat list's JSON format, and the chats we cannot use (`context/conversations.md`).
-- `native/src/messagestore.*`, `historycrawler.*`: the SQLite message database, search, and the Keep full history crawl (`context/message-store.md`).
+- `native/src/messagestore.*`, `historycrawler.*`, `chatreader.*`, `native/read/`: the SQLite message database, search, the Keep full history crawl, and `omateams-read`, the read-only reader for agents (`context/message-store.md`).
 - `native/src/emojicatalog.*`, `native/data/emoticons.json`, `native/tools/update-emoticons.py`: the emoji picker's list, learned quick reactions, and the script that refreshes the list (`context/emoji-and-reactions.md`).
 - `native/src/presenceinfo.*`: presence icon, color, words and the tray icon with the dot (`context/presence-and-activity.md`).
 - `native/src/theme.*`, `preferences.*`, `demo.h`, `native/qml/`: the Omarchy theme, the operator's settings, demo mode and the interface (`context/window.md`).
@@ -45,7 +45,7 @@ Everything is English: source strings go through `qsTr()` and `tr()`, and the tr
 
 - Cache, `~/.cache/omateams/omateams/` (Qt's `CacheLocation` for organization and application `omateams`): `state/state.json` (the saved chat list, `context/conversations.md`), `state/chats.tsv` (the launcher's chats), `avatars/` (profile pictures, refreshed after a week, with an empty `.none` file for people without one), `media/` (message pictures, named by the SHA-1 of their address) and `omateams.log` (everything logged, rotated at 5 MB with one older copy `.1`).
 - `~/.local/share/omateams/omateams/messages.db`: every message fetched, mode 600, kept across restarts and deleted on sign-out (`sqlite-message-store`).
-- Settings, QSettings at `~/.config/omateams/omateams.conf`: the scroll speed, thread width and last open conversation (`Preferences`), `chatList/channels`, `trouter/endpoint` (this installation's push endpoint id), `emojiUsage`, and the chosen microphone, speaker and camera.
+- Settings, QSettings at `~/.config/omateams/omateams.conf`: the scroll speed, thread width and last open conversation, and `agent/command` ("Ask agent", written by hand) (`Preferences`), `chatList/channels`, `trouter/endpoint` (this installation's push endpoint id), `emojiUsage`, and the chosen microphone, speaker and camera.
 - The refresh token: the system keychain, service `omateams`, key `refresh_token` (`context/sign-in.md`).
 - The sign-in helper's own web profile (the Microsoft session) under `~/.local/share/omateams-signin` and `~/.cache/omateams-signin`.
 - `~/.config/autostart/omateams.desktop` (start at login) and `~/.local/share/knotifications6/omateams.notifyrc` (`context/desktop-integration.md`).

@@ -273,6 +273,9 @@ public:
     Q_INVOKABLE QUrl stageClipboardImage();
     // Native video call: an audio call whose camera goes on once connected.
     Q_INVOKABLE void startNativeVideoCall();
+    // "Ask agent": runs the operator's agent command (Preferences::agentCommand) on the open
+    // conversation (agentlauncher.h). Returns a message for the window when it could not, else empty.
+    Q_INVOKABLE QString askAgent(const QString &command);
     // Attachments: a shared file (from a message's files) or a picture, into ~/Downloads.
     Q_INVOKABLE void downloadFile(const QVariantMap &file);
     Q_INVOKABLE void saveImage(const QString &remoteUrl);

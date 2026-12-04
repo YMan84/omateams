@@ -802,6 +802,29 @@ private slots:
         backend->setProperty("currentMembers", members);
     }
 
+    void askAgentRunsTheCommandOnTheChatWhenOneIsSet()
+    {
+        // Hidden with no agent command (the default); shown once one is set (agent-command-setting).
+        selectChat("19:falcon@thread.v2", "Ada Lovelace");
+        QTRY_VERIFY(shown("chatMoreButton"));
+        QVERIFY(!shown("askAgentButton"));
+        preferences->setAgentCommand("~/Scripts/bash/omateams-agent.sh");
+        QTRY_VERIFY(shown("askAgentButton"));
+        QQuickItem *button = item("askAgentButton");
+        const QPoint middle = button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, middle);
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("askAgent:~/Scripts/bash/omateams-agent.sh"));
+        screenshot("ask-agent");
+        // A command that could not run says so under the chat's title.
+        backend->setProperty("agentError", "The agent command could not be started: /nowhere");
+        // Clicked as a button is: a second mouse click on the same spot can be taken for a double click.
+        QVERIFY(QMetaObject::invokeMethod(button, "click"));
+        QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), QStringLiteral("The agent command could not be started: /nowhere"));
+        backend->setProperty("agentError", "");
+        preferences->setAgentCommand("");
+        QTRY_VERIFY(!shown("askAgentButton"));
+    }
+
     void aCallThatIsOverCanBeDismissedFromTheCallBar()
     {
         // A failed call's reason stays in the call bar until closed (an ordinary end goes by

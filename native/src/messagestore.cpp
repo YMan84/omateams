@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QStandardPaths>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLoggingCategory>
@@ -76,6 +77,8 @@ const char *const kUpgrade2[] = {
         checked_at INTEGER NOT NULL DEFAULT 0))",
     "PRAGMA user_version = 2",
 };
+// The schema this build writes and reads (PRAGMA user_version).
+constexpr int kSchemaVersion = 2;
 
 const char kColumns[] = "conversation_id, id, root_id, client_message_id, timestamp, time, author, author_id, mine, content, rich_text, "
                         "images, files, reactions, edited, deleted, mentions_me, quote_from, quote_text, quote_time";
@@ -128,8 +131,28 @@ QString likeWord(QString word)
 }
 }
 
-MessageStore::MessageStore(const QString &path) : m_path(path), m_connection(QStringLiteral("omateams-store-%1").arg(++g_connections))
+MessageStore::MessageStore(const QString &path, Access access) : m_path(path), m_connection(QStringLiteral("omateams-store-%1").arg(++g_connections))
 {
+    if (access == Access::ReadOnly) {
+        if (!QFileInfo::exists(path)) return; // a reader never makes the database
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connection);
+            db.setDatabaseName(path);
+            db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+            if (!db.open()) {
+                qCWarning(lcStore) << "cannot read the message database:" << db.lastError().text();
+                return;
+            }
+        }
+        QSqlQuery version(QSqlDatabase::database(m_connection));
+        const int schema = version.exec(QStringLiteral("PRAGMA user_version")) && version.next() ? version.value(0).toInt() : -1;
+        if (schema != kSchemaVersion) {
+            qCWarning(lcStore) << "the message database has schema" << schema << "and this build reads" << kSchemaVersion;
+            return;
+        }
+        m_open = true;
+        return;
+    }
     const QString folder = QFileInfo(path).absolutePath();
     QDir().mkpath(folder);
     QFile::setPermissions(folder, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
@@ -198,6 +221,21 @@ void MessageStore::save(const QString &conversationId, const QVector<MessageItem
         if (!q.exec()) qCWarning(lcStore) << "cannot keep a message:" << q.lastError().text();
     }
     db.commit();
+}
+
+QString MessageStore::defaultPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/messages.db");
+}
+
+QHash<QString, MessageStore::Kept> MessageStore::keptConversationsStats() const
+{
+    QHash<QString, Kept> out;
+    if (!m_open) return out;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.exec(QStringLiteral("SELECT conversation_id, COUNT(*), MAX(timestamp) FROM messages WHERE deleted = 0 GROUP BY conversation_id"));
+    while (q.next()) out.insert(q.value(0).toString(), {q.value(1).toInt(), q.value(2).toLongLong()});
+    return out;
 }
 
 QVector<MessageItem> MessageStore::newest(const QString &conversationId, int limit, qint64 before) const

@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "agentlauncher.h"
 #include "showcase.h"
 #include "chatparser.h"
 #include "chatrows.h"
@@ -380,7 +381,7 @@ void Backend::writeChatRows()
     if (rows == m_chatRowsWritten) return;
     QDir().mkpath(cacheDir());
     // Written whole and then put in place: the launcher never reads half a file.
-    QSaveFile file(cacheDir() + QStringLiteral("/chats.tsv"));
+    QSaveFile file(chatRowsPath()); // in cacheDir()
     if (!file.open(QIODevice::WriteOnly)) return;
     file.write(rows.toUtf8());
     if (file.commit()) m_chatRowsWritten = rows;
@@ -1437,6 +1438,12 @@ void Backend::startNativeVideoCall()
     startNativeCall();
 }
 
+QString Backend::askAgent(const QString &command)
+{
+    if (m_currentConversationId.isEmpty()) return tr("Open a chat first");
+    return Agent::start(command, {m_currentConversationId, m_currentConversationTitle, m_currentThreadId, storePath()});
+}
+
 void Backend::joinMeeting(const QString &joinUrl)
 {
     // https://teams.microsoft.com/l/meetup-join/19%3ameeting_...%40thread.v2/0?context={"Tid":...,"Oid":...}
@@ -2110,8 +2117,7 @@ QString Backend::cacheDir() const
 
 QString Backend::storePath()
 {
-    // ~/.local/share/omateams/omateams: history to keep, not a cache to rebuild.
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/messages.db");
+    return MessageStore::defaultPath();
 }
 
 void Backend::saveStateCache()

@@ -41,6 +41,8 @@ More in `docs/screenshots/`:
 - Plasma notifications with sounds and pictures, tray icon with unread count, start at login, keyboard shortcuts.
 - Search: chats by name, inside a chat (Ctrl+F), and across the recent messages of every chat.
 - Local cache: everything reappears at once on start-up.
+- Ask agent: with `agent/command` set in `~/.config/omateams/omateams.conf` (under `[agent]`, as `command=...`), a robot button in a chat's header runs that command with `OMATEAMS_CHAT_ID`, `OMATEAMS_CHAT_TITLE`, `OMATEAMS_DB` (the message database) and, with a thread open, `OMATEAMS_THREAD_ID`. Double quotes group words; no shell runs it. The agent reads the chat with `omateams-read`.
+- `omateams-read`: the conversations kept, read-only, for agents and terminals: `chats`, `last <chat> [N]`, `threads <chat>`, `thread <chat> [#post]`, `search <words> [--in <chat>]` (`omateams-read --help`). OmaTeams never gives an agent a way to send messages.
 
 **Implemented, not yet confirmed on real calls**
 

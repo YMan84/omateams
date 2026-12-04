@@ -89,6 +89,17 @@ Item {
                 enabled: !backend.nativeCallActive
                 onClicked: backend.startNativeVideoCall()
             }
+            // Runs the operator's agent command on this chat (agent-command-setting); hidden when none is set.
+            IconButton {
+                objectName: "askAgentButton"
+                glyph: "agent"
+                tip: qsTr("Ask agent")
+                visible: preferences.agentCommand !== ""
+                onClicked: {
+                    const error = backend.askAgent(preferences.agentCommand)
+                    if (error !== "") { page.notice = error; noticeTimer.restart() }
+                }
+            }
             IconButton {
                 objectName: "chatMoreButton"
                 glyph: "menu"

@@ -36,11 +36,18 @@ struct HistoryState {
 class MessageStore
 {
 public:
+    // ReadOnly is for omateams-read (read-only-reader-command): SQLite opens the file read-only, a
+    // missing file is not made, nothing is upgraded, and the store is open only for the schema this
+    // build knows. Every write then fails, and the queries read beside the app's own store (WAL).
+    enum class Access { ReadWrite, ReadOnly };
     // Opens (or makes) the database at `path`. isOpen() says whether that worked.
-    explicit MessageStore(const QString &path);
+    explicit MessageStore(const QString &path, Access access = Access::ReadWrite);
     ~MessageStore();
     MessageStore(const MessageStore &) = delete;
     MessageStore &operator=(const MessageStore &) = delete;
+
+    // The app's database: ~/.local/share/omateams/omateams/messages.db (history to keep, not a cache).
+    static QString defaultPath();
 
     bool isOpen() const { return m_open; }
     QString path() const { return m_path; }
@@ -73,6 +80,9 @@ public:
     QVector<MessageItem> searchConversation(const QString &conversationId, const QString &query, int limit, int *total = nullptr) const;
     // How many replies are kept for each of these channel posts (those with none are left out).
     QHash<QString, int> replyCounts(const QString &conversationId, const QStringList &postIds) const;
+    // Every conversation with messages kept: how many (deleted ones not counted) and the newest's time.
+    struct Kept { int count = 0; qint64 newest = 0; };
+    QHash<QString, Kept> keptConversationsStats() const;
 
     // The old JSON cache (one file per conversation, statecache.h): every file in `folder` is
     // imported and then deleted, and the folder with it. Returns how many messages came in.

@@ -27,6 +27,10 @@ find_package(KF6IdleTime REQUIRED)
 add_library(omateams_core STATIC
     src/backend.cpp
     src/backend.h
+    src/agentlauncher.cpp
+    src/agentlauncher.h
+    src/chatreader.cpp
+    src/chatreader.h
     src/avatarcache.cpp
     src/avatarcache.h
     src/chatparser.cpp
@@ -138,6 +142,13 @@ qt_add_translations(omateams
 
 target_link_libraries(omateams PRIVATE omateams_core)
 
+# omateams-read: the kept conversations printed for agents, read-only (read/main.cpp). It links the
+# library for MessageStore and ChatReader; --as-needed drops the GUI libraries it never calls, so it
+# starts fast.
+add_executable(omateams-read read/main.cpp)
+target_link_libraries(omateams-read PRIVATE omateams_core)
+target_link_options(omateams-read PRIVATE LINKER:--as-needed)
+
 # The sign-in helper: Microsoft's sign-in page in a small QtWebEngine window, only to catch the answer
 # (see signin/main.cpp). It runs for a few seconds at sign-in, and silently every few hours to renew the
 # 24-hour browser sign-in; the app itself never loads a browser engine.
@@ -167,7 +178,7 @@ endif()
 
 # cmake --install build --prefix ~/.local  (menu entry, icon, both programs)
 include(GNUInstallDirs)
-install(TARGETS omateams RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS omateams omateams-read RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(BUILD_SIGNIN_HELPER)
 install(TARGETS omateams-signin RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

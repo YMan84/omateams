@@ -21,6 +21,7 @@ Preferences::Preferences(const QString &file, QObject *parent) : QObject(parent)
     // Teams' looks to start: the dot, and no picture beside my own messages.
     m_presenceStyle = settings->value(QStringLiteral("presenceStyle")).toString() == QLatin1String("ring") ? QStringLiteral("ring") : QStringLiteral("dot");
     m_showOwnAvatar = settings->value(QStringLiteral("showOwnAvatar"), false).toBool();
+    m_agentCommand = settings->value(QStringLiteral("agent/command")).toString().trimmed();
 }
 
 void Preferences::setPresenceStyle(const QString &style)
@@ -37,6 +38,15 @@ void Preferences::setShowOwnAvatar(bool show)
     if (show == m_showOwnAvatar) return;
     m_showOwnAvatar = show;
     open(m_file)->setValue(QStringLiteral("showOwnAvatar"), show);
+    emit changed();
+}
+
+void Preferences::setAgentCommand(const QString &command)
+{
+    const QString value = command.trimmed();
+    if (value == m_agentCommand) return;
+    m_agentCommand = value;
+    open(m_file)->setValue(QStringLiteral("agent/command"), value);
     emit changed();
 }
 
