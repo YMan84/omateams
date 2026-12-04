@@ -37,6 +37,8 @@ Item {
     signal jumpRequested(string messageId)
     // Reply (quote it in the next message): the page decides whose quote it is, the chat's or the thread's.
     signal quoteRequested(string messageId)
+    // A click on the quote card: go to the message it quotes (its id is its time).
+    signal quoteClicked(string messageId)
     // The message jumped to: outlined for a moment.
     property bool highlighted: false
 
@@ -183,11 +185,18 @@ Item {
                 }
             }
             // The message this one replies to, as in Teams: a card with a bar at its left, the
-            // author and time over the quoted text.
+            // author and time over the quoted text. A click goes to that message; the card takes the
+            // click, so a double click on it does not like the message.
             Rectangle {
                 id: quote
                 objectName: "replyQuote"
                 visible: msg.quoteFrom !== "" || msg.quoteText !== ""
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: msg.quoteTime > 0
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: msg.quoteClicked(String(msg.quoteTime))
+                }
                 Layout.fillWidth: true
                 implicitWidth: quoteColumn.implicitWidth + theme.spacing * 3 + 3
                 implicitHeight: quoteColumn.implicitHeight + theme.spacing * 2

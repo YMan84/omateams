@@ -28,10 +28,38 @@ Item {
     // stretch around it is loaded, and it is outlined for a moment.
     property string highlightedId: ""
     Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
+    // While a jump settles, the view first sits at the newest end of the stretch loaded: no page is
+    // loaded at either end and nothing pulls it back to the newest (both took it away from the
+    // message), and once the rows around it have their sizes it is centered again, unless the
+    // view was moved meanwhile.
+    property string settlingId: ""
+    function centerOn(messageId) {
+        const row = backend.messages.rowOf(messageId)
+        if (row >= 0) messages.positionViewAtIndex(row, ListView.Center)
+    }
+    Timer {
+        id: settleTimer
+        interval: 400
+        onTriggered: {
+            page.centerOn(page.settlingId)
+            page.settlingId = ""
+            messages.atNewest = messages.atYEnd
+            // Settled at an end of the stretch: its next page, as scrolling there would.
+            if (backend.chatFilter !== "") return
+            if (messages.atYEnd && backend.awayFromNewest) backend.loadNewer()
+            else if (messages.atYBeginning) backend.loadOlder()
+        }
+    }
     Connections {
         target: backend
         function onJumpMissed() {
             page.notice = qsTr("That message is not saved here yet: showing the newest")
+            noticeTimer.restart()
+        }
+        // A reply's quote whose message the database does not have.
+        function onQuoteNotKept() {
+            page.notice = backend.keepFullHistory ? qsTr("That message is not saved here yet")
+                                                  : qsTr("That message is older than what is saved here: Keep full history in the ⋮ menu fetches it")
             noticeTimer.restart()
         }
         function onJumpedTo(messageId, threadId, replyId) {
@@ -41,10 +69,10 @@ Item {
             if (messageId === "") return
             page.highlightedId = messageId
             highlightTimer.restart()
-            Qt.callLater(() => {
-                const row = backend.messages.rowOf(messageId)
-                if (row >= 0) messages.positionViewAtIndex(row, ListView.Center)
-            })
+            page.settlingId = messageId
+            messages.atNewest = false
+            settleTimer.restart()
+            Qt.callLater(() => page.centerOn(messageId))
         }
     }
 
@@ -175,8 +203,8 @@ Item {
             WheelScroll { view: messages }
 
             // Reaching the oldest row (top of the view) loads the previous page.
-            onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "") backend.loadOlder()
-            onAtYBeginningChanged: if (atYBeginning && backend.chatFilter === "") backend.loadOlder()
+            onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "" && page.settlingId === "") backend.loadOlder()
+            onAtYBeginningChanged: if (atYBeginning && backend.chatFilter === "" && page.settlingId === "") backend.loadOlder()
             // Over the messages, not scrolled with them: back to the newest after a jump.
             TextButton {
                 objectName: "jumpToNewest"
@@ -194,12 +222,13 @@ Item {
             // At the newest message when the list gets shorter (the message box grows with its lines):
             // it stays there, instead of the newest sliding under the box.
             property bool atNewest: true
+            onMovementStarted: { page.settlingId = ""; settleTimer.stop() } // the reader's place wins
             onMovementEnded: atNewest = atYEnd
-            onContentYChanged: if (!moving) atNewest = atYEnd
-            onHeightChanged: if (atNewest) Qt.callLater(() => messages.positionViewAtBeginning())
+            onContentYChanged: if (!moving && page.settlingId === "") atNewest = atYEnd
+            onHeightChanged: if (atNewest) Qt.callLater(() => { if (messages.atNewest) messages.positionViewAtBeginning() })
 
             // Showing a stretch of older history (a jump): reaching the bottom loads the next messages.
-            onAtYEndChanged: if (atYEnd && backend.awayFromNewest && backend.chatFilter === "") backend.loadNewer()
+            onAtYEndChanged: if (atYEnd && backend.awayFromNewest && backend.chatFilter === "" && page.settlingId === "") backend.loadNewer()
 
             // With BottomToTop the footer sits above the oldest message.
             footer: Item {
@@ -218,6 +247,7 @@ Item {
                 highlighted: page.highlightedId !== "" && row.id === page.highlightedId
                 onJumpRequested: messageId => backend.jumpToMessage(messageId)
                 onQuoteRequested: messageId => backend.setQuote(messageId)
+                onQuoteClicked: messageId => backend.jumpToQuote(messageId, false)
                 onThreadRequested: postId => {
                     backend.openThread(postId)
                     page.app.openThread()

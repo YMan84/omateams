@@ -73,6 +73,16 @@ MessageItem message(const QString &id, const QString &from, const QString &fromI
 }
 }
 
+// Runs `fire` when the signal it is connected to comes (FakeBackend's signals are QML ones, named by string).
+class Hook : public QObject
+{
+    Q_OBJECT
+public:
+    std::function<void()> fire;
+public slots:
+    void run() { if (fire) fire(); }
+};
+
 class WindowTest : public QObject
 {
     Q_OBJECT
@@ -1346,6 +1356,128 @@ private slots:
         disconnect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
         activity.setItems(before);
         call("selectTab", 0);
+    }
+
+    void clickingAReplysQuoteJumpsToTheQuotedMessage()
+    {
+        // As in Teams, a reply's quote card leads to the message it quotes (Backend::jumpToQuote, the
+        // quote's id and whether the click was in the thread pane). When the message is not saved here,
+        // the line under the title says so and what fetches it.
+        const auto quoteCard = [this](const char *list, int index) -> QQuickItem * {
+            QQuickItem *row = nullptr;
+            QMetaObject::invokeMethod(item(list), "positionViewAtIndex", Q_ARG(int, index), Q_ARG(int, 1)); // ListView.Center
+            if (!QMetaObject::invokeMethod(item(list), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, index)) || !row) return nullptr;
+            QQuickItem *card = nullptr;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+                if (i->objectName() == QLatin1String("replyQuote") && i->isVisible()) card = i;
+                for (QQuickItem *c : i->childItems()) walk(c);
+            };
+            walk(row);
+            return card;
+        };
+        const auto click = [this](QQuickItem *card) {
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, card->mapToScene(QPointF(card->width() / 2, card->height() / 2)).toPoint());
+        };
+        const auto calls = [this] { return backend->property("calls").toStringList(); };
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QCOMPARE(messages.items().at(3).id, QStringLiteral("m3r"));
+        const QString quotedId = QString::number(messages.items().at(3).quoteTime);
+        QQuickItem *card = nullptr;
+        QTRY_VERIFY((card = quoteCard("messageList", 3)));
+        backend->setProperty("calls", QVariantList());
+        click(card);
+        QTRY_VERIFY(calls().contains("quoteJump:" + quotedId + ":false"));
+        QVERIFY(calls().filter("react:").isEmpty()); // a click on the card is not the bubble's
+
+        // Not saved here: Keep full history fetches it; with it on already, it is not saved yet.
+        backend->setProperty("quoteKept", false);
+        click(card);
+        QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(),
+                     QStringLiteral("That message is older than what is saved here: Keep full history in the ⋮ menu fetches it"));
+        screenshot("dark-quote-not-kept");
+        backend->setProperty("keepFullHistory", true);
+        click(card);
+        QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), QStringLiteral("That message is not saved here yet"));
+        backend->setProperty("keepFullHistory", false);
+        backend->setProperty("quoteKept", true);
+
+        // In the thread pane, the thread's own quote card.
+        const QVector<MessageItem> saved = thread.items();
+        QVector<MessageItem> withQuote = saved;
+        withQuote[0].quoteFrom = "Alan Turing";
+        withQuote[0].quoteText = "Version 2.0 goes out today.";
+        withQuote[0].quoteTime = 1700000000100;
+        thread.setItems(withQuote);
+        selectChat("19:general@thread.tacv2", "Engineering › General");
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_VERIFY(shown("thread"));
+        QTRY_VERIFY(item("thread")->width() > 0); // laid out
+        QTRY_VERIFY((card = quoteCard("threadList", 0)) && card->mapToScene(QPointF(0, 0)).x() >= item("thread")->mapToScene(QPointF(0, 0)).x());
+        click(card);
+        QTRY_VERIFY(calls().contains("quoteJump:1700000000100:true"));
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
+        thread.setItems(saved);
+    }
+
+    void showInChatStaysOnTheMessageWhileTheJumpSettles()
+    {
+        // Show in chat on a hit far back, in Backend's order: the search closes (the chat's rows come
+        // back for a moment), the stretch around the hit replaces them, and the list grows as the search
+        // bar goes. The view first sits at the stretch's newest end; from there it must not load the
+        // next newer page (in a channel that once left it 36 posts past the hit) nor be pulled back to
+        // the newest, and it ends with the hit in the middle.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        const QVector<MessageItem> saved = messages.items();
+        QVector<MessageItem> stretch; // newest first, rows of different heights
+        for (int i = 0; i < 41; ++i) {
+            QString text = QStringLiteral("post %1").arg(i);
+            for (int l = 0; l < (i * 7) % 6; ++l) text += QStringLiteral("\nline %1 of a longer post").arg(l);
+            MessageItem m = message(QStringLiteral("s%1").arg(i), "Grace Hopper", "8:orgid:grace", text, 60 * 24 * 10 + i * 60);
+            m.rootId = m.id;
+            m.replyCount = i % 3;
+            stretch << m;
+        }
+        chatHits.setItems({stretch[20]});
+        call("openChat");
+        QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier);
+        backend->setProperty("chatFilter", "post");
+        QTRY_COMPARE(item("messageList")->property("count").toInt(), 1);
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)) && row);
+        QQuickItem *chip = nullptr;
+        std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+            if (i->objectName() == QLatin1String("replyChip") && i->isVisible()) chip = i;
+            for (QQuickItem *c : i->childItems()) walk(c);
+        };
+        walk(row);
+        QVERIFY(chip);
+
+        Hook stretchIn, grow;
+        stretchIn.fire = [&] { if (backend->property("chatFilter").toString().isEmpty()) messages.setItems(stretch); };
+        grow.fire = [&] { QQuickItem *list = item("messageList"); list->setHeight(list->height() + 40); };
+        connect(backend, SIGNAL(chatFilterChanged()), &stretchIn, SLOT(run()));
+        connect(backend, SIGNAL(jumpedTo(QString,QString,QString)), &grow, SLOT(run()));
+        backend->setProperty("awayFromNewest", true); // Backend sets it before the search closes
+        backend->setProperty("calls", QVariantList());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("jump:s20"));
+        QTRY_VERIFY(item("chat")->property("settlingId").toString().isEmpty());
+        disconnect(backend, nullptr, &stretchIn, nullptr);
+        disconnect(backend, nullptr, &grow, nullptr);
+        QTest::qWait(100);
+        QCOMPARE(backend->property("calls").toStringList().filter(QRegularExpression("^load")), QStringList());
+        QQuickItem *list = item("messageList");
+        int center = -1;
+        QVERIFY(QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, center), Q_ARG(qreal, list->width() / 2),
+                                          Q_ARG(qreal, list->property("contentY").toReal() + list->height() / 2)));
+        QCOMPARE(center, 20);
+        screenshot("jump-settled");
+
+        backend->setProperty("awayFromNewest", false);
+        messages.setItems(saved);
+        chatHits.setItems({});
     }
 
     void anActivityEntryWhoseMessageIsNotSavedSaysSoUnderTheTitle()

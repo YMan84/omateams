@@ -63,6 +63,7 @@ Item {
                 id: row
                 highlighted: page.highlightedId !== "" && row.id === page.highlightedId
                 onQuoteRequested: messageId => backend.setThreadQuote(messageId)
+                onQuoteClicked: messageId => backend.jumpToQuote(messageId, true)
             }
         }
 

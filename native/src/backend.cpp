@@ -35,6 +35,7 @@
 #include <QJsonObject>
 #include <QTextDocumentFragment>
 #include <QRegularExpression>
+#include <QScopedValueRollback>
 #include <QSet>
 #include <QTimeZone>
 #include <QTimer>
@@ -935,7 +936,7 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 
 void Backend::loadOlder()
 {
-    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory) return;
+    if (m_currentConversationId.isEmpty() || m_loadingOlder || !m_hasMoreHistory || m_jumping) return;
     // Not connected: the older messages the database has. Connected, the same while the conversation
     // is kept whole that far back.
     if (!m_listLoaded) { loadOlderFromStore(); return; }
@@ -2190,8 +2191,36 @@ void Backend::loadStateCache()
     }
 }
 
+bool Backend::jumpToQuote(const QString &messageId, bool fromThread)
+{
+    if (quoteTarget(m_messages, m_thread, messageId, fromThread) == QuoteTarget::Thread) {
+        emit jumpedTo(QString(), m_currentThreadId, messageId); // the thread pane scrolls to it
+        return true;
+    }
+    if (jumpToMessage(messageId)) return true;
+    emit quoteNotKept();
+    return false;
+}
+
+void Backend::closeChatSearch()
+{
+    if (m_chatFilter.isEmpty()) return;
+    m_chatFilter.clear();
+    emit chatFilterChanged();
+    runChatSearch();
+}
+
 bool Backend::jumpToMessage(const QString &messageId)
 {
+    // The view switching back from the search, and the stretch replacing its rows, put it at an end
+    // for a moment; the pages that asks for would carry it away from the message (loadNewer, loadOlder).
+    const QScopedValueRollback<bool> jumping(m_jumping, true);
+    // Already shown: scrolled to and outlined, the messages loaded and the view's place kept.
+    if (quoteTarget(m_messages, m_thread, messageId, false) == QuoteTarget::Chat) {
+        closeChatSearch();
+        emit jumpedTo(messageId, QString(), QString());
+        return true;
+    }
     const QString cid = m_currentConversationId;
     std::optional<MessageItem> hit = m_store->message(cid, messageId);
     if (!hit) return false;
@@ -2221,12 +2250,7 @@ bool Backend::jumpToMessage(const QString &messageId)
         newer = m_store->newer(cid, hit->timestamp, kJumpMessages);
         m_awayFromNewest = newer.size() >= kJumpMessages;
     }
-    // The search closes: the view is the chat again, at that point of its history.
-    if (!m_chatFilter.isEmpty()) {
-        m_chatFilter.clear();
-        emit chatFilterChanged();
-        runChatSearch();
-    }
+    closeChatSearch(); // the view is the chat again, at that point of its history
     m_messages.setItems(newer + older);
     m_messagesFromCache = false;
     m_loadingOlder = false;
@@ -2241,7 +2265,7 @@ bool Backend::jumpToMessage(const QString &messageId)
 
 void Backend::loadNewer()
 {
-    if (!m_awayFromNewest || m_messages.items().isEmpty()) return;
+    if (!m_awayFromNewest || m_messages.items().isEmpty() || m_jumping) return;
     const QString cid = m_currentConversationId;
     const MessageItem &newestShown = m_messages.items().constFirst();
     const qint64 after = currentIsChannel() && newestShown.activity > 0 ? newestShown.activity : newestShown.timestamp;

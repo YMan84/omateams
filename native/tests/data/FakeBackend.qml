@@ -34,6 +34,14 @@ QtObject {
         awayFromNewest = true
         if (id.startsWith("r")) { openThread("m5"); jumpedTo("m5", "m5", id) } else jumpedTo(id, "", "")
     }
+    // A click on a reply's quote: as Backend, quoteNotKept when the message is not saved (quoteKept false).
+    property bool quoteKept: true
+    signal quoteNotKept()
+    function jumpToQuote(id, fromThread) {
+        record("quoteJump:" + id + ":" + fromThread)
+        if (!quoteKept) { quoteNotKept(); return false }
+        return true
+    }
     function loadNewer() { record("loadNewer") }
     function jumpToNewest() { record("jumpToNewest"); awayFromNewest = false }
     property var thread: null
@@ -136,7 +144,7 @@ QtObject {
     function searchMessages(text) {}
     function searchPeople(text) {}
     function loadCalendarWeek(offset) { calendarWeekOffset = offset }
-    function loadOlder() {}
+    function loadOlder() { record("loadOlder") }
     function userTyping() {}
     function refresh() { record("refresh") }
     function logout() { record("logout") }

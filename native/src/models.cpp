@@ -420,6 +420,14 @@ QString PendingQuote::take(QJsonObject *properties)
     return html;
 }
 
+QuoteTarget quoteTarget(const MessageModel &chat, const MessageModel &thread, const QString &messageId, bool fromThread)
+{
+    if (messageId.isEmpty()) return QuoteTarget::Store;
+    if (fromThread && thread.find(messageId)) return QuoteTarget::Thread;
+    if (chat.find(messageId)) return QuoteTarget::Chat;
+    return QuoteTarget::Store;
+}
+
 void MessageModel::setReadHorizons(const QList<qint64> &horizons)
 {
     m_horizons = horizons;

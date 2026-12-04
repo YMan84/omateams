@@ -246,3 +246,9 @@ struct PendingQuote
     // With `properties`, the message's properties get Teams' qtdMsgs naming the quoted message too.
     QString take(QJsonObject *properties = nullptr);
 };
+
+// Where a click on a reply's quote goes (Backend::jumpToQuote): from the thread pane, the quoted
+// message in the open thread; a message the chat shows, scrolled to with nothing reloaded; else the
+// database (Backend::jumpToMessage), which may not have it.
+enum class QuoteTarget { Thread, Chat, Store };
+QuoteTarget quoteTarget(const MessageModel &chat, const MessageModel &thread, const QString &messageId, bool fromThread);

@@ -218,8 +218,8 @@ public:
     Q_INVOKABLE int sendWithPictures(const QString &text, const QVariantList &mentions, const QVariantList &pictures, bool inThread);
     // Loads the previous history page of the open conversation (scrolling up).
     Q_INVOKABLE void loadOlder();
-    // Jump to a message (a Ctrl+F hit): the view shows the stretch of history around it, from the
-    // database, and jumpedTo says where to scroll; a channel reply opens its thread beside its post.
+    // Jump to a message (a Ctrl+F hit): a message the chat shows already is only scrolled to; otherwise
+    // the view shows the stretch of history around it, from the database, and jumpedTo says where to scroll; a channel reply opens its thread beside its post.
     // While that stretch is shown (awayFromNewest), new messages are kept but not added to it;
     // scrolling down loads the next messages (loadNewer) until it meets the newest, and
     // jumpToNewest goes straight back. False, and nothing changes, when the database does not
@@ -227,6 +227,10 @@ public:
     Q_PROPERTY(bool awayFromNewest READ awayFromNewest NOTIFY historyChanged)
     bool awayFromNewest() const { return m_awayFromNewest; }
     Q_INVOKABLE bool jumpToMessage(const QString &messageId);
+    // A click on a reply's quote (fromThread: in the thread pane): the quoted message of the open
+    // thread scrolls the thread, any other goes through jumpToMessage. When the database does not
+    // have it, quoteNotKept, and false.
+    Q_INVOKABLE bool jumpToQuote(const QString &messageId, bool fromThread);
     Q_INVOKABLE void loadNewer();
     Q_INVOKABLE void jumpToNewest();
     // "Keep full history" of the open conversation (historycrawler.h), and how far it has got:
@@ -365,6 +369,8 @@ signals:
     void jumpedTo(const QString &messageId, const QString &threadId, const QString &replyId);
     // After openActivityItem: the message is not in the database, the chat shows its newest.
     void jumpMissed();
+    // jumpToQuote found no such message saved: the chat page says so under its title.
+    void quoteNotKept();
     void peopleResultsChanged();
     void selfChanged();
     // A notification was clicked: the UI should show this conversation.
@@ -491,6 +497,7 @@ private:
     ConversationModel m_conversations;
     ConversationFilter m_filteredConversations;
     bool m_awayFromNewest = false;
+    bool m_jumping = false; // inside jumpToMessage: no older or newer page
     static constexpr int kJumpMessages = 40; // on each side of the message jumped to (posts: half)
     void showNewest();
     MessageModel m_chatHits;
@@ -554,6 +561,8 @@ private:
     // The pending quote of the chat or of the thread, as HTML to put before the text; it is used up.
     // `properties` (the message's) gets Teams' qtdMsgs naming the quoted message.
     QString takeQuote(bool thread, QJsonObject *properties);
+    // Ctrl+F's filter cleared (the chat shows its messages again), when there is one.
+    void closeChatSearch();
     ScreenCastPortal m_screenCast;
     QPointer<KNotification> m_ringNotification;
     void notifyDownloaded(const QString &path);

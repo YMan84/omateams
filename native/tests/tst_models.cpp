@@ -366,6 +366,23 @@ private slots:
         QCOMPARE(quote.take(&untouched), QString());
         QVERIFY(untouched.isEmpty());
     }
+
+    void aClickedQuoteGoesWhereItsMessageIsShown()
+    {
+        // From the thread pane, a message of the open thread scrolls the thread; a message the chat
+        // shows scrolls the chat, with nothing reloaded; anything else is looked up in the database.
+        MessageModel chat, thread;
+        chat.setItems({message("m2", 200), message("p1", 100)});
+        thread.setItems({message("r1", 150), message("p1", 100)});
+        QCOMPARE(quoteTarget(chat, thread, "r1", true), QuoteTarget::Thread);
+        QCOMPARE(quoteTarget(chat, thread, "p1", true), QuoteTarget::Thread); // the thread's post, in the thread
+        QCOMPARE(quoteTarget(chat, thread, "m2", true), QuoteTarget::Chat);
+        QCOMPARE(quoteTarget(chat, thread, "m2", false), QuoteTarget::Chat);
+        QCOMPARE(quoteTarget(chat, thread, "r1", false), QuoteTarget::Store); // the chat's click: the jump opens the thread
+        QCOMPARE(quoteTarget(chat, thread, "old", false), QuoteTarget::Store);
+        QCOMPARE(quoteTarget(chat, thread, "old", true), QuoteTarget::Store);
+        QCOMPARE(quoteTarget(chat, thread, "", false), QuoteTarget::Store);
+    }
 };
 
 QTEST_GUILESS_MAIN(ModelsTest)
