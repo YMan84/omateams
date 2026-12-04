@@ -899,6 +899,27 @@ private slots:
         QTRY_VERIFY(backend->property("calls").toStringList().contains("jump:m5"));
         QTRY_VERIFY(!shown("chatHitCount"));                         // the search closed
         QTRY_VERIFY(find(item("messageList"), "m5", "") && find(item("messageList"), "m5", "")->property("highlighted").toBool());
+        // It glows softly in the accent, with no hard border, and comes up twice to draw the eye: it
+        // fades in, dims and comes back once, and fades out by itself, while the message is still marked.
+        QQuickItem *glow = nullptr;
+        QTRY_VERIFY((glow = find(item("messageList"), "m5", "jumpGlow")));
+        QCOMPARE(find(item("messageList"), "m5", "bubble")->property("border").value<QObject *>()->property("width").toReal(), 0.0);
+        QQuickItem *marked = find(item("messageList"), "m5", "");
+        int brights = 0;
+        bool bright = false;
+        bool markedAtEnd = false;
+        QElapsedTimer watch;
+        watch.start();
+        while (watch.elapsed() < 3200) {
+            const qreal opacity = glow->opacity();
+            if (opacity > 0.95 && !bright) { bright = true; ++brights; }
+            else if (opacity < 0.5 && bright) bright = false;
+            if (brights > 0 && opacity == 0.0) { markedAtEnd = marked->property("highlighted").toBool(); break; }
+            QTest::qWait(10);
+        }
+        QCOMPARE(brights, 2);           // up, and back up after the dip
+        QCOMPARE(glow->opacity(), 0.0); // then gone
+        QVERIFY(markedAtEnd);           // by itself, before the mark ended
         QTRY_VERIFY(shown("jumpToNewest"));
         screenshot("jumped-to-message");
         QQuickItem *back = item("jumpToNewest");
@@ -1461,23 +1482,182 @@ private slots:
         connect(backend, SIGNAL(jumpedTo(QString,QString,QString)), &grow, SLOT(run()));
         backend->setProperty("awayFromNewest", true); // Backend sets it before the search closes
         backend->setProperty("calls", QVariantList());
+        QObject *jumpScroll = window->findChild<QObject *>("jumpScroll");
+        QVERIFY(jumpScroll);
+        QSignalSpy scrolled(jumpScroll, SIGNAL(started()));
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("jump:s20"));
-        QTRY_VERIFY(item("chat")->property("settlingId").toString().isEmpty());
+
+        // A row beside the hit grows while it settles (a picture appearing): the hit stays where it
+        // is, put back at once rather than scrolled back at the end.
+        QQuickItem *list = item("messageList");
+        QTest::qWait(100);
+        const auto offset = [&]() -> qreal {
+            QQuickItem *target = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, target), Q_ARG(int, 20));
+            return target ? target->mapToItem(list, QPointF(0, 0)).y() : -1e6;
+        };
+        const qreal before = offset();
+        MessageItem taller = stretch[19];
+        for (int l = 0; l < 12; ++l) taller.content += QStringLiteral("\nanother line %1").arg(l);
+        taller.richText = taller.content.toHtmlEscaped().replace("\n", "<br>");
+        messages.merge({taller});
+        QTest::qWait(60);
+        QVERIFY(!item("chat")->property("settlingId").toString().isEmpty()); // well inside the settling
+        QVERIFY2(qAbs(offset() - before) < 2, qPrintable(QStringLiteral("moved from %1 to %2").arg(before).arg(offset())));
+
+        QTRY_VERIFY_WITH_TIMEOUT(item("chat")->property("settlingId").toString().isEmpty(), 3000);
         disconnect(backend, nullptr, &stretchIn, nullptr);
         disconnect(backend, nullptr, &grow, nullptr);
         QTest::qWait(100);
         QCOMPARE(backend->property("calls").toStringList().filter(QRegularExpression("^load")), QStringList());
-        QQuickItem *list = item("messageList");
         int center = -1;
         QVERIFY(QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, center), Q_ARG(qreal, list->width() / 2),
                                           Q_ARG(qreal, list->property("contentY").toReal() + list->height() / 2)));
         QCOMPARE(center, 20);
+        QCOMPARE(scrolled.count(), 0); // new rows from the database: no place to scroll from, it snaps
         screenshot("jump-settled");
 
         backend->setProperty("awayFromNewest", false);
         messages.setItems(saved);
         chatHits.setItems({});
+    }
+
+    void aJumpToAMessageShownScrollsThereSmoothly()
+    {
+        // A message already in the chat (a reply's quote a little way up): the view scrolls to it with
+        // a short ease-out, from where it was, and ends with it in the middle.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        const QVector<MessageItem> saved = messages.items();
+        QVector<MessageItem> rows; // newest first
+        for (int i = 0; i < 41; ++i) {
+            MessageItem m = message(QStringLiteral("s%1").arg(i), "Grace Hopper", "8:orgid:grace", QStringLiteral("post %1").arg(i), 60 * 24 * 10 + i * 60);
+            m.rootId = m.id;
+            rows << m;
+        }
+        messages.setItems(rows);
+        QQuickItem *list = item("messageList");
+        QTRY_COMPARE(list->property("count").toInt(), 41);
+        QVERIFY(QMetaObject::invokeMethod(list, "positionViewAtBeginning")); // at the newest
+        QTest::qWait(50);
+        const qreal start = list->property("contentY").toReal();
+        QObject *jumpScroll = window->findChild<QObject *>("jumpScroll");
+        QVERIFY(jumpScroll);
+        QSignalSpy scrolled(jumpScroll, SIGNAL(started()));
+        QVERIFY(QMetaObject::invokeMethod(backend, "jumpToMessage", Q_ARG(QVariant, "s8")));
+        QTRY_COMPARE(scrolled.count(), 1);
+        QCOMPARE(jumpScroll->property("from").toReal(), start); // from where the view was
+        QTRY_VERIFY(!jumpScroll->property("running").toBool());
+        QTRY_VERIFY(item("chat")->property("settlingId").toString().isEmpty());
+        int center = -1;
+        QVERIFY(QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, center), Q_ARG(qreal, list->width() / 2),
+                                          Q_ARG(qreal, list->property("contentY").toReal() + list->height() / 2)));
+        QCOMPARE(center, 8);
+
+        backend->setProperty("awayFromNewest", false);
+        messages.setItems(saved);
+    }
+
+    void aPicturesPlaceHasItsShapeBeforeItIsDecoded()
+    {
+        // A picture's place in its bubble has the downloaded file's shape (backend.mediaSize) before
+        // the picture is decoded, so nothing around it moves when it appears. No file to decode stands
+        // for one still decoding.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        const QVector<MessageItem> saved = messages.items();
+        const QVariant savedFile = backend->property("pictureFile");
+        backend->setProperty("pictureFile", "");
+        backend->setProperty("pictureSize", QSizeF(640, 360));
+        MessageItem m = message("pic", "Ada Lovelace", "8:orgid:ada", "", 5);
+        m.images = {"https://example.com/still-decoding.png"};
+        messages.setItems({m});
+        QQuickItem *picture = nullptr;
+        std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+            if (i->objectName() == QLatin1String("messagePicture") && i->isVisible()) picture = i;
+            for (QQuickItem *c : i->childItems()) walk(c);
+        };
+        QTRY_VERIFY((walk(item("messageList")), picture && picture->width() > 0));
+        QVERIFY(picture->property("status").toInt() != 1); // not decoded (Image.Ready is 1)
+        QVERIFY2(qAbs(picture->height() - picture->width() * 360 / 640) < 1,
+                 qPrintable(QStringLiteral("%1 x %2").arg(picture->width()).arg(picture->height())));
+
+        backend->setProperty("pictureSize", QSizeF(0, 0));
+        backend->setProperty("pictureFile", savedFile);
+        messages.setItems(saved);
+    }
+
+    void theSmoothScrollStartsWhereTheViewWasAndGoesStraightThere()
+    {
+        // Rows of different heights, so the ones not made yet are only estimated. The scroll's first
+        // frame still shows what was shown, the view only moves toward the message, and it arrives
+        // where it ends: no jump away first and no correction after.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        const QVector<MessageItem> saved = messages.items();
+        QVector<MessageItem> rows; // newest first
+        for (int i = 0; i < 41; ++i) {
+            QString text = QStringLiteral("post %1").arg(i);
+            for (int l = 0; l < (i * 7) % 6; ++l) text += QStringLiteral("\nline %1 of a longer post").arg(l);
+            MessageItem m = message(QStringLiteral("s%1").arg(i), "Grace Hopper", "8:orgid:grace", text, 60 * 24 * 10 + i * 60);
+            m.richText = text.toHtmlEscaped().replace("\n", "<br>");
+            rows << m;
+        }
+        messages.setItems(rows);
+        QQuickItem *list = item("messageList");
+        QTRY_COMPARE(list->property("count").toInt(), 41);
+        QVERIFY(QMetaObject::invokeMethod(list, "positionViewAtBeginning"));
+        QTest::qWait(100);
+        const auto rowAtCenter = [list] {
+            int row = -1;
+            QMetaObject::invokeMethod(list, "indexAt", Q_RETURN_ARG(int, row), Q_ARG(qreal, list->width() / 2),
+                                      Q_ARG(qreal, list->property("contentY").toReal() + list->height() / 2));
+            return row;
+        };
+        const int shownBefore = rowAtCenter();
+        QObject *jumpScroll = window->findChild<QObject *>("jumpScroll");
+        QVERIFY(jumpScroll);
+        int shownAtStart = -2;
+        Hook atStart;
+        atStart.fire = [&] { shownAtStart = rowAtCenter(); };
+        connect(jumpScroll, SIGNAL(started()), &atStart, SLOT(run()));
+        QVERIFY(QMetaObject::invokeMethod(backend, "jumpToMessage", Q_ARG(QVariant, "s12")));
+        QTRY_VERIFY(jumpScroll->property("running").toBool());
+        QCOMPARE(shownAtStart, shownBefore);
+        qreal last = list->property("contentY").toReal();
+        const qreal to = jumpScroll->property("to").toReal();
+        const bool up = to < last;
+        while (jumpScroll->property("running").toBool()) {
+            const qreal now = list->property("contentY").toReal();
+            QVERIFY2(up ? now <= last + 0.5 : now >= last - 0.5, qPrintable(QStringLiteral("went back from %1 to %2").arg(last).arg(now)));
+            last = now;
+            QTest::qWait(5);
+        }
+        QTest::qWait(50);
+        QVERIFY2(qAbs(list->property("contentY").toReal() - to) < 2,
+                 qPrintable(QStringLiteral("ended at %1, then put at %2").arg(to).arg(list->property("contentY").toReal())));
+        QCOMPARE(rowAtCenter(), 12);
+        // Nothing moves when the jump stops settling either.
+        const qreal arrived = list->property("contentY").toReal();
+        QTRY_VERIFY(item("chat")->property("settlingId").toString().isEmpty());
+        QTest::qWait(100);
+        QVERIFY2(qAbs(list->property("contentY").toReal() - arrived) < 0.5,
+                 qPrintable(QStringLiteral("moved from %1 to %2 at the end").arg(arrived).arg(list->property("contentY").toReal())));
+
+        backend->setProperty("awayFromNewest", false);
+        messages.setItems(saved);
+    }
+
+    void theMessageMenuCopiesTheMessagesId()
+    {
+        // ⋮ → Copy message ID puts the message's id on the clipboard, to name it while testing.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        backend->setProperty("calls", QVariantList());
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 1)) && row);
+        QObject *entry = row->findChild<QObject *>("copyIdEntry");
+        QVERIFY(entry);
+        QCOMPARE(entry->property("text").toString(), QStringLiteral("Copy message ID"));
+        QVERIFY(QMetaObject::invokeMethod(entry, "click"));
+        QTRY_COMPARE(backend->property("calls").toStringList().filter("copy:"), QStringList({"copy:m5"}));
     }
 
     void anActivityEntryWhoseMessageIsNotSavedSaysSoUnderTheTitle()

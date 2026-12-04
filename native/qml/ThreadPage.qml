@@ -15,7 +15,7 @@ Item {
     // A quote waits in the thread it was picked in: another thread, or closing it, drops it.
     readonly property string threadKey: backend.currentConversationId + "/" + backend.currentThreadId
     onThreadKeyChanged: backend.clearThreadQuote()
-    Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
+    Timer { id: highlightTimer; interval: 3000; onTriggered: page.highlightedId = "" } // MessageBubble's glow takes 2.5 s
     Timer {
         id: scrollTimer
         interval: 50 // after the thread pane is laid out (it may have just been opened)

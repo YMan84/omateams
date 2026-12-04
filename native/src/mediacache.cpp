@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImageReader>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QStandardPaths>
@@ -24,6 +25,7 @@ void MediaCache::clear()
 {
     m_known.clear();
     m_animated.clear();
+    m_sizes.clear();
     m_queue.clear();
     m_skypeToken.clear();
 }
@@ -71,6 +73,17 @@ QString MediaCache::urlFor(const QString &remoteUrl)
     m_queue.append(remoteUrl);
     pump();
     return {};
+}
+
+QSize MediaCache::sizeOf(const QString &remoteUrl)
+{
+    if (const auto size = m_sizes.constFind(remoteUrl); size != m_sizes.cend()) return *size;
+    const QString local = m_known.value(remoteUrl);
+    if (local.isEmpty()) return {};
+    QImageReader reader(QUrl(local).toLocalFile());
+    const QSize size = reader.size(); // the header only
+    if (size.isValid()) m_sizes.insert(remoteUrl, size);
+    return size;
 }
 
 void MediaCache::pump()

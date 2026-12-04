@@ -31,7 +31,7 @@ Network clients are tested against `FakeServer`: it records each request and ans
 - `everyQmlFileIsInTheAppsResources`: the tests load QML from the source folder and the app from `native/qml/qml.qrc`, so every `*.qml`, `*.js` or `*.png` in `native/qml/` must have a `<file>` line there.
 - `anIdleWindowDrawsNothing`: after the chat settles, with the text cursor, animated emoji and downloads out of the way, `frameSwapped` is counted for 1.5 s and must be zero (`no-idle-redraw`).
 
-It also checks the layout (three columns, one on a narrow window), the dialogs, the Activity tab, the presence rings, Ctrl+F, the emoji picker, the call bar and a recolor on a theme switch. With `OMATEAMS_TEST_SCREENSHOTS=<folder>` it saves pictures of the window on a dark and a light theme to look at.
+It also checks the layout (three columns, one on a narrow window), the dialogs, the Activity tab, the presence rings, Ctrl+F, the emoji picker, the call bar and a recolor on a theme switch. With `OMATEAMS_TEST_SCREENSHOTS=<folder>` it saves pictures of the window on a dark and a light theme to look at. The offscreen platform draws with Qt Quick's software backend, which leaves out shader effects (`MultiEffect`: the jumped-to message's glow, avatar pictures cut round); for pictures with them, add `QSG_RHI_BACKEND=opengl QT_QUICK_BACKEND=rhi`, which draws offscreen on the GPU.
 
 ## moc and raw strings
 

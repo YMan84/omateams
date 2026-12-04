@@ -122,6 +122,9 @@ QtObject {
     // A ".gif" stands for a GIF the media cache found (the animated emoji's file).
     function mediaUrl(remote) { return remote.endsWith(".gif") && animatedFile !== "" ? animatedFile : pictureFile }
     function mediaAnimated(remote) { return remote.endsWith(".gif") && animatedFile !== "" }
+    // As MediaCache::sizeOf: the picture file's size, unknown (0 × 0) unless a test sets it.
+    property size pictureSize: Qt.size(0, 0)
+    function mediaSize(remote) { return pictureSize }
     // The animated version, a GIF, when the test sets one.
     property string animatedFile: ""
     function reactionPicture(key, animated) { return key.indexOf(";") < 0 ? "" : (animated && animatedFile !== "" ? animatedFile : pictureFile) }
@@ -150,7 +153,7 @@ QtObject {
     function logout() { record("logout") }
     function startLogin() { record("startLogin") }
     function cancelLogin() { record("cancelLogin") }
-    function copyToClipboard(text) {}
+    function copyToClipboard(text) { record("copy:" + text) }
     function setMyAvailability(a) { record("availability:" + a) }
     function setStatusMessage(m) { record("status:" + m) }
     function startNativeTestCall() {}

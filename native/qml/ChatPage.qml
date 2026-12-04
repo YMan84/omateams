@@ -27,21 +27,85 @@ Item {
     // Jumping to a message (a Ctrl+F hit's "Show in chat"): the view scrolls to it once the
     // stretch around it is loaded, and it is outlined for a moment.
     property string highlightedId: ""
-    Timer { id: highlightTimer; interval: 2500; onTriggered: page.highlightedId = "" }
-    // While a jump settles, the view first sits at the newest end of the stretch loaded: no page is
-    // loaded at either end and nothing pulls it back to the newest (both took it away from the
-    // message), and once the rows around it have their sizes it is centered again, unless the
-    // view was moved meanwhile.
+    Timer { id: highlightTimer; interval: 3000; onTriggered: page.highlightedId = "" } // MessageBubble's glow takes 2.5 s
+    // While a jump settles (1.5 s, or until the reader scrolls), the view first sits at the newest end
+    // of the stretch loaded: no page is loaded at either end and nothing pulls it back to the newest
+    // (both took it away from the message). Rows that change size meanwhile (a picture not
+    // downloaded yet) would move the message off center: each change of the content's height puts
+    // it back straight away (Qt.callLater), rather than with a visible scroll at the end.
     property string settlingId: ""
-    function centerOn(messageId) {
+    function stopSettling() {
+        page.settlingId = ""
+        settleTimer.stop()
+        jumpScroll.stop()
+        page.wideLayout(false)
+    }
+    function keepSettling() {
+        if (page.settlingId !== "" && !jumpScroll.running) page.centerOn(page.settlingId, false)
+    }
+    // With `animate`, a message within three screens is scrolled to (an ease-out of 300 ms); farther,
+    // or without, it snaps. The list only knows the place of the rows it has made, and guesses the
+    // rest from their average height: a scroll worked out on guesses started from a stretch that was
+    // not the one shown, or ended away from the message and was put right with a jump. So for the
+    // scroll every row within three screens is made first (display margins: made at once, as rows on
+    // screen are, and clipped), the scroll is worked out on their real places, and the margins go
+    // when it is over.
+    function centerOn(messageId, animate) {
         const row = backend.messages.rowOf(messageId)
-        if (row >= 0) messages.positionViewAtIndex(row, ListView.Center)
+        if (row < 0) return
+        jumpScroll.stop()
+        if (animate) {
+            page.wideLayout(true)
+            if (!messages.itemAtIndex(row)) animate = false // more than three screens away
+        }
+        const from = messages.contentY
+        messages.positionViewAtIndex(row, ListView.Center)
+        const to = messages.contentY
+        if (!animate || Math.abs(to - from) < 2) {
+            page.wideLayout(false)
+            return
+        }
+        messages.contentY = from
+        jumpScroll.messageId = messageId
+        jumpScroll.from = from
+        jumpScroll.to = to
+        jumpScroll.start()
+    }
+    function wideLayout(on) {
+        const margin = on ? messages.height * 3 : 0
+        if (messages.displayMarginBeginning === margin) return
+        messages.displayMarginBeginning = margin
+        messages.displayMarginEnd = margin
+        if (on) messages.forceLayout()
+    }
+    NumberAnimation {
+        id: jumpScroll
+        objectName: "jumpScroll"
+        property string messageId: ""
+        target: messages
+        property: "contentY"
+        duration: 300
+        easing.type: Easing.OutCubic
+        onFinished: page.centerOn(messageId, false) // where it already is, unless a row changed size on the way
+    }
+    // A jump that replaced the rows (a stretch from the database) or left the search has no place to
+    // scroll from: it snaps. Only a message already shown is scrolled to.
+    // (Backend replaces the rows and emits jumpedTo in one call: the mark lasts until that is over.)
+    property bool rowsReplaced: false
+    Connections {
+        target: backend.messages
+        function onModelReset() {
+            page.rowsReplaced = true
+            Qt.callLater(() => page.rowsReplaced = false)
+        }
     }
     Timer {
         id: settleTimer
-        interval: 400
+        interval: 1500
+        // The message is in place already (keepSettling put it back after each change): the end only
+        // lets paging and the keep-at-the-newest rule go on. Centering it again here laid the rows out
+        // afresh and could move the view by a few pixels, a beat after it had come to rest.
         onTriggered: {
-            page.centerOn(page.settlingId)
             page.settlingId = ""
             messages.atNewest = messages.atYEnd
             // Settled at an end of the stretch: its next page, as scrolling there would.
@@ -63,6 +127,7 @@ Item {
             noticeTimer.restart()
         }
         function onJumpedTo(messageId, threadId, replyId) {
+            const scroll = !page.rowsReplaced && !page.searching
             page.notice = ""
             page.searching = false
             if (threadId !== "") page.app.openThread()
@@ -72,7 +137,7 @@ Item {
             page.settlingId = messageId
             messages.atNewest = false
             settleTimer.restart()
-            Qt.callLater(() => page.centerOn(messageId))
+            Qt.callLater(() => page.centerOn(messageId, scroll))
         }
     }
 
@@ -200,7 +265,8 @@ Item {
             bottomMargin: theme.largeSpacing
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
-            WheelScroll { view: messages }
+            WheelScroll { view: messages; onScrolled: page.stopSettling() }
+            onContentHeightChanged: if (page.settlingId !== "") Qt.callLater(page.keepSettling)
 
             // Reaching the oldest row (top of the view) loads the previous page.
             onCountChanged: if (count > 0 && atYBeginning && backend.chatFilter === "" && page.settlingId === "") backend.loadOlder()
@@ -222,7 +288,7 @@ Item {
             // At the newest message when the list gets shorter (the message box grows with its lines):
             // it stays there, instead of the newest sliding under the box.
             property bool atNewest: true
-            onMovementStarted: { page.settlingId = ""; settleTimer.stop() } // the reader's place wins
+            onMovementStarted: page.stopSettling() // the reader's place wins
             onMovementEnded: atNewest = atYEnd
             onContentYChanged: if (!moving && page.settlingId === "") atNewest = atYEnd
             onHeightChanged: if (atNewest) Qt.callLater(() => { if (messages.atNewest) messages.positionViewAtBeginning() })

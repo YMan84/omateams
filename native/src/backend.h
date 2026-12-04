@@ -181,6 +181,8 @@ public:
     Q_INVOKABLE QString mediaUrl(const QString &remoteUrl) { return m_media.urlFor(remoteUrl); }
     // A downloaded picture that is a GIF: drawn animated (MediaCache::isAnimated).
     Q_INVOKABLE bool mediaAnimated(const QString &remoteUrl) const { return m_media.isAnimated(remoteUrl); }
+    // A downloaded picture's size (MediaCache::sizeOf): its bubble's place before it is decoded.
+    Q_INVOKABLE QSize mediaSize(const QString &remoteUrl) { return m_media.sizeOf(remoteUrl); }
     // The local picture of a reaction that is an organization's own emoji, once downloaded ("" for
     // other reactions, before the connection, or while it downloads; mediaRevision tells when).
     Q_INVOKABLE QString reactionPicture(const QString &key, bool animated = false);

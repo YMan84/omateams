@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import QtQuick.Effects
 import QtQuick.Layouts
 import "Icons.js" as Icons
 
@@ -88,7 +89,8 @@ Item {
             tint: theme.dim
             onClicked: msg.pickReaction(reactButton)
         }
-        // Reply (quote), copy; own messages also edit and delete.
+        // Reply (quote), copy the text or the message's id (to name it, testing: omateams-read and the
+        // database know messages by it); own messages also edit and delete.
         IconButton {
             glyph: "menu"
             tip: qsTr("More")
@@ -98,6 +100,7 @@ Item {
                 id: messageMenu
                 MenuEntry { objectName: "replyEntry"; glyph: "reply"; text: qsTr("Reply"); onTriggered: msg.quoteRequested(msg.id) }
                 MenuEntry { glyph: "copy"; text: qsTr("Copy text"); onTriggered: backend.copyToClipboard(msg.content) }
+                MenuEntry { objectName: "copyIdEntry"; glyph: "copy"; text: qsTr("Copy message ID"); onTriggered: backend.copyToClipboard(msg.id) }
                 MenuLine { visible: msg.mine }
                 MenuEntry { visible: msg.mine; glyph: "edit"; text: qsTr("Edit"); onTriggered: msg.app.editMessage(msg.id, msg.content) }
                 MenuEntry { visible: msg.mine; glyph: "delete"; text: qsTr("Delete"); onTriggered: msg.app.confirmDelete(msg.id) }
@@ -118,6 +121,55 @@ Item {
         name: msg.mine ? backend.selfDisplayName : msg.from
         mri: msg.mine ? backend.selfMriValue : msg.fromId
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: msg.app.showPerson(msg.mine ? backend.selfMriValue : msg.fromId) }
+    }
+
+    // The message jumped to glows softly in the accent for a moment: a blurred copy of the bubble's
+    // shape behind it. It comes up twice to draw the eye, fading in, dimming and coming back, then
+    // fades out (2.5 s, within the 3 s the page marks it for; the mark ending sooner, another jump, fades it
+    // at once). Its layer exists only while it shows. A bubble made while already marked (the jump
+    // marks the message before scrolling to it) starts the pulse when it is completed.
+    onHighlightedChanged: msg.highlighted ? glowIn.restart() : glowOut.restart()
+    Component.onCompleted: if (msg.highlighted) glowIn.restart()
+    SequentialAnimation {
+        id: glowIn
+        objectName: "glowPulse"
+        ScriptAction { script: glowOut.stop() }
+        NumberAnimation { target: glow; property: "opacity"; to: 1; duration: 400; easing.type: Easing.OutCubic }
+        NumberAnimation { target: glow; property: "opacity"; to: 0.3; duration: 800; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; to: 1; duration: 800; easing.type: Easing.InOutSine }
+        NumberAnimation { target: glow; property: "opacity"; to: 0; duration: 500; easing.type: Easing.InOutSine }
+    }
+    SequentialAnimation {
+        id: glowOut
+        ScriptAction { script: glowIn.stop() }
+        NumberAnimation { target: glow; property: "opacity"; to: 0; duration: 250; easing.type: Easing.OutCubic }
+    }
+    Item {
+        id: glow
+        objectName: "jumpGlow"
+        x: bubble.x
+        y: bubble.y
+        width: bubble.width
+        height: bubble.height
+        opacity: 0
+        visible: opacity > 0
+        Rectangle {
+            id: glowShape
+            anchors.fill: parent
+            anchors.margins: -4 // a little wider than the bubble, so the glow reaches out from under it
+            radius: bubble.radius + 4
+            color: theme.accent
+            visible: false
+            layer.enabled: glow.visible
+        }
+        MultiEffect {
+            anchors.fill: glowShape
+            source: glowShape
+            autoPaddingEnabled: true
+            blurEnabled: true
+            blurMax: 24
+            blur: 1.0
+        }
     }
 
     Rectangle {
@@ -148,8 +200,8 @@ Item {
         radius: theme.bubbleRadius
         color: msg.deleted ? "transparent" : (msg.mine ? theme.mineBubble : theme.otherBubble)
         // Mentions of me stand out, as in Teams; a deleted message is only an outline.
-        border.width: msg.highlighted ? 2 : (msg.mentionsMe || msg.deleted ? 1 : 0)
-        border.color: msg.highlighted ? theme.accent : (msg.mentionsMe ? theme.bad : theme.line)
+        border.width: msg.mentionsMe || msg.deleted ? 1 : 0
+        border.color: msg.mentionsMe ? theme.bad : theme.line
 
         ColumnLayout {
             id: layout
@@ -302,10 +354,15 @@ Item {
                     readonly property bool animated: { backend.mediaRevision; return localUrl !== "" && backend.mediaAnimated(modelData) }
                     readonly property Image shown: animated && movie.item ? movie.item : still
                     readonly property int status: shown.status
+                    // The picture's shape (height over width): from the downloaded file's header before
+                    // it is decoded (backend.mediaSize), so the bubble has its final height at once and
+                    // nothing around it moves when the picture appears; 0 while not downloaded. (localUrl
+                    // first: asking for it is what makes the cache look for the file.)
+                    readonly property size fileSize: { backend.mediaRevision; localUrl; return backend.mediaSize(modelData) }
+                    readonly property real shape: status === Image.Ready ? shown.implicitHeight / Math.max(1, shown.implicitWidth)
+                                                : fileSize.width > 0 ? fileSize.height / fileSize.width : 0
                     Layout.preferredWidth: Math.min(msg.imageMaxWidth, layout.width)
-                    Layout.preferredHeight: status === Image.Ready
-                        ? Math.min(theme.textSize * 20, Layout.preferredWidth * shown.implicitHeight / Math.max(1, shown.implicitWidth))
-                        : theme.textSize * 8
+                    Layout.preferredHeight: shape > 0 ? Math.min(theme.textSize * 20, Layout.preferredWidth * shape) : theme.textSize * 8
                     Image {
                         id: still
                         anchors.fill: parent

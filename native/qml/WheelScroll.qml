@@ -14,6 +14,8 @@ WheelHandler {
 
     target: null
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    // After each wheel or touchpad move of the view (it moves contentY itself: no movementStarted).
+    signal scrolled()
 
     onWheel: event => {
         const pixels = event.pixelDelta.x !== 0 || event.pixelDelta.y !== 0
@@ -33,5 +35,6 @@ WheelHandler {
         v.contentY = Math.max(top, Math.min(bottom, v.contentY - dy))
         v.contentX = Math.max(v.originX, Math.min(right, v.contentX - dx))
         event.accepted = true
+        wheel.scrolled()
     }
 }

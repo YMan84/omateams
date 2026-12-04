@@ -7,6 +7,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
+#include <QImage>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -95,6 +96,32 @@ private slots:
         // A media-service picture without a session token is not requested either.
         QCOMPARE(cache.urlFor(QStringLiteral("https://eu-api.asm.skype.com/v1/objects/0-x/views/imgo")), QString());
         QCOMPARE(ready.count(), 0);
+    }
+
+    void aDownloadedPicturesSizeIsReadFromItsFile()
+    {
+        // The message's bubble keeps the picture's place at its real shape before it is decoded, so
+        // nothing below it moves when it appears (a jump to a message once moved after it arrived).
+        const QString remote = QStringLiteral("https://example.com/wide.png");
+        const QString path = cacheDir("media") + QLatin1Char('/') + sha1(remote);
+        QDir().mkpath(cacheDir("media"));
+        QImage picture(300, 150, QImage::Format_RGB32);
+        picture.fill(Qt::gray);
+        QVERIFY(picture.save(path, "PNG"));
+        MediaCache cache;
+        QCOMPARE(cache.sizeOf(remote), QSize()); // not asked for yet: not known
+        QCOMPARE(cache.urlFor(remote), fileUrl(path));
+        QCOMPARE(cache.sizeOf(remote), QSize(300, 150));
+        QFile::remove(path);
+        QCOMPARE(cache.sizeOf(remote), QSize(300, 150)); // remembered
+        cache.clear();
+        QCOMPARE(cache.sizeOf(remote), QSize());
+
+        // Not a picture: no size.
+        const QString junk = QStringLiteral("https://example.com/junk.png");
+        write(cacheDir("media") + QLatin1Char('/') + sha1(junk), "not a picture");
+        QVERIFY(!cache.urlFor(junk).isEmpty());
+        QCOMPARE(cache.sizeOf(junk), QSize());
     }
 
     void clearMakesTheCacheReadTheDiskAgain()
