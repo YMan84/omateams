@@ -1646,6 +1646,27 @@ private slots:
         messages.setItems(saved);
     }
 
+    void untilTheWindowHasItsSizeOnlyTheBackgroundIsDrawn()
+    {
+        // At start-up the window is drawn at its starting size first, and Hyprland stretches those
+        // frames to fill the tile until one at the tile's size comes. Until the size changes, only
+        // the background is drawn (a stretched plain color shows nothing); with no change of size
+        // (a floating window) the interface comes after a moment anyway.
+        QQuickItem *content = window->property("contentItem").value<QQuickItem *>();
+        QVERIFY(content && content->isVisible());
+        QVERIFY(QMetaObject::invokeMethod(window, "awaitSize")); // as at start-up
+        QVERIFY(!content->isVisible());
+        QCOMPARE(window->color(), QColor("#1a1b26")); // the theme's background
+        window->resize(1302, 820); // the compositor's size
+        QTRY_VERIFY(content->isVisible());
+
+        QVERIFY(QMetaObject::invokeMethod(window, "awaitSize"));
+        QTest::qWait(150);
+        QVERIFY(!content->isVisible()); // no size yet
+        QTRY_VERIFY_WITH_TIMEOUT(content->isVisible(), 1000);
+        window->resize(1300, 820);
+    }
+
     void theMessageMenuCopiesTheMessagesId()
     {
         // ⋮ → Copy message ID puts the message's id on the clipboard, to name it while testing.

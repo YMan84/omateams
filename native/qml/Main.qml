@@ -17,9 +17,25 @@ QQC2.ApplicationWindow {
     Component.onCompleted: {
         width = theme.textSize * 84
         height = theme.textSize * 54
+        awaitSize()
         visible = true
         restoreLastOpen()
     }
+
+    // Until the compositor gives the window its size, only the background is drawn. The first frames
+    // are drawn at the starting size, and Hyprland stretches them to fill the tile until one at the
+    // tile's size comes (about a quarter of a second at start-up); a stretched plain color shows
+    // nothing. The interface comes with the first change of size, or after a moment when none comes
+    // (a floating window keeps the starting size).
+    property bool sized: true
+    function awaitSize() {
+        sized = false
+        sizeFallback.restart()
+    }
+    onWidthChanged: if (!sized) sized = true
+    onHeightChanged: if (!sized) sized = true
+    Timer { id: sizeFallback; interval: 300; onTriggered: root.sized = true }
+    Binding { target: root.contentItem; property: "visible"; value: root.sized }
 
     // The conversation and channel thread open when the app was last used come back at start-up,
     // from the cache, before the connection is up (their messages are fetched once it is). One that

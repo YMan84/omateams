@@ -45,6 +45,8 @@ Colors and sizes in QML come from `theme`, never from a fixed value (`live-omarc
 
 ## No idle redraw
 
+At start-up the window draws only its background until the compositor gives it its size (`Main.qml`'s `sized`, `awaitSize()` from `Component.onCompleted`; a first change of width or height, or 300 ms without one). Its first frames are drawn at the starting size, and Hyprland stretched them to fill the tile until one at the tile's size came, about a quarter of a second; a stretched plain color shows nothing. A recording of a showcase start on a headless output (`wf-recorder -o <output>`, frames by `ffmpeg -fps_mode passthrough -frame_pts 1`) showed the stretched frames, and none after this.
+
 An idle window draws no frame (`no-idle-redraw`). `ThemedList`, the chat and thread lists set `highlightFollowsCurrentItem: false` so no highlight glides; `Spinner` stops its timer when not running; animated emoji and GIFs in messages play only while `animate`; a picture that never downloads must not leave a spinner turning. `tst_window`'s `anIdleWindowDrawsNothing` fails when an idle window swaps a frame (`context/tests.md`). A new animation, timer or `Behavior` on something that is always visible needs the same check.
 
 ## Demo mode and screenshots
