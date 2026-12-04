@@ -552,7 +552,8 @@ private:
     PendingQuote m_quote, m_threadQuote;
     bool doNotDisturb() const { return m_presence.value(selfMri()) == QLatin1String("DoNotDisturb"); }
     // The pending quote of the chat or of the thread, as HTML to put before the text; it is used up.
-    QString takeQuote(bool thread);
+    // `properties` (the message's) gets Teams' qtdMsgs naming the quoted message.
+    QString takeQuote(bool thread, QJsonObject *properties);
     ScreenCastPortal m_screenCast;
     QPointer<KNotification> m_ringNotification;
     void notifyDownloaded(const QString &path);

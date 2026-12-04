@@ -407,14 +407,15 @@ bool PendingQuote::pick(const MessageModel &model, const QString &messageId)
     id = m->id;
     mri = m->fromId;
     who = m->from;
-    text = m->content.simplified().left(200); // Teams' preview stops at 200 characters
+    text = Content::replyPreview(m->content, int(m->images.size()));
     return true;
 }
 
-QString PendingQuote::take()
+QString PendingQuote::take(QJsonObject *properties)
 {
     if (isEmpty()) return {};
     const QString html = Content::replyQuoteHtml(id, mri, who, text);
+    if (properties) properties->insert(QStringLiteral("qtdMsgs"), Content::quotedMessagesProperty(id, mri));
     *this = {};
     return html;
 }

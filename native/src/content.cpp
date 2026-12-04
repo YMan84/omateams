@@ -530,6 +530,24 @@ QString replyQuoteHtml(const QString &messageId, const QString &authorMri, const
         .arg(messageId, authorMri.toHtmlEscaped(), authorName.toHtmlEscaped(), preview.toHtmlEscaped());
 }
 
+QString replyPreview(const QString &text, int pictures)
+{
+    QString preview = text;
+    for (int i = 0; i < pictures; ++i) preview += QString::fromUtf8(" \xF0\x9F\x93\xB7 "); // 📷
+    return preview.simplified().left(200);
+}
+
+QString quotedMessagesProperty(const QString &messageId, const QString &senderMri)
+{
+    bool numeric = false;
+    const qint64 time = messageId.toLongLong(&numeric);
+    QJsonObject quoted{{QStringLiteral("messageId"), messageId},
+                       {QStringLiteral("sender"), senderMri},
+                       {QStringLiteral("time"), numeric ? QJsonValue(time) : QJsonValue()},
+                       {QStringLiteral("replyChainId"), QJsonValue()}};
+    return QString::fromUtf8(QJsonDocument(QJsonArray{quoted}).toJson(QJsonDocument::Compact));
+}
+
 QString htmlToMarkdown(const QString &html)
 {
     // The subset our own messages and the sanitizer produce: b, i, s, code, pre, lists, quotes, br, p, links.

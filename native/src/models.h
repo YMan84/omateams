@@ -3,6 +3,7 @@
 #include <QAbstractListModel>
 #include <QSortFilterProxyModel>
 #include <QDateTime>
+#include <QJsonObject>
 #include <QStringList>
 #include <QVariantList>
 #include <QVector>
@@ -242,5 +243,6 @@ struct PendingQuote
     // Picks the message from the list; false, and nothing changed, when it is not in it.
     bool pick(const MessageModel &model, const QString &messageId);
     // The quote to put before the message's text (replyQuoteHtml), leaving nothing pending; "" when none.
-    QString take();
+    // With `properties`, the message's properties get Teams' qtdMsgs naming the quoted message too.
+    QString take(QJsonObject *properties = nullptr);
 };

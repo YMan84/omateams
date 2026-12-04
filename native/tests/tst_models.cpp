@@ -1,6 +1,9 @@
 // The list models behind the interface (src/models.cpp): ordering, updates, signals.
 #include "models.h"
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QtTest>
 
@@ -315,6 +318,53 @@ private slots:
         thread.setItems({message("long", 300, false, QString(250, QLatin1Char('x')))});
         QVERIFY(quote.pick(thread, "long"));
         QCOMPARE(quote.text.size(), 200);
+    }
+
+    void aQuotedPictureIsACameraInThePreview()
+    {
+        // Teams draws no quote card when the preview is empty, so a reply to a message that is only
+        // a picture lost its quote. Teams writes each picture as a camera (OST docs/spec/messages-and-composer.md).
+        MessageItem picture = message("p1", 100, true, QString());
+        picture.from = QStringLiteral("Me");
+        picture.fromId = QStringLiteral("8:orgid:me");
+        picture.images = {QStringLiteral("https://as-api.asm.skype.com/v1/objects/0-a/views/imgo")};
+        MessageItem both = message("p2", 200, true, QStringLiteral("Now it's me doing it."));
+        both.images = picture.images;
+        MessageModel chat;
+        chat.setItems({both, picture});
+
+        PendingQuote quote;
+        QVERIFY(quote.pick(chat, "p1"));
+        QCOMPARE(quote.text, QString::fromUtf8("📷"));
+        QVERIFY(quote.take().contains(QString::fromUtf8("<p itemprop=\"preview\">📷</p>")));
+        QVERIFY(quote.pick(chat, "p2"));
+        QCOMPARE(quote.text, QString::fromUtf8("Now it's me doing it. 📷"));
+    }
+
+    void aQuoteNamesTheQuotedMessageInTheProperties()
+    {
+        // Teams sends the quoted message in properties.qtdMsgs too, a JSON string (OST src/api/messages.rs).
+        MessageItem quoted = message("1796419266990", 100, false, QStringLiteral("hi"));
+        quoted.fromId = QStringLiteral("8:orgid:sean");
+        MessageModel chat;
+        chat.setItems({quoted});
+        PendingQuote quote;
+        QVERIFY(quote.pick(chat, "1796419266990"));
+        QJsonObject properties{{QStringLiteral("mentions"), QStringLiteral("[]")}};
+        QVERIFY(quote.take(&properties).startsWith(QStringLiteral("<blockquote")));
+        QCOMPARE(properties.value(QStringLiteral("mentions")).toString(), QStringLiteral("[]")); // kept
+        const QJsonArray quotes = QJsonDocument::fromJson(properties.value(QStringLiteral("qtdMsgs")).toString().toUtf8()).array();
+        QCOMPARE(quotes.size(), 1);
+        const QJsonObject q = quotes.first().toObject();
+        QCOMPARE(q.value(QStringLiteral("messageId")).toString(), QStringLiteral("1796419266990"));
+        QCOMPARE(q.value(QStringLiteral("sender")).toString(), QStringLiteral("8:orgid:sean"));
+        QCOMPARE(q.value(QStringLiteral("time")).toInteger(), 1796419266990LL);
+        QVERIFY(q.contains(QStringLiteral("replyChainId")) && q.value(QStringLiteral("replyChainId")).isNull());
+
+        // Nothing pending: the properties stay as they were.
+        QJsonObject untouched;
+        QCOMPARE(quote.take(&untouched), QString());
+        QVERIFY(untouched.isEmpty());
     }
 };
 

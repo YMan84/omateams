@@ -751,7 +751,9 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
 void Backend::sendMessage(const QString &text)
 {
     if (m_currentConversationId.isEmpty() || text.trimmed().isEmpty()) return;
-    m_client.sendMessage(m_currentConversationId, takeQuote(false) + textToHtml(text), m_selfDisplayName);
+    QJsonObject properties;
+    const QString quote = takeQuote(false, &properties);
+    m_client.sendMessage(m_currentConversationId, quote + textToHtml(text), m_selfDisplayName, QString(), properties);
 }
 
 void Backend::handleSelf(const QJsonObject &props)
@@ -981,7 +983,9 @@ void Backend::refreshThread()
 void Backend::sendReply(const QString &text)
 {
     if (m_currentConversationId.isEmpty() || m_currentThreadId.isEmpty() || text.trimmed().isEmpty()) return;
-    m_client.sendMessage(m_currentConversationId, takeQuote(true) + textToHtml(text), m_selfDisplayName, m_currentThreadId);
+    QJsonObject properties;
+    const QString quote = takeQuote(true, &properties);
+    m_client.sendMessage(m_currentConversationId, quote + textToHtml(text), m_selfDisplayName, m_currentThreadId, properties);
 }
 
 void Backend::markCurrentRead()
@@ -1709,7 +1713,7 @@ void Backend::sendMessageWithMentions(const QString &text, const QVariantList &m
     if (inThread && m_currentThreadId.isEmpty()) return;
     QJsonObject properties;
     const QString html = mentionsHtml(text, mentions, &properties);
-    m_client.sendMessage(m_currentConversationId, takeQuote(inThread) + html, m_selfDisplayName,
+    m_client.sendMessage(m_currentConversationId, takeQuote(inThread, &properties) + html, m_selfDisplayName,
                          inThread ? m_currentThreadId : QString(), properties);
 }
 
@@ -1731,7 +1735,7 @@ int Backend::sendWithPictures(const QString &text, const QVariantList &mentions,
     message.displayName = m_selfDisplayName;
     // The quote goes with this message; it comes back above the box if nothing is sent.
     const PendingQuote quote = inThread ? m_threadQuote : m_quote;
-    message.bodyHtml = takeQuote(inThread);
+    message.bodyHtml = takeQuote(inThread, &message.properties);
     if (!text.trimmed().isEmpty()) message.bodyHtml += mentions.isEmpty() ? textToHtml(text) : mentionsHtml(text, mentions, &message.properties);
     sender->setMessage(message);
     const int id = ++m_lastPictureMessage;
@@ -1982,11 +1986,11 @@ void Backend::clearThreadQuote()
     emit threadQuoteChanged();
 }
 
-QString Backend::takeQuote(bool thread)
+QString Backend::takeQuote(bool thread, QJsonObject *properties)
 {
     PendingQuote &quote = thread ? m_threadQuote : m_quote;
     if (quote.isEmpty()) return {};
-    const QString html = quote.take();
+    const QString html = quote.take(properties);
     if (thread) emit threadQuoteChanged();
     else emit quoteChanged();
     return html;

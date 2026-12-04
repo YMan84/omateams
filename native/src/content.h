@@ -66,5 +66,13 @@ QString uniqueFilePath(const QString &dir, const QString &fileName);
 // Teams' reply quote: a blockquote of schema.skype.com/Reply naming the message, its author
 // (MRI and name) and a preview; Teams clients show it as a quoted bubble.
 QString replyQuoteHtml(const QString &messageId, const QString &authorMri, const QString &authorName, const QString &preview);
+// The quote's preview of a message, as Teams writes it (OST docs/spec/messages-and-composer.md): its text
+// with each picture (a pasted one, a GIF, a sticker) as " 📷 ", on one line, stopping at 200 characters.
+// The plain text no longer knows where its pictures were, so they come after it, where Teams puts a pasted
+// one. Teams draws no quote card for an empty preview, so a message that is only a picture needs its camera.
+QString replyPreview(const QString &text, int pictures);
+// Teams' properties.qtdMsgs for a reply: the quoted message as a JSON string,
+// [{messageId, sender, time, replyChainId: null}], the time being the id (OST src/api/messages.rs).
+QString quotedMessagesProperty(const QString &messageId, const QString &senderMri);
 
 }
