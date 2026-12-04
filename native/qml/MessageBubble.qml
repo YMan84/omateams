@@ -210,8 +210,8 @@ Item {
             width: bubble.width - bubble.padding * 2
             spacing: theme.smallSpacing
 
-            // The top line: who wrote it (others) or whether it was seen (my newest) at the left, the
-            // time at the right.
+            // The top line: who wrote it (others) at the left, the time at the right, and after it, on
+            // my newest message in a chat, whether it was seen.
             RowLayout {
                 id: header
                 Layout.fillWidth: true
@@ -219,21 +219,41 @@ Item {
                 QQC2.Label {
                     id: author
                     Layout.fillWidth: true
-                    text: msg.mine ? (msg.seenCount < 0 ? ""
-                                      : msg.seenTotal <= 1 ? (msg.seenCount > 0 ? qsTr("👁 Seen") : qsTr("✓ Sent"))
-                                      : (msg.seenCount > 0 ? qsTr("👁 Seen by %1 of %2").arg(msg.seenCount).arg(msg.seenTotal) : qsTr("✓ Sent")))
-                                   : msg.from
+                    text: msg.mine ? "" : msg.from
                     font.pixelSize: theme.smallTextSize
                     color: { theme.colors; return msg.mine ? theme.faint : theme.person(msg.from) }
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
                 }
-                QQC2.Label {
-                    id: time
-                    text: Icons.messageTime(msg.timestamp, Qt.locale()) + (msg.edited ? "  ·  " + qsTr("edited") : "")
-                    font.pixelSize: theme.smallTextSize
-                    color: theme.dim
-                    textFormat: Text.PlainText
+                // The time, and my newest message's mark close beside it.
+                RowLayout {
+                    spacing: theme.smallSpacing
+                    QQC2.Label {
+                        id: time
+                        text: Icons.messageTime(msg.timestamp, Qt.locale()) + (msg.edited ? "  ·  " + qsTr("edited") : "")
+                        font.pixelSize: theme.smallTextSize
+                        color: theme.dim
+                        textFormat: Text.PlainText
+                    }
+                    // My newest message's mark, as messaging apps show it: a tick when sent, an eye when seen
+                    // (who saw it in the tooltip). One slot of a fixed width, there from the first frame, a
+                    // tick until the read positions arrive, so nothing moves when they do.
+                    Glyph {
+                        objectName: "readMark"
+                        visible: msg.mine && msg.seenCount >= 0
+                        Layout.preferredWidth: theme.smallTextSize * 1.4
+                        name: msg.seenCount > 0 ? "eye" : "check"
+                        size: theme.smallTextSize
+                        color: msg.seenCount > 0 ? theme.dim : theme.faint
+                        readonly property string tip: msg.seenCount <= 0 ? qsTr("Sent")
+                            : msg.seenTotal <= 1 ? qsTr("Seen") : qsTr("Seen by %1 of %2").arg(msg.seenCount).arg(msg.seenTotal)
+                        Accessible.ignored: false
+                        Accessible.name: tip
+                        HoverHandler { id: readHover }
+                        QQC2.ToolTip.visible: readHover.hovered
+                        QQC2.ToolTip.text: tip
+                        QQC2.ToolTip.delay: 600
+                    }
                 }
             }
             // The message this one replies to, as in Teams: a card with a bar at its left, the

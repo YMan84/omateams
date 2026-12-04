@@ -726,6 +726,7 @@ void Backend::selectConversation(const QString &id, const QString &fallbackTitle
         m_currentConversationTitle = conv ? conv->title : (fallbackTitle.isEmpty() ? id : fallbackTitle);
     }
     m_messages.setItems({});
+    m_messages.setTracksReads(!m_channels.find(id)); // a chat's read positions: my newest message's mark
     m_replies.clear(); // before the cache: a channel's cache brings its threads' replies
     m_oldestLoadedMs = 0;
     m_hasMoreHistory = false;
@@ -921,7 +922,10 @@ void Backend::handleMessages(const QString &conversationId, const QJsonArray &ar
 
     if (older) m_messages.appendOlder(items);
     else if (m_awayFromNewest) { /* an older stretch is shown (jumpToMessage): the newest wait in the database */ }
-    else if (m_messages.items().isEmpty() || m_messagesFromCache) m_messages.setItems(items);
+    // The rows opened from the database are merged into, as later pages are, so a reader who has
+    // scrolled up keeps the place (replacing them put the view back at the newest); only a page that
+    // does not reach back to them (more came while away than a page holds) replaces them.
+    else if (m_messages.items().isEmpty() || (m_messagesFromCache && !m_messages.reaches(items))) m_messages.setItems(items);
     else m_messages.merge(items);
     if (channel && !m_awayFromNewest) m_messages.keepActivityOrder();
     m_messagesFromCache = false;

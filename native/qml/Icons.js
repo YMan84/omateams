@@ -6,7 +6,7 @@
 const codes = {
     "add": 0xf067, "add-person": 0xf234, "agent": 0xf06a9, "at": 0xf1fa, "attach": 0xf0c6, "back": 0xf060, "bell": 0xf0f3, "bell-off": 0xf1f6,
     "calendar": 0xf073, "call": 0xf095, "camera": 0xf03d, "camera-off": 0xf05df, "chat": 0xf27a, "chats": 0xf086,
-    "check": 0xf00c, "chevron-down": 0xf078, "chevron-left": 0xf053, "chevron-right": 0xf054, "chevron-up": 0xf077,
+    "check": 0xf00c, "eye": 0xf06e, "chevron-down": 0xf078, "chevron-left": 0xf053, "chevron-right": 0xf054, "chevron-up": 0xf077,
     "clock": 0xf017, "code": 0xf121, "close": 0xf00d, "copy": 0xf0c5, "delete": 0xf1f8, "download": 0xf019, "edit": 0xf040,
     "email": 0xf0e0, "emoji": 0xf118, "error": 0xf057, "file": 0xf016, "file-archive": 0xf1c6, "file-image": 0xf1c5,
     "file-pdf": 0xf1c1, "file-presentation": 0xf1c4, "file-spreadsheet": 0xf1c3, "file-text": 0xf0f6,

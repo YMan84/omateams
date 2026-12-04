@@ -200,6 +200,29 @@ private slots:
         QCOMPARE(m.find("1")->seenTotal, 0);
     }
 
+    void myNewestMessageInAChatHasItsMarkBeforeTheReadPositionsCome()
+    {
+        // In a chat my newest message carries its mark from the start, "sent" (0) until the read
+        // positions arrive, so the mark's place is there before them; a channel has none.
+        MessageModel m;
+        m.setItems({message("400", 400), message("300", 300, true), message("250", 250, true)});
+        QCOMPARE(m.find("300")->seenCount, -1); // not a chat (yet)
+        QSignalSpy changed(&m, &MessageModel::dataChanged);
+        m.setTracksReads(true);
+        QCOMPARE(m.find("300")->seenCount, 0);
+        QCOMPARE(m.find("300")->seenTotal, 0);
+        QCOMPARE(m.find("250")->seenCount, -1);
+        QCOMPARE(m.find("400")->seenCount, -1);
+        QVERIFY(changed.count() > 0);
+        m.setReadHorizons({300, 250});
+        QCOMPARE(m.find("300")->seenCount, 1);
+        QCOMPARE(m.find("300")->seenTotal, 2);
+        m.setItems({});
+        m.setTracksReads(false); // a channel
+        m.setItems({message("2", 2, true)});
+        QCOMPARE(m.find("2")->seenCount, -1);
+    }
+
     void messagesReplyCountAndReactions()
     {
         MessageModel m;
@@ -365,6 +388,20 @@ private slots:
         QJsonObject untouched;
         QCOMPARE(quote.take(&untouched), QString());
         QVERIFY(untouched.isEmpty());
+    }
+
+    void aFreshPageReachesWhatIsShownOrLeavesAGap()
+    {
+        // Start-up shows the saved rows; the live newest page is merged into them when it reaches back
+        // to them, and replaces them only when more came than a page holds (a gap between).
+        MessageModel model;
+        model.setItems({message("s3", 300), message("s2", 200), message("s1", 100)});
+        QVERIFY(model.reaches({message("n5", 500), message("n4", 400), message("s3", 300)}));  // overlaps
+        QVERIFY(model.reaches({message("n5", 500), message("n4", 400), message("x", 250)}));   // reaches past the newest
+        QVERIFY(model.reaches({message("n4", 400), message("n3", 300)}));                     // meets it
+        QVERIFY(!model.reaches({message("n6", 600), message("n5", 500), message("n4", 400)})); // a gap
+        QVERIFY(!model.reaches({}));
+        QVERIFY(!MessageModel().reaches({message("n4", 400)}));
     }
 
     void aClickedQuoteGoesWhereItsMessageIsShown()

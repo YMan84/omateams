@@ -213,6 +213,10 @@ public:
     // `newestFirst` is a fresh page of the same conversation: adds the messages not shown
     // yet at the top (newest end) and updates the content of the ones already shown.
     void merge(const QVector<MessageItem> &newestFirst);
+    // Whether a fresh newest page reaches back to what is shown: it holds a message shown, or its
+    // oldest is no newer than the newest shown. Then merge fills it in without a gap; otherwise
+    // (more messages came than a page holds, since the rows shown were saved) it must replace them.
+    bool reaches(const QVector<MessageItem> &newestFirst) const;
     // An older history page (newest first): appended after the oldest row, skipping known ids.
     void appendOlder(const QVector<MessageItem> &newestFirst);
     void setReplyCount(const QString &id, int count);
@@ -221,8 +225,12 @@ public:
     void setActivity(const QString &id, qint64 activity);
     void keepActivityOrder();
     void setReactions(const QString &id, const QVariantList &reactions);
-    // Read position (message id) of every other member: drives the "seen" line.
+    // Read position (message id) of every other member: drives the "seen" mark on my newest message.
     void setReadHorizons(const QList<qint64> &horizons);
+    // Whether this conversation has read positions (a chat; not a channel or a thread): then my newest
+    // message carries its mark from the start, seenCount 0 ("sent") until the positions say more, so
+    // the mark's place is there before they arrive.
+    void setTracksReads(bool tracks);
     const MessageItem *find(const QString &id) const;
     // The row of a message (for positioning the view on it), or -1.
     Q_INVOKABLE int rowOf(const QString &id) const;
@@ -231,6 +239,7 @@ private:
     void updateSeen();
     QVector<MessageItem> m_items;
     QList<qint64> m_horizons;
+    bool m_tracksReads = false;
 };
 
 // A message picked to be quoted in the next one sent (Teams' "Reply with quote"). Backend keeps one

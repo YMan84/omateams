@@ -127,6 +127,10 @@ class WindowTest : public QObject
     void selectChat(const QString &id, const QString &title)
     {
         QVERIFY(QMetaObject::invokeMethod(backend, "selectConversation", Q_ARG(QVariant, id), Q_ARG(QVariant, title)));
+        // Backend loads a chat's rows afresh when it opens it, which puts the view at the newest; the
+        // made-up rows here were set before the list was ever shown, when it could only guess their
+        // heights, so they are set again the same way.
+        messages.setItems(QVector<MessageItem>(messages.items()));
         call("openChat");
     }
     void screenshot(const QString &name)
@@ -1665,6 +1669,78 @@ private slots:
         QVERIFY(!content->isVisible()); // no size yet
         QTRY_VERIFY_WITH_TIMEOUT(content->isVisible(), 1000);
         window->resize(1300, 820);
+    }
+
+    void aReaderWhoScrolledUpKeepsThePlaceWhenTheLivePageArrives()
+    {
+        // Start-up shows the saved rows and the reader scrolls up; the live newest page is then merged
+        // in (Backend: MessageModel::reaches), new messages going in at the bottom, and what the
+        // reader is looking at stays where it is.
+        selectChat("19:releases@thread.tacv2", "Releases");
+        const QVector<MessageItem> saved = messages.items();
+        QVector<MessageItem> rows; // newest first
+        for (int i = 0; i < 41; ++i)
+            rows << message(QStringLiteral("s%1").arg(i), "Grace Hopper", "8:orgid:grace", QStringLiteral("post %1").arg(i), 60 * 24 * 10 + i * 60);
+        messages.setItems(rows);
+        QQuickItem *list = item("messageList");
+        QTRY_COMPARE(list->property("count").toInt(), 41);
+        QVERIFY(QMetaObject::invokeMethod(list, "positionViewAtIndex", Q_ARG(int, 20), Q_ARG(int, 1))); // scrolled up
+        QTest::qWait(50);
+        const auto placeOf = [list](int row) {
+            QQuickItem *shown = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, shown), Q_ARG(int, row));
+            return shown ? shown->mapToItem(list, QPointF(0, 0)).y() : -1e6;
+        };
+        const qreal before = placeOf(20);
+        QVector<MessageItem> page; // the live page: three new messages, then the newest saved ones
+        for (int i = 3; i >= 1; --i)
+            page << message(QStringLiteral("n%1").arg(i), "Alan Turing", "8:orgid:alan", QStringLiteral("new %1").arg(i), 60 * 24 * 10 - i * 60);
+        for (int i = 0; i < 10; ++i) page << rows[i];
+        QVERIFY(messages.reaches(page));
+        messages.merge(page);
+        QTRY_COMPARE(list->property("count").toInt(), 44);
+        QTest::qWait(50);
+        QVERIFY2(qAbs(placeOf(23) - before) < 1, qPrintable(QStringLiteral("moved from %1 to %2").arg(before).arg(placeOf(23))));
+        messages.setItems(saved);
+    }
+
+    void myNewestMessagesMarkHasItsPlaceBeforeTheReadPositionsCome()
+    {
+        // My newest message in a chat shows a tick next to its time from the start; when the read
+        // positions arrive it becomes an eye ("Seen by 2 of 3" in its tooltip), and neither the mark
+        // nor the bubble changes size.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        const QVector<MessageItem> saved = messages.items();
+        messages.setReadHorizons({});
+        messages.setItems(saved); // as opened from the database: no read positions yet
+        messages.setTracksReads(true);
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, 0)) && row);
+        QVERIFY(row->property("mine").toBool());
+        QQuickItem *mark = nullptr;
+        QQuickItem *bubble = nullptr;
+        std::function<void(QQuickItem *)> walk = [&](QQuickItem *i) {
+            if (i->objectName() == QLatin1String("readMark")) mark = i;
+            if (i->objectName() == QLatin1String("bubble")) bubble = i;
+            for (QQuickItem *c : i->childItems()) walk(c);
+        };
+        walk(row);
+        QVERIFY(mark && bubble);
+        QTRY_VERIFY(mark->isVisible());
+        QCOMPARE(mark->property("name").toString(), QStringLiteral("check"));
+        QCOMPARE(mark->property("tip").toString(), QStringLiteral("Sent"));
+        const qreal markWidth = mark->width();
+        const qreal bubbleWidth = bubble->width();
+        const qreal bubbleHeight = bubble->height();
+
+        messages.setReadHorizons({QDateTime::currentMSecsSinceEpoch(), QDateTime::currentMSecsSinceEpoch(), minutesAgo(60)});
+        QTRY_COMPARE(mark->property("name").toString(), QStringLiteral("eye"));
+        QCOMPARE(mark->property("tip").toString(), QStringLiteral("Seen by 2 of 3"));
+        QCOMPARE(mark->width(), markWidth);
+        QCOMPARE(bubble->width(), bubbleWidth);
+        QCOMPARE(bubble->height(), bubbleHeight);
+        screenshot("read-mark");
+        messages.setTracksReads(false);
     }
 
     void theMessageMenuCopiesTheMessagesId()

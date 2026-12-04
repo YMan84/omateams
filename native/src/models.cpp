@@ -297,6 +297,15 @@ void MessageModel::merge(const QVector<MessageItem> &newestFirst)
     updateSeen();
 }
 
+bool MessageModel::reaches(const QVector<MessageItem> &newestFirst) const
+{
+    if (newestFirst.isEmpty() || m_items.isEmpty()) return false;
+    if (orderTime(newestFirst.constLast()) <= orderTime(m_items.constFirst())) return true;
+    for (const auto &m : newestFirst)
+        if (find(m.id)) return true;
+    return false;
+}
+
 void MessageModel::appendOlder(const QVector<MessageItem> &newestFirst)
 {
     QSet<QString> shown;
@@ -434,9 +443,16 @@ void MessageModel::setReadHorizons(const QList<qint64> &horizons)
     updateSeen();
 }
 
+void MessageModel::setTracksReads(bool tracks)
+{
+    if (m_tracksReads == tracks) return;
+    m_tracksReads = tracks;
+    updateSeen();
+}
+
 void MessageModel::updateSeen()
 {
-    // As in Teams: the line sits under the newest of my messages only.
+    // As in Teams: only the newest of my messages carries it.
     int newestMine = -1;
     for (int i = 0; i < m_items.size(); ++i)
         if (m_items[i].mine && !m_items[i].deleted) { newestMine = i; break; }
@@ -448,6 +464,8 @@ void MessageModel::updateSeen()
             // Message ids grow with time: a member whose horizon reached this id has read it.
             const qint64 id = m.id.toLongLong();
             count = int(std::count_if(m_horizons.cbegin(), m_horizons.cend(), [id](qint64 h) { return h >= id; }));
+        } else if (i == newestMine && m_tracksReads) {
+            count = 0; // sent; the read positions are not known yet
         }
         if (m.seenCount == count && m.seenTotal == total) continue;
         m.seenCount = count;
