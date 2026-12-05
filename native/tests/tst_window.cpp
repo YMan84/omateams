@@ -26,6 +26,7 @@
 #include "chatparser.h"
 #include "models.h"
 #include "preferences.h"
+#include "notificationsound.h"
 #include "scrolling.h"
 #include "theme.h"
 
@@ -1183,6 +1184,36 @@ private slots:
         call("showImage", backend->property("pictureFile"), "https://example.com/diagram.png");
         QTest::qWait(50);
         QTest::keyClick(window, Qt::Key_Escape);
+    }
+
+    void theSettingsStayInsideTheirDialogWithASoundFileChosen()
+    {
+        // With a file chosen, the sound row shows the file and both None and Default: every row still
+        // fits inside the dialog (at 40 text sizes wide the grid ran past its frame).
+        const QString sound = files.filePath("universfield-new-notification-09-352705-125763.mp3");
+        OmawarpTest::writeFile(sound, "not really a sound");
+        auto *choice = engine->singletonInstance<NotificationSound *>("Omawarp", "NotificationSound");
+        QVERIFY(choice);
+        QVERIFY(choice->choose(QUrl::fromLocalFile(sound)));
+        call("showSettings");
+        QObject *dialog = window->findChild<QObject *>("settingsDialog");
+        QVERIFY(dialog);
+        QTRY_VERIFY(dialog->property("opened").toBool());
+        // The dialog's content, inside its padding.
+        auto *content = dialog->property("contentItem").value<QQuickItem *>();
+        QVERIFY(content);
+        const qreal right = content->mapToScene(QPointF(content->width(), 0)).x() + 0.5;
+        QTRY_VERIFY(item("soundSetting")->width() > 0);
+        QTest::qWait(200); // the rows laid out for the chosen file
+        for (const char *name : {"soundSetting", "audioInputCombo", "scrollSpeedCombo", "ownAvatarCombo"}) {
+            QQuickItem *row = item(name);
+            const qreal end = row->mapToScene(QPointF(row->width(), 0)).x();
+            QVERIFY2(end <= right, qPrintable(QStringLiteral("%1 ends at %2, past the dialog's edge at %3").arg(name).arg(end).arg(right)));
+        }
+        screenshot("settings-sound-file");
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!dialog->property("visible").toBool());
+        choice->useDefault();
     }
 
     void aThemeChangeLeavesTheWindowsSizeAlone()

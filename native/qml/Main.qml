@@ -361,9 +361,12 @@ QQC2.ApplicationWindow {
 
     ModalDialog {
         id: settingsDialog
+        objectName: "settingsDialog"
         title: qsTr("Settings")
         showButtons: false
-        preferredWidth: theme.textSize * 40
+        // Wide enough for the sound row with a file chosen (the file, play, Choose a file…, None and
+        // Default in one line, omawarp's SoundSetting), which can't get narrower.
+        preferredWidth: theme.textSize * 44
         ColumnLayout {
             anchors.fill: parent
             spacing: theme.largeSpacing
