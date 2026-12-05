@@ -1189,7 +1189,8 @@ private slots:
     void theSettingsStayInsideTheirDialogWithASoundFileChosen()
     {
         // With a file chosen, the sound row shows the file and both None and Default: every row still
-        // fits inside the dialog (at 40 text sizes wide the grid ran past its frame).
+        // fits inside the dialog (the grid once ran past its frame, before omawarp's SoundSetting could
+        // put its buttons under the choice).
         const QString sound = files.filePath("universfield-new-notification-09-352705-125763.mp3");
         OmawarpTest::writeFile(sound, "not really a sound");
         auto *choice = engine->singletonInstance<NotificationSound *>("Omawarp", "NotificationSound");

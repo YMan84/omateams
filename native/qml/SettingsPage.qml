@@ -80,8 +80,10 @@ GridLayout {
         currentIndex: preferences.showOwnAvatar ? 0 : 1
         onActivated: index => preferences.showOwnAvatar = index === 0
     }
-    QQC2.Label { text: qsTr("Sound:"); Layout.alignment: Qt.AlignRight }
+    // Level with the choice when the buttons went under it.
+    QQC2.Label { text: qsTr("Sound:"); Layout.alignment: Qt.AlignRight | (sound.narrow ? Qt.AlignTop : Qt.AlignVCenter) }
     // One sound for every notification (omawarp's decisions/notification-sound.md): the desktop
-    // theme's message sound, a file of my own, or none.
-    SoundSetting { objectName: "soundSetting"; Layout.fillWidth: true; defaultName: "message-new-instant" }
+    // theme's message sound, a file of my own, or none. The grid labels the row, so without its own
+    // title; where the row is narrow, its buttons go under the choice.
+    SoundSetting { id: sound; objectName: "soundSetting"; Layout.fillWidth: true; defaultName: "message-new-instant"; showTitle: false }
 }

@@ -364,9 +364,7 @@ QQC2.ApplicationWindow {
         objectName: "settingsDialog"
         title: qsTr("Settings")
         showButtons: false
-        // Wide enough for the sound row with a file chosen (the file, play, Choose a file…, None and
-        // Default in one line, omawarp's SoundSetting), which can't get narrower.
-        preferredWidth: theme.textSize * 44
+        preferredWidth: theme.textSize * 40
         ColumnLayout {
             anchors.fill: parent
             spacing: theme.largeSpacing
