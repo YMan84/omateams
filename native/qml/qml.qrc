@@ -26,6 +26,7 @@
     <file>PageHeader.qml</file>
     <file>PersonCard.qml</file>
     <file>Placeholder.qml</file>
+    <file>Picker.qml</file>
     <file>PopupMenu.qml</file>
     <file>PresenceAvatar.qml</file>
     <file>SectionHeader.qml</file>

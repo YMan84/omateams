@@ -14,3 +14,7 @@ Rejected: a shared library or repository for the theme (one fix for three apps, 
 ## Amended 2026-12-03
 
 Presence colors are the one exception: available, busy and away are Teams' fixed colors, not the palette's green, red and yellow (`fixed-presence-colors`).
+
+## Amended 2026-12-04
+
+The shared library turned down above now exists: omawarp (`~/Git/omawarp-framework`), the framework OmaBraids and omaci are built on. It is moving to OmaTeams' look (omawarp's `decisions/desktop-look.md`): OmaTeams' theme sizes and general components were copied into it, and its `Picker` is drawn in this look. OmaTeams is to take it as a submodule and drop its own copies, its window unchanged; until then OmaTeams keeps its own `Theme` and components, and the copies in omawarp are the ones that change.

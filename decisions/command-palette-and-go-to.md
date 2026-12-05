@@ -1,0 +1,12 @@
+---
+date: 2026-12-04
+summary: Ctrl+P opens a command palette and Ctrl+G "Go to chat", one Picker that works as omawarp's (every word typed narrows, arrows, Enter, Esc) but is drawn in OmaTeams' look; a first version to try
+status: active
+---
+# A command palette and "Go to chat"
+
+Ctrl+P lists every command the window has at that moment, each with its key, and Ctrl+G every chat and channel, newest first. Both are one `Picker`: a card near the top of the window over a dimmed one, where typing narrows the list to the items holding every word typed, the arrows move, Enter picks and Esc closes. That is how omawarp's `Picker` works in OmaBraids and omaci, so the keys and the feel are the same across the operator's apps.
+
+It is drawn in OmaTeams' look (a rounded card, icons, the theme's panel), not omawarp's character grid: OmaTeams is not built on omawarp (`live-omarchy-theme`), and the grid look would sit oddly in this window. A move of the frameworks toward OmaTeams' look is being discussed; if it happens, this `Picker` is a candidate to move into omawarp.
+
+This is a first version to try. The palette's commands are a list in `Main.qml` that calls the same functions as the buttons and menus, not yet one definition per command shared with them, and "Go to chat" lists chats and channels only, not people without a chat yet.

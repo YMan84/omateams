@@ -404,6 +404,41 @@ private slots:
         QVERIFY(!MessageModel().reaches({message("n4", 400)}));
     }
 
+    void goToChatListsChatsAndChannelsNewestFirst()
+    {
+        // Ctrl+G: every chat and channel, newest activity first; a channel as "Team › Channel" and once,
+        // though it is also among the chats; a chat we are no longer in is left out.
+        ConversationModel chats;
+        ConversationItem ada = conversation("19:ada", 500);
+        ada.title = "Ada Lovelace"; ada.type = "oneToOne";
+        ConversationItem falcon = conversation("19:falcon", 300);
+        falcon.title = "Project Falcon"; falcon.type = "chat";
+        ConversationItem standup = conversation("19:standup", 100);
+        standup.title = "Standup"; standup.type = "meeting";
+        ConversationItem shown = conversation("19:general", 400);
+        shown.title = "Engineering › General"; shown.type = "channel";
+        ConversationItem gone = conversation("19:gone", 600);
+        gone.title = "Left this one"; gone.notMember = true;
+        chats.setItems({gone, ada, shown, falcon, standup});
+        ChannelModel channels;
+        ChannelItem general;
+        general.id = "19:general"; general.name = "General"; general.teamName = "Engineering"; general.lastActivity = 400;
+        ChannelItem releases;
+        releases.id = "19:releases"; releases.name = "Releases"; releases.teamName = "Engineering"; releases.lastActivity = 200;
+        channels.setItems({general, releases});
+
+        const QVariantList targets = goToTargets(chats, channels);
+        QStringList names, ids;
+        for (const QVariant &t : targets) { names << t.toMap().value("name").toString(); ids << t.toMap().value("id").toString(); }
+        QCOMPARE(names, QStringList({"Ada Lovelace", "Engineering › General", "Project Falcon", "Engineering › Releases", "Standup"}));
+        QCOMPARE(ids.count("19:general"), 1);
+        QVERIFY(!ids.contains("19:gone"));
+        QCOMPARE(targets[0].toMap().value("detail").toString(), QStringLiteral("Chat"));
+        QCOMPARE(targets[1].toMap().value("detail").toString(), QStringLiteral("Channel"));
+        QCOMPARE(targets[2].toMap().value("detail").toString(), QStringLiteral("Group chat"));
+        QCOMPARE(targets[4].toMap().value("detail").toString(), QStringLiteral("Meeting chat"));
+    }
+
     void aClickedQuoteGoesWhereItsMessageIsShown()
     {
         // From the thread pane, a message of the open thread scrolls the thread; a message the chat

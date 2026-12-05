@@ -84,6 +84,58 @@ QQC2.ApplicationWindow {
     Shortcut { sequence: "Ctrl+3"; onActivated: root.selectTab(2) }
     Shortcut { sequence: "Ctrl+4"; onActivated: root.selectTab(3) }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Ctrl+P"; enabled: root.signedIn; onActivated: root.commandPalette() }
+    Shortcut { sequence: "Ctrl+G"; enabled: root.signedIn; onActivated: root.goToChat() }
+
+    // The command palette and "Go to chat", as OmaBraids' and omaci's (omawarp's Picker), in this
+    // window's look. One card for both.
+    Picker { id: picker }
+    function goToChat() {
+        picker.show(qsTr("Go to chat"), backend.goToTargets(), item => {
+            backend.selectConversation(item.id, item.name)
+            root.openChat()
+        })
+    }
+    // Every command the window has, with its key: what is offered depends on the moment (connected, a
+    // chat open, a call on), and what does not apply is left out.
+    function paletteCommands() {
+        const connected = backend.state === Backend.Connected
+        const chatOpen = backend.currentConversationId !== ""
+        const list = []
+        const add = (name, glyph, key, run, when) => { if (when === undefined || when) list.push({ name: name, glyph: glyph, key: key, run: run }) }
+        add(qsTr("Go to chat"), "chats", "Ctrl+G", () => root.goToChat())
+        add(qsTr("New chat"), "new-chat", "Ctrl+N", () => root.newChat(), connected)
+        add(qsTr("Search chats and messages"), "search", "Ctrl+K", () => root.focusSearch())
+        add(qsTr("Find in this chat"), "search", "Ctrl+F", () => chatPage.startSearch(), chatOpen)
+        add(qsTr("Call"), "call", "", () => backend.startNativeCall(), chatOpen && backend.canNativeCall && !backend.nativeCallActive)
+        add(qsTr("Video call"), "video", "", () => backend.startNativeVideoCall(), chatOpen && backend.canNativeCall && !backend.nativeCallActive)
+        add(backend.keepFullHistory ? qsTr("Stop keeping full history of this chat") : qsTr("Keep full history of this chat"), "refresh", "",
+            () => backend.setKeepFullHistory(!backend.keepFullHistory), chatOpen)
+        add(qsTr("Rename chat…"), "edit", "", () => root.renameChat(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
+        add(qsTr("Leave chat"), "leave", "", () => root.confirmLeave(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
+        add(qsTr("Show chats"), "chats", "Ctrl+1", () => root.selectTab(0))
+        add(qsTr("Show teams"), "teams", "Ctrl+2", () => root.selectTab(1))
+        add(qsTr("Show calendar"), "calendar", "Ctrl+3", () => root.selectTab(2))
+        add(qsTr("Show activity"), "bell", "Ctrl+4", () => root.selectTab(3))
+        add(qsTr("Mark all activity read"), "check", "", () => backend.markActivityRead(), backend.activityUnread > 0)
+        add(backend.unreadOnly ? qsTr("Show all chats") : qsTr("Show unread chats only"), "filter", "", () => { backend.unreadOnly = !backend.unreadOnly })
+        add(qsTr("New meeting…"), "calendar", "", () => root.newMeeting(), connected)
+        for (const s of [["Available", qsTr("Available")], ["Busy", qsTr("Busy")], ["DoNotDisturb", qsTr("Do not disturb")],
+                         ["BeRightBack", qsTr("Be right back")], ["Away", qsTr("Away")], ["Offline", qsTr("Appear offline")]])
+            add(qsTr("Set status: %1").arg(s[1]), "person", "", () => backend.setMyAvailability(s[0]), connected)
+        add(qsTr("Status message…"), "edit", "", () => root.editStatusMessage(), connected)
+        add(qsTr("Refresh"), "refresh", "", () => backend.refresh())
+        add(qsTr("Settings…"), "settings", "", () => root.showSettings())
+        add(desktop.startAtLogin ? qsTr("Don't start at login") : qsTr("Start at login"), "power", "", () => { desktop.startAtLogin = !desktop.startAtLogin })
+        add(qsTr("Test call"), "call", "", () => backend.startNativeTestCall(), !backend.nativeCallActive)
+        add(qsTr("Sign out"), "sign-out", "", () => backend.logout())
+        add(qsTr("Quit"), "power", "Ctrl+Q", () => Qt.quit())
+        return list
+    }
+    function commandPalette() {
+        picker.show(qsTr("Run a command"), paletteCommands().map(c => ({ name: c.name, glyph: c.glyph, key: c.key, run: c.run })),
+                    item => item.run())
+    }
 
     // The cached chat list shows from the start, while the app connects; the login page only
     // without a session (Backend.loginPageShown, connection.h).
@@ -221,8 +273,8 @@ QQC2.ApplicationWindow {
     }
 
     // What the app is doing while it connects, or that it is offline and trying again; gone once the
-    // chat list has been fetched. It floats over the bottom-left corner (the chat list's) instead of
-    // taking a row, so nothing moves when it comes and goes.
+    // chat list has been fetched. It floats over the bottom-left corner (the chat list's, above the
+    // bar at its bottom) instead of taking a row, so nothing moves when it comes and goes.
     Rectangle {
         objectName: "statusBar"
         visible: root.signedIn && backend.connectionStatus !== ""
@@ -230,6 +282,7 @@ QQC2.ApplicationWindow {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
         anchors.margins: theme.spacing
+        anchors.bottomMargin: theme.spacing + (conversations.visible ? conversations.footerHeight : 0)
         width: Math.min(statusText.implicitWidth + theme.spacing * 2, (root.twoColumns ? root.listWidth : parent.width) - theme.spacing * 2)
         height: statusText.implicitHeight + theme.smallSpacing * 2
         radius: theme.radius

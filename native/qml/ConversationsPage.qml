@@ -24,6 +24,9 @@ Item {
     function focusSearch() { tabs.currentIndex = 0; searching = true; searchField.forceActiveFocus(); searchField.selectAll() }
     function closeSearch() { searchField.clear(); messageSearch = true; searching = false }
     function selectTab(i) { tabs.currentIndex = i }
+    // From the line over the bar at the bottom down: what floats over the column's bottom corner (the
+    // connection status) sits above it.
+    readonly property real footerHeight: height - barDivider.y
 
     readonly property bool chatsView: tabs.currentIndex === 0
     readonly property bool teamsView: tabs.currentIndex === 1
@@ -43,103 +46,10 @@ Item {
         anchors.fill: parent
         spacing: 0
 
-        // Me: picture, name and status; click to change the status. New chat, refresh and the menu.
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.margins: theme.smallSpacing
-            spacing: 0
-            ListRow {
-                id: me
-                Layout.fillWidth: true
-                readonly property string presence: { backend.presenceRevision; return backend.presenceOf(backend.selfMriValue) }
-                readonly property var labels: ({
-                    "Available": qsTr("Available"), "AvailableIdle": qsTr("Available"), "Busy": qsTr("Busy"), "BusyIdle": qsTr("Busy"),
-                    "DoNotDisturb": qsTr("Do not disturb"), "Presenting": qsTr("Presenting"), "InACall": qsTr("In a call"),
-                    "InAConferenceCall": qsTr("In a meeting"), "BeRightBack": qsTr("Be right back"), "Away": qsTr("Away"), "Offline": "Offline"
-                })
-                onClicked: statusMenu.popup()
-                contentItem: RowLayout {
-                    spacing: theme.spacing
-                    PresenceAvatar {
-                        objectName: "sidebarAvatar"
-                        Layout.preferredWidth: theme.avatarSize
-                        Layout.preferredHeight: theme.avatarSize
-                        name: backend.selfDisplayName
-                        mri: backend.selfMriValue
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        QQC2.Label { Layout.fillWidth: true; text: backend.selfDisplayName; font.bold: true; elide: Text.ElideRight }
-                        RowLayout {
-                            spacing: theme.smallSpacing
-                            QQC2.Label {
-                                Layout.fillWidth: true
-                                text: me.labels[me.presence] || qsTr("Set status")
-                                font.pixelSize: theme.smallTextSize
-                                color: theme.dim
-                                elide: Text.ElideRight
-                            }
-                            Glyph { name: "chevron-down"; size: theme.smallTextSize - 2; color: theme.faint }
-                        }
-                    }
-                }
-                PopupMenu {
-                    id: statusMenu
-                    Repeater {
-                        model: [["Available", qsTr("Available")], ["Busy", qsTr("Busy")], ["DoNotDisturb", qsTr("Do not disturb")],
-                                ["BeRightBack", qsTr("Be right back")], ["Away", qsTr("Away")], ["Offline", qsTr("Appear offline")]]
-                        delegate: MenuEntry {
-                            required property var modelData
-                            text: modelData[1]
-                            marked: me.presence === modelData[0]
-                            onTriggered: backend.setMyAvailability(modelData[0])
-                        }
-                    }
-                    MenuLine {}
-                    MenuEntry {
-                        glyph: "edit"
-                        text: qsTr("Status message…")
-                        onTriggered: page.app.editStatusMessage()
-                    }
-                }
-            }
-            IconButton { glyph: "new-chat"; tip: qsTr("New chat"); onClicked: page.app.newChat() }
-            IconButton {
-                objectName: "searchButton"
-                glyph: "search"
-                tip: qsTr("Search chats and messages")
-                checked: page.searching && page.chatsView
-                onClicked: page.searching && page.chatsView ? page.closeSearch() : page.focusSearch()
-            }
-            IconButton { glyph: "refresh"; tip: qsTr("Refresh"); onClicked: backend.refresh() }
-            IconButton {
-                objectName: "moreButton"
-                glyph: "menu"
-                tip: qsTr("More")
-                onClicked: moreMenu.popup()
-                PopupMenu {
-                    id: moreMenu
-                    MenuEntry { glyph: "call"; text: qsTr("Test call"); enabled: !backend.nativeCallActive; onTriggered: backend.startNativeTestCall() }
-                    MenuEntry {
-                        text: qsTr("Start at login")
-                        marked: desktop.startAtLogin
-                        onTriggered: desktop.startAtLogin = !desktop.startAtLogin
-                    }
-                    MenuEntry { glyph: "settings"; text: qsTr("Settings…"); onTriggered: page.app.showSettings() }
-                    MenuLine {}
-                    MenuEntry {
-                        glyph: "sign-out"
-                        text: qsTr("Sign out") + (backend.selfDisplayName ? " (" + backend.selfDisplayName + ")" : "")
-                        onTriggered: backend.logout()
-                    }
-                }
-            }
-        }
-
         QQC2.TabBar {
             id: tabs
             Layout.fillWidth: true
+            Layout.topMargin: theme.smallSpacing
             Layout.leftMargin: theme.smallSpacing
             Layout.rightMargin: theme.smallSpacing
             background: Item {}
@@ -473,6 +383,110 @@ Item {
                                 wrapMode: Text.Wrap
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // At the bottom, under the list: me (picture, name and status; click to change the status),
+        // new chat, search, refresh and the menu. The search field it opens stays at the top, over
+        // the list of what it finds.
+        Divider { id: barDivider; Layout.fillWidth: true }
+        RowLayout {
+            objectName: "sidebarBar"
+            Layout.fillWidth: true
+            Layout.margins: theme.smallSpacing
+            spacing: 0
+            ListRow {
+                id: me
+                Layout.fillWidth: true
+                readonly property string presence: { backend.presenceRevision; return backend.presenceOf(backend.selfMriValue) }
+                readonly property var labels: ({
+                    "Available": qsTr("Available"), "AvailableIdle": qsTr("Available"), "Busy": qsTr("Busy"), "BusyIdle": qsTr("Busy"),
+                    "DoNotDisturb": qsTr("Do not disturb"), "Presenting": qsTr("Presenting"), "InACall": qsTr("In a call"),
+                    "InAConferenceCall": qsTr("In a meeting"), "BeRightBack": qsTr("Be right back"), "Away": qsTr("Away"), "Offline": "Offline"
+                })
+                onClicked: statusMenu.open()
+                contentItem: RowLayout {
+                    spacing: theme.spacing
+                    PresenceAvatar {
+                        objectName: "sidebarAvatar"
+                        Layout.preferredWidth: theme.avatarSize
+                        Layout.preferredHeight: theme.avatarSize
+                        name: backend.selfDisplayName
+                        mri: backend.selfMriValue
+                    }
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        QQC2.Label { Layout.fillWidth: true; text: backend.selfDisplayName; font.bold: true; elide: Text.ElideRight }
+                        RowLayout {
+                            spacing: theme.smallSpacing
+                            QQC2.Label {
+                                Layout.fillWidth: true
+                                text: me.labels[me.presence] || qsTr("Set status")
+                                font.pixelSize: theme.smallTextSize
+                                color: theme.dim
+                                elide: Text.ElideRight
+                            }
+                            Glyph { name: "chevron-down"; size: theme.smallTextSize - 2; color: theme.faint }
+                        }
+                    }
+                }
+                PopupMenu {
+                    id: statusMenu
+                    // Above the bar, from its left edge (not at the pointer, which is low in the window).
+                    x: 0
+                    y: -height - parent.y - theme.smallSpacing
+                    Repeater {
+                        model: [["Available", qsTr("Available")], ["Busy", qsTr("Busy")], ["DoNotDisturb", qsTr("Do not disturb")],
+                                ["BeRightBack", qsTr("Be right back")], ["Away", qsTr("Away")], ["Offline", qsTr("Appear offline")]]
+                        delegate: MenuEntry {
+                            required property var modelData
+                            text: modelData[1]
+                            marked: me.presence === modelData[0]
+                            onTriggered: backend.setMyAvailability(modelData[0])
+                        }
+                    }
+                    MenuLine {}
+                    MenuEntry {
+                        glyph: "edit"
+                        text: qsTr("Status message…")
+                        onTriggered: page.app.editStatusMessage()
+                    }
+                }
+            }
+            IconButton { glyph: "new-chat"; tip: qsTr("New chat"); onClicked: page.app.newChat() }
+            IconButton {
+                objectName: "searchButton"
+                glyph: "search"
+                tip: qsTr("Search chats and messages")
+                checked: page.searching && page.chatsView
+                onClicked: page.searching && page.chatsView ? page.closeSearch() : page.focusSearch()
+            }
+            IconButton { glyph: "refresh"; tip: qsTr("Refresh"); onClicked: backend.refresh() }
+            IconButton {
+                objectName: "moreButton"
+                glyph: "menu"
+                tip: qsTr("More")
+                onClicked: moreMenu.open()
+                PopupMenu {
+                    id: moreMenu
+                    // Above the bar (its top, not the button's, which sits lower), its right edge on the button's.
+                    x: parent.width - width
+                    y: -height - parent.y - theme.smallSpacing
+                    MenuEntry { glyph: "call"; text: qsTr("Test call"); enabled: !backend.nativeCallActive; onTriggered: backend.startNativeTestCall() }
+                    MenuEntry {
+                        text: qsTr("Start at login")
+                        marked: desktop.startAtLogin
+                        onTriggered: desktop.startAtLogin = !desktop.startAtLogin
+                    }
+                    MenuEntry { glyph: "settings"; text: qsTr("Settings…"); onTriggered: page.app.showSettings() }
+                    MenuLine {}
+                    MenuEntry {
+                        glyph: "sign-out"
+                        text: qsTr("Sign out") + (backend.selfDisplayName ? " (" + backend.selfDisplayName + ")" : "")
+                        onTriggered: backend.logout()
                     }
                 }
             }

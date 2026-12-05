@@ -233,6 +233,8 @@ public:
     // thread scrolls the thread, any other goes through jumpToMessage. When the database does not
     // have it, quoteNotKept, and false.
     Q_INVOKABLE bool jumpToQuote(const QString &messageId, bool fromThread);
+    // Every chat and channel for "Go to chat" (Ctrl+G), newest first (goToTargets in models.h).
+    Q_INVOKABLE QVariantList goToTargets() const { return ::goToTargets(m_conversations, m_channels); }
     Q_INVOKABLE void loadNewer();
     Q_INVOKABLE void jumpToNewest();
     // "Keep full history" of the open conversation (historycrawler.h), and how far it has got:

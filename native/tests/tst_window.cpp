@@ -1783,6 +1783,124 @@ private slots:
         screenshot("sidebar-chrome");
     }
 
+    void myBarSitsAtTheBottomOfTheSidebar()
+    {
+        // Me, new chat, search, refresh and the menu are a bar at the bottom of the left column, under
+        // the list; the tabs are at the top, and the status menu opens inside the window.
+        call("selectTab", 0);
+        QQuickItem *page = item("conversations");
+        QQuickItem *bar = item("sidebarBar");
+        QQuickItem *list = item("chatList");
+        QTRY_VERIFY(bar->isVisible() && list->isVisible());
+        const QRectF barRect(bar->mapToItem(page, QPointF(0, 0)), bar->size());
+        const QRectF listRect(list->mapToItem(page, QPointF(0, 0)), list->size());
+        QVERIFY2(page->height() - barRect.bottom() <= theme->spacing() + 1,
+                 qPrintable(QStringLiteral("%1 px from the bottom").arg(page->height() - barRect.bottom())));
+        QVERIFY(listRect.bottom() <= barRect.top());
+        QQuickItem *tab = nullptr;
+        for (QQuickItem *t : page->findChildren<QQuickItem *>())
+            if (t->inherits("QQuickTabButton") && t->isVisible()) { tab = t; break; }
+        QVERIFY(tab);
+        QVERIFY(tab->mapToItem(page, QPointF(0, 0)).y() < listRect.top());
+        QVERIFY(bar->findChild<QQuickItem *>("searchButton") && bar->findChild<QQuickItem *>("moreButton"));
+
+        // The status menu opens just above the bar, inside the window (not where the pointer happens to be).
+        QQuickItem *me = nullptr;
+        for (QQuickItem *c : bar->findChildren<QQuickItem *>())
+            if (c->findChild<QQuickItem *>("sidebarAvatar") && c->inherits("QQuickItemDelegate")) { me = c; break; }
+        QVERIFY(me);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, me->mapToScene(QPointF(me->width() / 2, me->height() / 2)).toPoint());
+        QObject *menu = nullptr;
+        QTRY_VERIFY([&] {
+            for (QObject *o : window->findChildren<QObject *>())
+                if (o->inherits("QQuickPopup") && o->property("opened").toBool()) { menu = o; return true; }
+            return false;
+        }());
+        QQuickItem *menuItem = menu->property("contentItem").value<QQuickItem *>()->parentItem();
+        QTRY_VERIFY(menuItem && menuItem->height() > theme->controlHeight() * 2); // laid out
+        const QRectF menuRect(menuItem->mapToScene(QPointF(0, 0)), menuItem->size());
+        QVERIFY2(menuRect.top() >= 0 && menuRect.bottom() <= barRect.top() + page->mapToScene(QPointF(0, 0)).y()
+                     && barRect.top() + page->mapToScene(QPointF(0, 0)).y() - menuRect.bottom() < theme->largeSpacing() * 2,
+                 qPrintable(QStringLiteral("menu from %1 to %2, the bar at %3").arg(menuRect.top()).arg(menuRect.bottom()).arg(barRect.top())));
+        screenshot("sidebar-bar-menu");
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!menu->property("opened").toBool());
+
+        // The menu: above the bar too, its right edge on the button's, inside the window.
+        QQuickItem *more = bar->findChild<QQuickItem *>("moreButton");
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, more->mapToScene(QPointF(more->width() / 2, more->height() / 2)).toPoint());
+        QObject *moreMenu = nullptr;
+        QTRY_VERIFY([&] {
+            for (QObject *o : window->findChildren<QObject *>())
+                if (o->inherits("QQuickPopup") && o->property("opened").toBool()) { moreMenu = o; return true; }
+            return false;
+        }());
+        QQuickItem *moreItem = moreMenu->property("contentItem").value<QQuickItem *>()->parentItem();
+        QTRY_VERIFY(moreItem && moreItem->height() > theme->controlHeight() * 2); // laid out
+        const QRectF moreRect(moreItem->mapToScene(QPointF(0, 0)), moreItem->size());
+        const qreal barTopInScene = bar->mapToScene(QPointF(0, 0)).y();
+        QVERIFY2(moreRect.left() >= 0 && moreRect.bottom() <= barTopInScene, qPrintable(QStringLiteral("menu %1,%2 %3x%4, bar top %5").arg(moreRect.left()).arg(moreRect.top()).arg(moreRect.width()).arg(moreRect.height()).arg(barTopInScene)));
+        QVERIFY(qAbs(moreRect.right() - more->mapToScene(QPointF(more->width(), 0)).x()) < 2);
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!moreMenu->property("opened").toBool());
+    }
+
+    void ctrlPOpensTheCommandPaletteAndCtrlGGoesToAChat()
+    {
+        // As OmaBraids' and omaci's: one list to type into, narrowed to what holds every word typed;
+        // Up and Down move, Enter picks, Esc closes. Ctrl+P lists the commands with their keys, Ctrl+G
+        // the chats and channels.
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QObject *picker = window->findChild<QObject *>("picker");
+        QVERIFY(picker);
+        backend->setProperty("calls", QVariantList());
+        QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
+        QTRY_VERIFY(picker->property("opened").toBool());
+        QTRY_VERIFY(item("pickerField")->hasActiveFocus());
+        const auto type = [this](const char *text) { for (const char *c = text; *c; ++c) QTest::keyClick(window, *c); };
+        const auto shownNames = [picker] {
+            QStringList names;
+            for (const QVariant &v : picker->property("shown").toList()) names << v.toMap().value("name").toString();
+            return names;
+        };
+        QVERIFY(shownNames().contains(QStringLiteral("Go to chat")));
+        QVERIFY(shownNames().contains(QStringLiteral("Find in this chat"))); // a chat is open
+        QCOMPARE(picker->property("shown").toList().first().toMap().value("key").toString(), QStringLiteral("Ctrl+G"));
+        screenshot("command-palette");
+        type("stat busy");
+        QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Set status: Busy")}));
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(!picker->property("opened").toBool());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("availability:Busy"));
+
+        // Nothing matches: it says so; Esc closes.
+        QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
+        QTRY_VERIFY(picker->property("opened").toBool());
+        type("zzz no such command");
+        QTRY_VERIFY(shown("pickerEmpty"));
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!picker->property("opened").toBool());
+
+        // Ctrl+G: the chats and channels; the arrows move, Enter opens the one marked.
+        QTest::keyClick(window, Qt::Key_G, Qt::ControlModifier);
+        QTRY_VERIFY(picker->property("opened").toBool());
+        QCOMPARE(picker->property("heading").toString(), QStringLiteral("Go to chat"));
+        QCOMPARE(shownNames().size(), 3);
+        screenshot("go-to-chat");
+        QTest::keyClick(window, Qt::Key_Down);
+        QTest::keyClick(window, Qt::Key_Down);
+        QTRY_COMPARE(picker->property("current").toInt(), 2);
+        QTest::keyClick(window, Qt::Key_Up);
+        QTRY_COMPARE(picker->property("current").toInt(), 1);
+        type("eng rel"); // typing starts again from the top of what matches
+        QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Engineering › Releases")}));
+        QCOMPARE(picker->property("current").toInt(), 0);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(!picker->property("opened").toBool());
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+    }
+
     void theMessageMenuCopiesTheMessagesId()
     {
         // ⋮ → Copy message ID puts the message's id on the clipboard, to name it while testing.
@@ -1873,10 +1991,12 @@ private slots:
         QTRY_VERIFY(shown("statusLine"));
         QCOMPARE(item("chat")->size(), chatBefore);
         QCOMPARE(item("conversations")->size(), listBefore);
-        // Over the bottom-left corner, inside the chat list's column.
+        // Over the bottom-left corner of the chat list's column, just above the bar at its bottom.
         QQuickItem *bar = item("statusBar");
         const QPointF corner = bar->mapToScene(QPointF(0, bar->height()));
-        QVERIFY(corner.x() < 20 && window->height() - corner.y() < 20);
+        const qreal barTop = item("sidebarBar")->mapToScene(QPointF(0, 0)).y();
+        QVERIFY2(corner.x() < 20 && corner.y() < barTop && barTop - corner.y() < 30,
+                 qPrintable(QStringLiteral("ends at %1, the bar starts at %2").arg(corner.y()).arg(barTop)));
         QVERIFY(bar->mapToScene(QPointF(bar->width(), 0)).x() <= item("conversations")->width());
         QCOMPARE(item("statusLine")->property("text").toString(), QStringLiteral("Loading profile..."));
         QVERIFY(shown("conversations"));

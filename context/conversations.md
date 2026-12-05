@@ -8,7 +8,7 @@ The chat list in the left column: chats and channels as rows, how Teams' JSON be
 - `native/src/chatparser.h`, `native/src/chatparser.cpp`: `parseConversation`, `titleFromMembers`, `parseChannels`, `channelAsChat`.
 - `native/src/chatexclusions.h`, `native/src/chatexclusions.cpp`: `ChatExclusions`, the chats the service will not let us use.
 - `native/src/statecache.h`, `native/src/statecache.cpp`: the JSON of the saved list; `Backend::saveStateCache` and `loadStateCache` in `native/src/backend.cpp` write and read it.
-- `native/qml/ConversationsPage.qml`: the whole left column (status, tabs, search, `ChatRow`, and the five lists: chats, channels, calendar, activity and message results); `native/qml/Main.qml`: `restoreLastOpen`.
+- `native/qml/ConversationsPage.qml`: the whole left column (the tabs at the top, the search field under them, `ChatRow`, the five lists: chats, channels, calendar, activity and message results, and at the bottom the bar: me and my status, new chat, search, refresh and the menu, whose two menus open above it; `footerHeight` lifts the connection status in `Main.qml` above it); `native/qml/Main.qml`: `restoreLastOpen`.
 
 ## Rows
 

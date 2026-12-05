@@ -260,4 +260,9 @@ struct PendingQuote
 // message in the open thread; a message the chat shows, scrolled to with nothing reloaded; else the
 // database (Backend::jumpToMessage), which may not have it.
 enum class QuoteTarget { Thread, Chat, Store };
+
+// Every chat and channel for "Go to chat" (Ctrl+G), newest activity first: {id, name, detail, glyph}.
+// A channel is "Team › Channel", once even when it is also shown among the chats; a chat we are no
+// longer in is left out (it cannot be read).
+QVariantList goToTargets(const ConversationModel &chats, const ChannelModel &channels);
 QuoteTarget quoteTarget(const MessageModel &chat, const MessageModel &thread, const QString &messageId, bool fromThread);

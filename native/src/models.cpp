@@ -429,6 +429,25 @@ QString PendingQuote::take(QJsonObject *properties)
     return html;
 }
 
+QVariantList goToTargets(const ConversationModel &chats, const ChannelModel &channels)
+{
+    struct Target { qint64 when; QVariantMap row; };
+    QVector<Target> targets;
+    for (const ConversationItem &c : chats.items()) {
+        if (c.notMember || c.type == QLatin1String("channel")) continue; // channels come from their own list
+        const bool one = c.type == QLatin1String("oneToOne");
+        const QString detail = one ? QObject::tr("Chat") : c.type == QLatin1String("meeting") ? QObject::tr("Meeting chat") : QObject::tr("Group chat");
+        targets.push_back({c.lastActivity, {{"id", c.id}, {"name", c.title}, {"detail", detail}, {"glyph", one ? QStringLiteral("person") : QStringLiteral("chats")}}});
+    }
+    for (const ChannelItem &ch : channels.items())
+        targets.push_back({ch.lastActivity, {{"id", ch.id}, {"name", ch.teamName + QStringLiteral(" › ") + ch.name},
+                                             {"detail", QObject::tr("Channel")}, {"glyph", QStringLiteral("teams")}}});
+    std::stable_sort(targets.begin(), targets.end(), [](const Target &a, const Target &b) { return a.when > b.when; });
+    QVariantList out;
+    for (const Target &t : targets) out << t.row;
+    return out;
+}
+
 QuoteTarget quoteTarget(const MessageModel &chat, const MessageModel &thread, const QString &messageId, bool fromThread)
 {
     if (messageId.isEmpty()) return QuoteTarget::Store;
