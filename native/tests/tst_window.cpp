@@ -540,7 +540,7 @@ private slots:
         auto *list = qobject_cast<QQuickItem *>(component.create(engine->rootContext()));
         QVERIFY2(list, qPrintable(component.errorString()));
         list->setParentItem(window->contentItem());
-        preferences->setScrollSpeed(4);
+        preferences->setScrollSpeed(1);
         const auto wheel = [&](int notches) {
             const QPointF at(150, 100);
             QWheelEvent event(at, window->mapToGlobal(at), QPoint(), QPoint(0, 120 * notches), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
@@ -548,7 +548,7 @@ private slots:
         };
         const double lines = QGuiApplication::styleHints()->wheelScrollLines();
         wheel(-1); // down one notch
-        QCOMPARE(list->property("contentY").toDouble(), lines * 10 * 4);
+        QCOMPARE(list->property("contentY").toDouble(), lines * 10); // a notch is its lines
         wheel(-1000); // far past the end: it stops there
         QCOMPARE(list->property("contentY").toDouble(), 200 * 20 - 200.0);
         wheel(1000);

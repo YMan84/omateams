@@ -15,7 +15,15 @@ private slots:
     {
         QTemporaryDir dir;
         Preferences preferences(dir.filePath("settings.ini"));
-        QCOMPARE(preferences.scrollSpeed(), 4.0);
+        QCOMPARE(preferences.scrollSpeed(), 1.0); // as the browsers scroll
+    }
+    void theOldRawScrollSpeedIsNotReadAsTheFineTune()
+    {
+        // `scrollSpeed` multiplied what Qt passed on (4 or 5); the fine-tune sits on top of the browsers'
+        // ×12, so an old value read as one would scroll five times too fast.
+        QTemporaryDir dir;
+        QSettings(dir.filePath("settings.ini"), QSettings::IniFormat).setValue("scrollSpeed", 5);
+        QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 1.0);
     }
     void theScrollSpeedIsRemembered()
     {
@@ -23,12 +31,12 @@ private slots:
         {
             Preferences preferences(dir.filePath("settings.ini"));
             QSignalSpy changed(&preferences, &Preferences::changed);
-            preferences.setScrollSpeed(6);
+            preferences.setScrollSpeed(1.5);
             QCOMPARE(changed.count(), 1);
-            preferences.setScrollSpeed(6);
+            preferences.setScrollSpeed(1.5);
             QCOMPARE(changed.count(), 1); // the same speed again is no change
         }
-        QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 6.0);
+        QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 1.5);
     }
     void theThreadColumnsWidthIsRemembered()
     {
@@ -108,9 +116,9 @@ private slots:
         QTemporaryDir dir;
         Preferences preferences(dir.filePath("settings.ini"));
         preferences.setScrollSpeed(0);
-        QCOMPARE(preferences.scrollSpeed(), 0.5);
+        QCOMPARE(preferences.scrollSpeed(), 0.25);
         preferences.setScrollSpeed(500);
-        QCOMPARE(preferences.scrollSpeed(), 20.0);
+        QCOMPARE(preferences.scrollSpeed(), 4.0);
     }
 };
 

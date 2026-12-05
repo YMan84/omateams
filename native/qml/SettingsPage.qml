@@ -47,12 +47,12 @@ GridLayout {
     }
     QQC2.Label { text: qsTr("Scroll speed:"); Layout.alignment: Qt.AlignRight }
     ThemedCombo {
-        // Times what the touchpad or the mouse wheel sends; Qt Quick's own is about a quarter of
-        // what the rest of the desktop does.
+        // A fine-tune on top of the browsers' scrolling (omawarp's decisions/touchpad-scrolling.md):
+        // × 1 scrolls as Chromium and Firefox do under the same Hyprland scroll_factor.
         objectName: "scrollSpeedCombo"
         Layout.fillWidth: true
-        readonly property var speeds: [1, 2, 3, 4, 5, 6, 8, 10]
-        model: speeds.map(s => "× " + s)
+        readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
+        model: speeds.map(s => s === 1 ? qsTr("× 1, as the browsers") : "× " + s)
         currentIndex: Math.max(0, speeds.indexOf(preferences.scrollSpeed))
         onActivated: index => preferences.scrollSpeed = speeds[index]
     }

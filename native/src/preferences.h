@@ -32,9 +32,12 @@ public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
     explicit Preferences(const QString &file = {}, QObject *parent = nullptr);
 
-    static constexpr double defaultScrollSpeed = 4.0;
+    // The scroll fine-tune omawarp's WheelScroll applies on top of the browsers' convention
+    // (omawarp's decisions/touchpad-scrolling.md): 1 scrolls as the browsers do. Kept as
+    // `scrollFactor`; the older `scrollSpeed`, a raw multiple of what Qt passed on, is not read.
+    static constexpr double defaultScrollSpeed = 1.0;
     double scrollSpeed() const { return m_scrollSpeed; }
-    // Kept within 0.5 to 20.
+    // Kept within 0.25 to 4.
     void setScrollSpeed(double speed);
     int threadWidth() const { return m_threadWidth; }
     void setThreadWidth(double width);
