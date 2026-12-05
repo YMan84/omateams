@@ -65,12 +65,12 @@ int main(int argc, char *argv[])
     // never land on it, and it never stands in for the operator's own window.
     QGuiApplication::setDesktopFileName(Showcase::active() ? QStringLiteral("omateams-showcase") : QStringLiteral("omateams"));
 
-    // `omateams --open-chat <id>` (the atom launcher's `ot`) opens that chat; a plain start (Super+T,
-    // the menu) shows the window. One window per user (omawarp's Instance, under omateams-<USER>):
-    // when one runs, it is handed the request and this start ends. Screenshots and demo mode stay a
-    // separate window on purpose.
+    // `omateams --open-chat <id>` (the atom launcher's `ot`, a message's card) opens that chat, and the
+    // cards' other buttons make the other requests (StartRequest); a plain start (Super+T, the menu)
+    // shows the window. One window per user (omawarp's Instance, under omateams-<USER>): when one
+    // runs, it is handed the request and this start ends. Screenshots and demo mode stay a separate
+    // window on purpose.
     const QStringList request = StartRequest::fromArguments(QCoreApplication::arguments());
-    const QString openChat = StartRequest::chatToOpen(request);
     const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1")
         || Showcase::active();
     if (!alone && Instance::handOver(request)) return 0;
@@ -91,7 +91,7 @@ int main(int argc, char *argv[])
     // the theme to the window's palette); QT_QUICK_CONTROLS_STYLE still overrides it.
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         QQuickStyle::setStyle(QStringLiteral("Basic"));
-    // The Omarchy theme, followed live, and the operator's preferences (the scroll speed).
+    // The Omarchy theme, followed live, and the operator's preferences.
     Theme theme(Showcase::themeDirectory()); // the live Omarchy theme, or the showcase's fixed one
     Preferences preferences;
 
@@ -109,7 +109,6 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
     engine.rootContext()->setContextProperty(QStringLiteral("preferences"), &preferences);
-    followScrollSpeed(engine, preferences); // the speed omawarp's WheelScroll scrolls at
     engine.rootContext()->setContextProperty(QStringLiteral("emojis"), &emojis);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));
@@ -119,8 +118,9 @@ int main(int argc, char *argv[])
     QObject::connect(&backend, &Backend::unreadCountChanged, &desktop, [&] { desktop.setUnreadCount(backend.unreadCount()); });
     // The organization's own emoji join the reaction picker.
     QObject::connect(&backend, &Backend::customEmojiFetched, &emojis, &EmojiCatalog::setCustomEmojiReply);
-    // Later starts hand their request to this window (omawarp's Instance): shown and raised, or the
-    // chat opened. The request is checked here, where it is acted on (StartRequest).
+    // Later starts hand their request to this window (omawarp's Instance): shown and raised, a chat
+    // opened, a card's button acted on. The request is checked here and in Backend::actOn, where it
+    // is acted on (StartRequest).
     auto *mainWindow = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     Instance instance;
     if (!alone) {
@@ -130,18 +130,14 @@ int main(int argc, char *argv[])
                 qInfo() << "another start: a request not understood, ignored";
                 return;
             }
-            const QString chat = StartRequest::chatToOpen(request);
-            if (chat.isEmpty()) {
-                qInfo() << "another start: show the window";
-            } else {
-                qInfo().noquote() << "another start: open chat" << chat;
-                emit backend.openConversationRequested(chat);
-            }
-            Hyprland::raise(mainWindow);
+            qInfo().noquote() << "another start:" << (request.isEmpty() ? QStringLiteral("show the window") : request.first());
+            if (backend.actOn(request)) Hyprland::raise(mainWindow);
         });
     }
-    // Started with --open-chat and no window running: that chat, once the window is up.
-    if (!openChat.isEmpty()) QTimer::singleShot(0, &backend, [&backend, openChat] { emit backend.openConversationRequested(openChat); });
+    // Started with a request and no window running (a card clicked after quitting): acted on once
+    // the window is up; a call's buttons then find no call ringing.
+    if (!request.isEmpty() && StartRequest::isUnderstood(request))
+        QTimer::singleShot(0, &backend, [&backend, request] { backend.actOn(request); });
     // Screenshot helper (demo mode): OMATEAMS_SCREENSHOT=<file.png> saves the window after
     // OMATEAMS_SCREENSHOT_DELAY seconds (default 20) and quits.
     if (qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") && !engine.rootObjects().isEmpty()) {

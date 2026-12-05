@@ -14,7 +14,6 @@ The contract: what OmaTeams is aiming at and what is left. What has been decided
 
 ## Open questions
 
-- Notification sounds: `omateams.notifyrc` points at KDE's Ocean sounds (`ocean-sound-theme`, an optional dependency), which Omarchy does not install, so notifications are silent without them. Install the theme, point the sounds at the freedesktop theme that is installed, or keep them silent.
 - Camera and screen sharing in a call with another person: Teams' Echo test call carried audio and a screen share out, but whether a colleague sees the screen and the camera is not confirmed (`calls-need-gstreamer-plugins`).
 - A channel's post order against Teams' own window: OmaTeams orders by the newest reply (`channel-post-order-by-activity`); worth one side-by-side look at a busy channel.
 

@@ -76,20 +76,50 @@ QQC2.ApplicationWindow {
     palette.dark: theme.faint
     palette.shadow: "black"
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts: OmaTeams' own here, the ones every window has from omawarp below
+    // (CommandPalette: Ctrl+P, F1 and Ctrl+? for the key list, Ctrl+W, Ctrl+Q; GoTo: Ctrl+G;
+    // NumberKeys: Ctrl+1 to Ctrl+9 for the tabs, Alt+1 to Alt+9 for the rows on screen). Keep `keys`'
+    // groups below in step with them.
     Shortcut { sequence: "Ctrl+K"; onActivated: root.focusSearch() }
     Shortcut { sequence: "Ctrl+N"; onActivated: if (backend.state === Backend.Connected) root.newChat() }
     Shortcut { sequence: "Ctrl+F"; enabled: root.signedIn && backend.currentConversationId !== ""; onActivated: chatPage.startSearch() }
-    Shortcut { sequence: "Ctrl+1"; onActivated: root.selectTab(0) }
-    Shortcut { sequence: "Ctrl+2"; onActivated: root.selectTab(1) }
-    Shortcut { sequence: "Ctrl+3"; onActivated: root.selectTab(2) }
-    Shortcut { sequence: "Ctrl+4"; onActivated: root.selectTab(3) }
-    Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
-    Shortcut { sequence: "Ctrl+P"; enabled: root.signedIn; onActivated: root.commandPalette() }
 
     // The command palette and Ctrl+G "Go to chat": omawarp's Picker, as OmaBraids' and omaci's. One card
-    // for both, over the window (it is an item filling it).
+    // for both, over the window (it is an item filling it), and the key list over it.
     Picker { id: picker; objectName: "picker"; z: 1000 }
+    Help { id: help; objectName: "help"; z: 1001 }
+    // omawarp's CommandPalette (its decisions/command-palette.md): the palette lists OmaTeams' commands
+    // (paletteCommands) and then every window's (Go to chat, the tabs, scrolling, the key list, close,
+    // quit); the key list shows the window's keys and OmaTeams' groups.
+    CommandPalette {
+        id: keys
+        picker: picker
+        help: help
+        goTo: goTo
+        numbers: numbers
+        title: qsTr("Run a command")
+        enabled: root.signedIn
+        commands: root.paletteCommands
+        leftKeys: [
+            { group: qsTr("Chats"), keys: [["Ctrl+K", qsTr("search chats and messages")], ["Ctrl+N", qsTr("new chat")],
+                                           ["Ctrl+F", qsTr("find in this chat")], ["Esc", qsTr("close the search")]] }
+        ]
+        rightKeys: [
+            { group: qsTr("Message box"), keys: [["Enter", qsTr("send")], ["Shift+Enter", qsTr("new line")],
+                                                 ["Ctrl+Shift+C", qsTr("code block")], ["Ctrl+V", qsTr("paste a picture as an attachment")],
+                                                 ["Tab", qsTr("the @mention offered")], ["Esc", qsTr("drop the attachments")]] },
+            { group: qsTr("Pictures"), keys: [["+ -", qsTr("zoom in and out")], ["0", qsTr("fit the window")], ["Esc", qsTr("close")]] }
+        ]
+    }
+    // omawarp's NumberKeys (its decisions/number-keys.md): Ctrl+1 to Ctrl+4 show the tabs, Alt+1 to
+    // Alt+9 open that row on screen of the list the sidebar shows.
+    NumberKeys {
+        id: numbers
+        tabs: ["chats", "teams", "calendar", "activity"]
+        enabled: root.signedIn
+        onTabPicked: (n) => root.selectTab(n - 1)
+        onItemPicked: (n) => { if (root.showList) conversations.pickRow(n, numbers) }
+    }
     // Ctrl+G is omawarp's GoTo (its decisions/go-to-list.md), off before signing in. Backend makes the
     // list on request (goToTargets in models.cpp): as it opens, and again whenever the chats or channels
     // change while it is open.
@@ -117,15 +147,14 @@ QQC2.ApplicationWindow {
     }
     FollowTargets { target: goTo.isOpen ? backend.conversations : null }
     FollowTargets { target: goTo.isOpen ? backend.channels : null }
-    // Every command the window has, with its key (written as GoTo's entry and the other apps' palettes
-    // write them, "ctrl+n"): what is offered depends on the moment (connected, a chat open, a call on),
-    // and what does not apply is left out.
+    // OmaTeams' own commands, with their keys (written as omawarp's palette writes them, "ctrl+n"),
+    // asked each time the palette opens: what is offered depends on the moment (connected, a chat open,
+    // a call on), and what does not apply is left out. CommandPalette adds every window's after them.
     function paletteCommands() {
         const connected = backend.state === Backend.Connected
         const chatOpen = backend.currentConversationId !== ""
         const list = []
         const add = (name, glyph, key, run, when) => { if (when === undefined || when) list.push({ name: name, glyph: glyph, key: key, run: run }) }
-        list.push(goTo.paletteEntry)
         add(qsTr("New chat"), "new-chat", "ctrl+n", () => root.newChat(), connected)
         add(qsTr("Search chats and messages"), "search", "ctrl+k", () => root.focusSearch())
         add(qsTr("Find in this chat"), "search", "ctrl+f", () => chatPage.startSearch(), chatOpen)
@@ -135,10 +164,6 @@ QQC2.ApplicationWindow {
             () => backend.setKeepFullHistory(!backend.keepFullHistory), chatOpen)
         add(qsTr("Rename chat…"), "edit", "", () => root.renameChat(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
         add(qsTr("Leave chat"), "leave", "", () => root.confirmLeave(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
-        add(qsTr("Show chats"), "chats", "ctrl+1", () => root.selectTab(0))
-        add(qsTr("Show teams"), "teams", "ctrl+2", () => root.selectTab(1))
-        add(qsTr("Show calendar"), "calendar", "ctrl+3", () => root.selectTab(2))
-        add(qsTr("Show activity"), "bell", "ctrl+4", () => root.selectTab(3))
         add(qsTr("Mark all activity read"), "check", "", () => backend.markActivityRead(), backend.activityUnread > 0)
         add(backend.unreadOnly ? qsTr("Show all chats") : qsTr("Show unread chats only"), "filter", "", () => { backend.unreadOnly = !backend.unreadOnly })
         add(qsTr("New meeting…"), "calendar", "", () => root.newMeeting(), connected)
@@ -151,12 +176,7 @@ QQC2.ApplicationWindow {
         add(desktop.startAtLogin ? qsTr("Don't start at login") : qsTr("Start at login"), "power", "", () => { desktop.startAtLogin = !desktop.startAtLogin })
         add(qsTr("Test call"), "call", "", () => backend.startNativeTestCall(), !backend.nativeCallActive)
         add(qsTr("Sign out"), "sign-out", "", () => backend.logout())
-        add(qsTr("Quit"), "power", "ctrl+q", () => Qt.quit())
         return list
-    }
-    function commandPalette() {
-        picker.open(qsTr("Run a command"), paletteCommands().map(c => ({ name: c.name, glyph: c.glyph, key: c.key, run: c.run })),
-                    item => item.run())
     }
 
     // The cached chat list shows from the start, while the app connects; the login page only

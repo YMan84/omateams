@@ -16,3 +16,7 @@ omawarp is the master of the operator's apps: where it has a piece, the apps use
 OmaTeams keeps what is its own: the Status submenu, drawing the presence and unread chats into the icon, the Unity `LauncherEntry` badge, moving autostart entries of its earlier ids, and, for now and with the operator's agreement, its `OMATEAMS_SCREENSHOT` variables and showcase scripts instead of omawarp's launch options. `context/desktop-integration.md` has the details.
 
 Rejected: keeping OmaTeams' own copies beside omawarp's (two of everything, drifting apart, which is what omawarp was made to end).
+
+## Amended 2026-12-05
+
+The notifications (omawarp's `HelperSender` and the notification sound, `notification-cards`) and the keys every window has (`CommandPalette`, `Help`, `GoTo`, `NumberKeys`, `command-palette-and-go-to`, amended) are omawarp's too.

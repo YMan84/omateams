@@ -1,5 +1,8 @@
 // The settings page (qml/SettingsPage.qml) in a QML engine with a stand-in backend: each list
-// starts with the system default, shows the stored choice, and choosing writes it.
+// starts with the system default, shows the stored choice, and choosing writes it; the scroll speed
+// is omawarp's Scrolling, a speed the palette set between the presets showing as itself; the
+// notification sound is omawarp's SoundSetting. omawarp keeps both in a settings file under the
+// test's own config folder.
 #include <QGuiApplication>
 #include <QQmlComponent>
 #include <QQmlContext>
@@ -7,10 +10,12 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QQuickStyle>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QtTest>
 
 #include "preferences.h"
+#include "scrolling.h"
 #include "theme.h"
 
 class BackendStub : public QObject
@@ -52,6 +57,7 @@ private slots:
     void initTestCase()
     {
         QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
+        qputenv("XDG_CONFIG_HOME", QFile::encodeName(themeDir.filePath("config")));
         engine.rootContext()->setContextProperty("backend", &backend);
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("preferences", &preferences);
@@ -133,6 +139,40 @@ private slots:
         preferences.setShowOwnAvatar(false);
         QCOMPARE(style->property("currentIndex").toInt(), 0);
         QCOMPARE(mine->property("currentIndex").toInt(), 1);
+    }
+
+    void theScrollSpeedIsOmawarpsAndShowsASpeedThePaletteSet()
+    {
+        auto *scrolling = engine.singletonInstance<Scrolling *>("Omawarp", "Scrolling");
+        QVERIFY(scrolling);
+        QVERIFY(Scrolling::file().startsWith(themeDir.path())); // the test's folder, never the real one
+        scrolling->setSpeed(1);
+        open();
+        QObject *speed = combo("scrollSpeedCombo");
+        QCOMPARE(speed->property("count").toInt(), 7);
+        QCOMPARE(speed->property("currentIndex").toInt(), 2); // × 1, as the browsers
+        QVERIFY(QMetaObject::invokeMethod(speed, "activated", Q_ARG(int, 4)));
+        QCOMPARE(scrolling->speed(), 1.5);
+        // "Scroll faster" in the palette: a speed between the presets, shown as itself.
+        scrolling->step(1);
+        QCOMPARE(scrolling->speed(), 1.88);
+        QCOMPARE(speed->property("count").toInt(), 8);
+        QCOMPARE(speed->property("currentText").toString(), QStringLiteral("× 1.88"));
+        scrolling->setSpeed(1);
+        QCOMPARE(speed->property("count").toInt(), 7);
+    }
+
+    void theNotificationSoundIsChosenHere()
+    {
+        open();
+        QObject *choice = page->findChild<QObject *>("soundChoice");
+        QVERIFY(choice);
+        QCOMPARE(choice->property("text").toString(), QStringLiteral("Default"));
+        QVERIFY(QMetaObject::invokeMethod(page->findChild<QObject *>("soundNone"), "clicked"));
+        QTRY_COMPARE(choice->property("text").toString(), QStringLiteral("None"));
+        QCOMPARE(QSettings(Scrolling::file(), QSettings::IniFormat).value("notificationSound").toString(), QStringLiteral("none"));
+        QVERIFY(QMetaObject::invokeMethod(page->findChild<QObject *>("soundDefault"), "clicked"));
+        QTRY_COMPARE(choice->property("text").toString(), QStringLiteral("Default"));
     }
 
     void choosingADeviceWritesTheChoice()

@@ -15,3 +15,6 @@ Rejected: a D-Bus single instance (the freedesktop Application interface): stand
 
 The socket and the hand-over are omawarp's `Instance` now (omawarp's `decisions/one-window-per-user.md`), and OmaTeams' own `native/src/instance.*` is gone. A request is a list of lines: empty to show the window, `{"open-chat", <id>}` to open a chat; the window checks it where it acts on it (`native/src/startrequest.*`: only a Teams conversation id opens a chat, anything else is ignored). The socket is still `omateams-<USER>`, from the application name. Raising is omawarp's `Hyprland::raise`, which asks Hyprland over its socket to focus this process's window by pid, with no `hyprctl` (`desktop-pieces-from-omawarp`).
 
+## Amended again 2026-12-05
+
+The notification cards' clicks and buttons are requests too (`notification-cards`): `{kind, value}` for `open-chat`, `open-activity`, `answer-call`, `decline-call`, `open-download`, `show-download`, `join-meeting` and `open-meeting-chat`, from `omateams --<kind> <value>`. `StartRequest` checks each value's shape by kind and `Backend::actOn` acts on it, saying whether the window comes up: a declined call and an opened download leave it where it is.

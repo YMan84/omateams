@@ -26,6 +26,7 @@
 #include "chatparser.h"
 #include "models.h"
 #include "preferences.h"
+#include "scrolling.h"
 #include "theme.h"
 
 namespace {
@@ -223,6 +224,8 @@ class WindowTest : public QObject
 private slots:
     void initTestCase()
     {
+        // omawarp's settings (the scroll speed, the notification sound) in a folder of the test's own.
+        qputenv("XDG_CONFIG_HOME", QFile::encodeName(files.filePath("config")));
         qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
         qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
         writeColors(themeDir.path(), kDark);
@@ -269,7 +272,6 @@ private slots:
         preferences->setPresenceStyle("ring");
         preferences->setShowOwnAvatar(true);
         engine->rootContext()->setContextProperty("preferences", preferences);
-        followScrollSpeed(*engine, *preferences);
         emojis = new EmojiCatalog(files.filePath("settings.ini"), {}, this);
         engine->rootContext()->setContextProperty("emojis", emojis);
         // Main.qml shows itself as it loads, at its starting size; the size here comes after, as the
@@ -528,7 +530,7 @@ private slots:
         auto *list = qobject_cast<QQuickItem *>(component.create(engine->rootContext()));
         QVERIFY2(list, qPrintable(component.errorString()));
         list->setParentItem(window->contentItem());
-        preferences->setScrollSpeed(1);
+        engine->singletonInstance<Scrolling *>("Omawarp", "Scrolling")->setSpeed(1);
         const auto wheel = [&](int notches) {
             const QPointF at(150, 100);
             QWheelEvent event(at, window->mapToGlobal(at), QPoint(), QPoint(0, 120 * notches), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
@@ -1840,8 +1842,8 @@ private slots:
     void ctrlPOpensTheCommandPaletteAndCtrlGGoesToAChat()
     {
         // As OmaBraids' and omaci's: one list to type into, narrowed to what holds every word typed;
-        // Up and Down move, Enter picks, Esc closes. Ctrl+P lists the commands with their keys, Ctrl+G
-        // the chats and channels.
+        // Up and Down move, Enter picks, Esc closes. Ctrl+P lists OmaTeams' commands with their keys,
+        // then every window's (omawarp's CommandPalette); Ctrl+G the chats and channels.
         selectChat("19:falcon@thread.v2", "Project Falcon");
         QObject *picker = window->findChild<QObject *>("picker");
         QVERIFY(picker);
@@ -1854,9 +1856,21 @@ private slots:
             for (const QVariant &v : picker->property("shown").toList()) names << v.toMap().value("name").toString();
             return names;
         };
-        QVERIFY(shownNames().contains(QStringLiteral("Go to chat")));
+        const auto keyOf = [picker](const QString &name) {
+            for (const QVariant &v : picker->property("shown").toList())
+                if (v.toMap().value("name").toString() == name) return v.toMap().value("key").toString();
+            return QStringLiteral("(none)");
+        };
         QVERIFY(shownNames().contains(QStringLiteral("Find in this chat"))); // a chat is open
-        QCOMPARE(picker->property("shown").toList().first().toMap().value("key").toString(), QStringLiteral("ctrl+g")); // GoTo's entry
+        QCOMPARE(shownNames().first(), QStringLiteral("New chat")); // OmaTeams' own first
+        QCOMPARE(keyOf(QStringLiteral("Go to chat")), QStringLiteral("ctrl+g")); // then every window's
+        QCOMPARE(keyOf(QStringLiteral("Sidebar: chats")), QStringLiteral("ctrl+1"));
+        QCOMPARE(keyOf(QStringLiteral("Sidebar: activity")), QStringLiteral("ctrl+4"));
+        QVERIFY(shownNames().contains(QStringLiteral("Scroll faster")));
+        QCOMPARE(keyOf(QStringLiteral("Show the keys")), QStringLiteral("f1"));
+        QCOMPARE(keyOf(QStringLiteral("Close the window")), QStringLiteral("ctrl+w"));
+        QCOMPARE(shownNames().last(), QStringLiteral("Quit"));
+        QCOMPARE(shownNames().count(QStringLiteral("Quit")), 1); // not OmaTeams' own as well
         screenshot("command-palette");
         OmawarpTest::typeInto(window, "stat busy");
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Set status: Busy")}));
@@ -1900,6 +1914,56 @@ private slots:
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY(!picker->property("visible").toBool());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+    }
+
+    void f1AndCtrlQuestionShowTheKeysAndEscClosesThem()
+    {
+        // omawarp's key list (Help), filled by CommandPalette: the window's group, then OmaTeams'.
+        QObject *help = window->findChild<QObject *>("help");
+        QVERIFY(help);
+        QTest::keyClick(window, Qt::Key_F1);
+        QTRY_VERIFY(help->property("visible").toBool());
+        const auto groups = [help](const char *side) {
+            QStringList names;
+            for (const QVariant &g : help->property(side).toList()) names << g.toMap().value("group").toString();
+            return names;
+        };
+        QCOMPARE(groups("leftKeys"), QStringList({QStringLiteral("Window"), QStringLiteral("Chats")}));
+        QCOMPARE(groups("rightKeys"), QStringList({QStringLiteral("Message box"), QStringLiteral("Pictures")}));
+        screenshot("key-list");
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!help->property("visible").toBool());
+        QTest::keyClick(window, Qt::Key_Slash, Qt::ControlModifier | Qt::ShiftModifier); // Ctrl+?
+        QTRY_VERIFY(help->property("visible").toBool());
+        QTest::keyClick(window, Qt::Key_F1); // the same key closes it
+        QTRY_VERIFY(!help->property("visible").toBool());
+    }
+
+    void ctrlNumberShowsATabAndAltNumberOpensThatRowOnScreen()
+    {
+        // omawarp's NumberKeys: Ctrl+1 to Ctrl+4 the tabs, Alt+1 to Alt+9 the rows of the list shown,
+        // counted from the top of the screen.
+        QTest::keyClick(window, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item("conversations")->property("teamsView").toBool());
+        QTest::keyClick(window, Qt::Key_4, Qt::ControlModifier);
+        QTRY_VERIFY(item("conversations")->property("activityView").toBool());
+        QTest::keyClick(window, Qt::Key_1, Qt::ControlModifier);
+        QTRY_VERIFY(item("conversations")->property("chatsView").toBool());
+        QQuickItem *list = item("chatList");
+        QMetaObject::invokeMethod(list, "positionViewAtBeginning");
+        QQuickItem *second = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, second), Q_ARG(int, 1)) && second);
+        const QString id = second->property("id").toString();
+        QVERIFY(!id.isEmpty());
+        backend->setProperty("calls", QVariantList());
+        QTest::keyClick(window, Qt::Key_2, Qt::AltModifier);
+        QTRY_VERIFY(backend->property("calls").toStringList().contains("select:" + id));
+        // A number past the rows on screen does nothing.
+        backend->setProperty("calls", QVariantList());
+        QTest::keyClick(window, Qt::Key_9, Qt::AltModifier);
+        QTest::qWait(50);
+        QVERIFY(backend->property("calls").toStringList().filter("select:").isEmpty());
         selectChat("19:falcon@thread.v2", "Project Falcon");
     }
 
@@ -2010,13 +2074,15 @@ private slots:
         QTRY_VERIFY(shown("login"));
         QVERIFY(!shown("conversations"));
         screenshot("dark-login");
-        // Nothing to go to or run before signing in: Ctrl+G and Ctrl+P do nothing.
+        // Nothing to go to or run before signing in: Ctrl+G, Ctrl+P and the key list do nothing.
         QObject *picker = window->findChild<QObject *>("picker");
         QVERIFY(picker);
         QTest::keyClick(window, Qt::Key_G, Qt::ControlModifier);
         QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_F1);
         QTest::qWait(50);
         QVERIFY(!picker->property("visible").toBool());
+        QVERIFY(!item("help")->isVisible());
         backend->setProperty("loginPageShown", false);
         backend->setProperty("state", 4);
         QTRY_VERIFY(shown("conversations"));

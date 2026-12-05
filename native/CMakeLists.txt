@@ -16,8 +16,6 @@ pkg_check_modules(GST REQUIRED IMPORTED_TARGET gstreamer-1.0 gstreamer-webrtc-1.
 find_package(ZLIB REQUIRED)
 # Refresh token storage in KWallet / Secret Service.
 find_package(Qt6Keychain REQUIRED)
-# Desktop notifications for new messages.
-find_package(KF6Notifications REQUIRED)
 # Idle detection for the "Away" presence: keyboard and mouse input on the whole desktop.
 find_package(KF6IdleTime REQUIRED)
 
@@ -43,6 +41,8 @@ add_library(omateams_core STATIC
     src/chatrows.h
     src/startrequest.cpp
     src/startrequest.h
+    src/notifier.cpp
+    src/notifier.h
     src/connection.cpp
     src/connection.h
     src/content.cpp
@@ -111,7 +111,6 @@ target_link_libraries(omateams_core PUBLIC
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::WebSockets Qt6::Multimedia Qt6::Sql
     ZLIB::ZLIB
     Qt6Keychain::Qt6Keychain
-    KF6::Notifications
     KF6::IdleTime
     PkgConfig::GST
     Qt6::DBus
@@ -193,7 +192,6 @@ endif()
 configure_file(data/omateams.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/omateams.desktop @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/omateams.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/omateams.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES data/omateams.notifyrc DESTINATION ${CMAKE_INSTALL_DATADIR}/knotifications6)
 
 # Media pipeline check without a call (not built by default): cmake --build native/build --target omateams-offer-test
 add_executable(omateams-offer-test EXCLUDE_FROM_ALL tests/offer_dump.cpp)

@@ -18,3 +18,7 @@ This is a first version to try. The palette's commands are a list in `Main.qml` 
 ## Amended 2026-12-05
 
 Ctrl+G is omawarp's `GoTo` (omawarp's `decisions/go-to-list.md`), as in the operator's other apps: it owns the key (off before signing in), opens "Go to chat" in the same `Picker`, keeps the open list in step with the chats and channels, and gives the palette its entry. `Main.qml`'s own Ctrl+G `Shortcut`, `goToChat()` and hand-made palette line went. The palette's keys are written in lower case ("ctrl+n"), as GoTo's entry and the other apps' palettes write them.
+
+## Amended again 2026-12-05
+
+The palette, the key list, Ctrl+W, Ctrl+Q and the number keys are omawarp's too (its `decisions/command-palette.md` and `decisions/number-keys.md`). `CommandPalette` lists OmaTeams' commands (`paletteCommands`, without Go to chat, the tabs and Quit) and then every window's; F1 and Ctrl+? show omawarp's `Help`, the first key list OmaTeams has, with the window's group and OmaTeams' groups (Chats; Message box, Pictures); `NumberKeys` shows the tabs on Ctrl+1 to Ctrl+4 and opens the row at that place on screen of the list shown on Alt+1 to Alt+9. All of them, but Ctrl+W and Ctrl+Q, work only once signed in. OmaTeams' own Ctrl+P, Ctrl+Q and Ctrl+1 to Ctrl+4 `Shortcut`s and `commandPalette()` went. The short notice under the chat's title stays as it is rather than omawarp's `StatusLine`: it is a sentence under the title for six seconds, which `StatusLine` beside the header's buttons would cut short.

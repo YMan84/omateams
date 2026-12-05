@@ -9,10 +9,6 @@
 class Preferences : public QObject
 {
     Q_OBJECT
-    // How far a scroll moves a list, as a multiple of what the system sends. Qt Quick passes a
-    // touchpad's movement on one to one, as the compositor scaled it; GTK apps and browsers multiply it
-    // by their own factor, so one to one feels several times slower than the rest of the desktop.
-    Q_PROPERTY(double scrollSpeed READ scrollSpeed WRITE setScrollSpeed NOTIFY changed)
     // The thread column's width as last dragged, in pixels; 0 when never dragged (the window's default).
     Q_PROPERTY(int threadWidth READ threadWidth WRITE setThreadWidth NOTIFY changed)
     // The conversation and channel thread open when the app was last used, reopened at start-up.
@@ -32,13 +28,6 @@ public:
     // With a file given, that ini file is used instead of the app's settings (the tests).
     explicit Preferences(const QString &file = {}, QObject *parent = nullptr);
 
-    // The scroll fine-tune omawarp's WheelScroll applies on top of the browsers' convention
-    // (omawarp's decisions/touchpad-scrolling.md): 1 scrolls as the browsers do. Kept as
-    // `scrollFactor`; the older `scrollSpeed`, a raw multiple of what Qt passed on, is not read.
-    static constexpr double defaultScrollSpeed = 1.0;
-    double scrollSpeed() const { return m_scrollSpeed; }
-    // Kept within 0.25 to 4.
-    void setScrollSpeed(double speed);
     int threadWidth() const { return m_threadWidth; }
     void setThreadWidth(double width);
     QString lastConversation() const { return m_lastConversation; }
@@ -59,7 +48,6 @@ signals:
 
 private:
     QString m_file;
-    double m_scrollSpeed = defaultScrollSpeed;
     int m_threadWidth = 0;
     QString m_lastConversation;
     QString m_lastThread;
@@ -67,9 +55,4 @@ private:
     bool m_showOwnAvatar = false;
     QString m_agentCommand;
 };
-
-class QQmlEngine;
-// Makes omawarp's Scrolling (the speed its WheelScroll scrolls at, a singleton of the engine) follow
-// scrollSpeed: set now and on every change. The Settings page keeps editing scrollSpeed here.
-void followScrollSpeed(QQmlEngine &engine, const Preferences &preferences);
 

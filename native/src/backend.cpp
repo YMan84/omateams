@@ -9,6 +9,7 @@
 #include "demo.h"
 #include "mediadevices.h"
 #include "statecache.h"
+#include "startrequest.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -41,7 +42,6 @@
 #include <QTimer>
 #include <QVideoSink>
 #include <KIdleTime>
-#include <KNotification>
 #include <unistd.h>
 #include <algorithm>
 
@@ -236,22 +236,19 @@ Backend::Backend(QObject *parent) : QObject(parent)
         // Native ringing: attach to the call, play the ringtone, offer answer/decline.
         m_nativeCall.incoming({m_client.tokens().skypeToken, selfMri(), m_selfDisplayName, m_trouter.endpointId(), m_trouter.surl()}, notification);
         if (!m_nativeCall.isIncoming()) return;
-        auto *n = new KNotification(QStringLiteral("incomingCall"), KNotification::Persistent);
-        n->setComponentName(QStringLiteral("omateams"));
-        m_ringNotification = n;
-        n->setTitle(tr("Incoming call"));
-        n->setText(tr("%1 is calling you").arg(who.isEmpty() ? tr("Someone") : who.toHtmlEscaped()));
-        n->setIconName(QStringLiteral("phone"));
-        setNotificationPicture(n, mri);
-        n->setUrgency(KNotification::CriticalUrgency);
-        KNotificationAction *answer = n->addDefaultAction(tr("Answer"));
-        connect(answer, &KNotificationAction::activated, this, [this] { m_nativeCall.accept(); });
-        KNotificationAction *decline = n->addAction(tr("Decline"));
-        connect(decline, &KNotificationAction::activated, this, [this] { m_nativeCall.reject(); });
-        n->sendEvent();
+        m_declinedHere = false;
+        m_notifier.ringing(who, m_nativeCall.callId());
     });
     connect(&m_nativeCall, &NativeCall::incomingChanged, this, [this] {
-        if (!m_nativeCall.isIncoming() && m_ringNotification) m_ringNotification->close();
+        if (!m_nativeCall.isIncoming()) {
+            // Answered (the call goes on) or declined here: the card goes. Otherwise it was missed,
+            // and its card opens the call's chat, or the one with the caller.
+            QString chat = m_nativeCall.threadId();
+            if (chat.isEmpty())
+                for (const ConversationItem &c : m_conversations.items())
+                    if (c.type == QLatin1String("oneToOne") && c.peerMri == m_nativeCall.peerMri()) { chat = c.id; break; }
+            m_notifier.stoppedRinging(m_nativeCall.isActive() || m_declinedHere, m_nativeCall.peerName(), chat);
+        }
         emit nativeCallChanged();
     });
     connect(&m_trouter, &Trouter::connectedChanged, this, [this] { emit realtimeChanged(); scheduleSync(); });
@@ -1039,20 +1036,10 @@ void Backend::sync()
 
 void Backend::notifyNewMessage(const ConversationItem &conv)
 {
-    // Our own events (data/omateams.notifyrc): popup and sound, user-configurable.
     const bool mention = conv.title.contains(QStringLiteral(" › ")); // channel mention (see handleConversations)
     if (conv.muted || doNotDisturb()) { qInfo() << "notify: skipped (muted or do not disturb)" << conv.title; return; }
     qInfo() << "notify:" << (mention ? "mention" : "message") << "from" << conv.title;
-    auto *n = new KNotification(mention ? QStringLiteral("mention") : QStringLiteral("newMessage"), KNotification::CloseOnTimeout);
-    n->setComponentName(QStringLiteral("omateams"));
-    n->setTitle(conv.title);
-    n->setText(conv.preview.toHtmlEscaped());
-    n->setIconName(QStringLiteral("im-user"));
-    setNotificationPicture(n, !conv.peerMri.isEmpty() ? conv.peerMri : conv.lastFromMri);
-    const QString id = conv.id;
-    KNotificationAction *open = n->addDefaultAction(tr("Open"));
-    connect(open, &KNotificationAction::activated, this, [this, id] { emit openConversationRequested(id); });
-    n->sendEvent();
+    m_notifier.message(conv.title, conv.preview, conv.id, mention);
 }
 
 void Backend::loadPeople()
@@ -1537,17 +1524,75 @@ QString freeDownloadPath(const QString &fileName)
 
 void Backend::notifyDownloaded(const QString &path)
 {
-    auto *n = new KNotification(QStringLiteral("downloadDone"), KNotification::CloseOnTimeout);
-    n->setComponentName(QStringLiteral("omateams"));
-    n->setTitle(tr("Download finished"));
-    n->setText(QFileInfo(path).fileName().toHtmlEscaped());
-    n->setIconName(QStringLiteral("document-save"));
-    KNotificationAction *open = n->addAction(tr("Open"));
-    connect(open, &KNotificationAction::activated, this, [path] { QDesktopServices::openUrl(QUrl::fromLocalFile(path)); });
-    KNotificationAction *folder = n->addAction(tr("Show in folder"));
-    connect(folder, &KNotificationAction::activated, this,
-            [path] { QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath())); });
-    n->sendEvent();
+    m_notifier.download(path);
+}
+
+void Backend::openDownload(const QString &path, bool folder)
+{
+    // Only a file that is in the Downloads folder: the path comes back from a card's button.
+    const QFileInfo file(path);
+    const QString downloads = QFileInfo(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).canonicalFilePath();
+    const QString canonical = file.canonicalFilePath();
+    if (downloads.isEmpty() || canonical.isEmpty() || !file.isFile() || !canonical.startsWith(downloads + QLatin1Char('/'))) {
+        qInfo() << "download card: not a file in the Downloads folder, ignored";
+        return;
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(folder ? QFileInfo(canonical).absolutePath() : canonical));
+}
+
+bool Backend::actOn(const QStringList &request)
+{
+    using StartRequest::valueOf;
+    if (const QString chat = valueOf(request, QStringLiteral("open-chat")); !chat.isEmpty()) {
+        emit openConversationRequested(chat);
+        return true;
+    }
+    if (const QString entry = valueOf(request, QStringLiteral("open-activity")); !entry.isEmpty()) {
+        const auto found = std::find_if(m_allActivity.cbegin(), m_allActivity.cend(), [&entry](const ActivityItem &it) { return it.id == entry; });
+        if (found != m_allActivity.cend() && !found->threadId.isEmpty()) emit openConversationRequested(found->threadId); // the window on the chat
+        openActivityItem(entry); // at the message, and read in the Activity tab too
+        return true;
+    }
+    const QString answer = valueOf(request, QStringLiteral("answer-call")), decline = valueOf(request, QStringLiteral("decline-call"));
+    if (!answer.isEmpty() || !decline.isEmpty()) {
+        // Only the call that rings now: a card left from an earlier call does nothing.
+        if (!m_nativeCall.isIncoming() || m_nativeCall.callId() != (answer.isEmpty() ? decline : answer)) {
+            qInfo() << "call card: not the ringing call, ignored";
+            return false;
+        }
+        if (!answer.isEmpty()) {
+            acceptNativeCall();
+            return true;
+        }
+        rejectNativeCall();
+        return false;
+    }
+    if (const QString file = valueOf(request, QStringLiteral("open-download")); !file.isEmpty()) {
+        openDownload(file, false);
+        return false;
+    }
+    if (const QString file = valueOf(request, QStringLiteral("show-download")); !file.isEmpty()) {
+        openDownload(file, true);
+        return false;
+    }
+    const QString join = valueOf(request, QStringLiteral("join-meeting")), chat = valueOf(request, QStringLiteral("open-meeting-chat"));
+    if (!join.isEmpty() || !chat.isEmpty()) {
+        const QString id = join.isEmpty() ? chat : join;
+        const auto &events = m_calendar.items();
+        const auto found = std::find_if(events.cbegin(), events.cend(), [&id](const CalendarEvent &ev) { return ev.id == id; });
+        if (found == events.cend()) {
+            qInfo() << "reminder card: the meeting is not in the calendar, the window only";
+            return true;
+        }
+        if (!join.isEmpty() && !found->joinUrl.isEmpty()) {
+            joinMeeting(found->joinUrl);
+        } else if (!chat.isEmpty() && !found->chatId.isEmpty()) {
+            selectConversation(found->chatId, found->subject);
+            emit openConversationRequested(found->chatId);
+        }
+        return true;
+    }
+    return true; // a plain start: the window
 }
 
 void Backend::downloadFile(const QVariantMap &file)
@@ -1664,14 +1709,6 @@ void Backend::startNativeCall()
                            members, conv->id, conv->title);
 }
 
-void Backend::setNotificationPicture(KNotification *n, const QString &mri)
-{
-    const QString local = m_avatars.urlFor(mri);
-    if (local.isEmpty()) return;
-    const QPixmap picture(QUrl(local).toLocalFile());
-    if (!picture.isNull()) n->setPixmap(picture.scaled(128, 128, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-}
-
 QVariantList Backend::currentMembers() const
 {
     QVariantList list;
@@ -1786,20 +1823,7 @@ void Backend::handleActivity(const QJsonArray &arr)
         if (m_knownActivity.contains(it.id)) continue;
         m_knownActivity.insert(it.id);
         if (!m_activityLoaded || it.read || doNotDisturb()) continue;
-        auto *n = new KNotification(QStringLiteral("activity"), KNotification::CloseOnTimeout);
-        n->setComponentName(QStringLiteral("omateams"));
-        n->setTitle(it.who + QLatin1Char(' ') + it.text + (it.where.isEmpty() ? QString() : QStringLiteral(" · ") + it.where));
-        n->setText(it.preview.toHtmlEscaped());
-        n->setIconName(QStringLiteral("notifications"));
-        setNotificationPicture(n, it.whoMri);
-        const QString thread = it.threadId;
-        const QString entry = it.id;
-        KNotificationAction *open = n->addDefaultAction(tr("Open"));
-        connect(open, &KNotificationAction::activated, this, [this, thread, entry] {
-            if (!thread.isEmpty()) emit openConversationRequested(thread); // the window comes up on the chat
-            openActivityItem(entry); // at the message, and read in the Activity tab too
-        });
-        n->sendEvent();
+        m_notifier.activity(it);
     }
     m_activityLoaded = true;
     m_allActivity = items;
@@ -2054,26 +2078,12 @@ void Backend::scheduleReminders(const QVector<CalendarEvent> &events)
         const qint64 msecs = reminderDelayMsecs(ev, now, kMinutesBefore);
         if (msecs < 0) continue;
         m_reminded.insert(ev.id);
-        const QString subject = ev.subject, joinUrl = ev.joinUrl, chatId = ev.chatId;
+        const QString id = ev.id, subject = ev.subject;
+        const bool canJoin = !ev.joinUrl.isEmpty(), hasChat = !ev.chatId.isEmpty();
         const QString when = QLocale().toString(ev.start.toLocalTime().time(), QLocale::ShortFormat);
-        QTimer::singleShot(std::chrono::milliseconds(msecs), this, [this, subject, joinUrl, chatId, when] {
-            auto *n = new KNotification(QStringLiteral("reminder"), KNotification::Persistent);
-            n->setComponentName(QStringLiteral("omateams"));
-            n->setTitle(tr("In %1 minutes: %2").arg(kMinutesBefore).arg(subject.isEmpty() ? tr("meeting") : subject));
-            n->setText(tr("Starts at %1").arg(when));
-            n->setIconName(QStringLiteral("view-calendar"));
-            if (!joinUrl.isEmpty()) {
-                KNotificationAction *join = n->addDefaultAction(tr("Join"));
-                connect(join, &KNotificationAction::activated, this, [this, joinUrl] { joinMeeting(joinUrl); });
-            }
-            if (!chatId.isEmpty()) {
-                KNotificationAction *chat = n->addAction(tr("Open chat"));
-                connect(chat, &KNotificationAction::activated, this, [this, chatId, subject] {
-                    selectConversation(chatId, subject);
-                    emit openConversationRequested(chatId);
-                });
-            }
-            n->sendEvent();
+        // Join and Open chat find the meeting by its id (actOn).
+        QTimer::singleShot(std::chrono::milliseconds(msecs), this, [this, id, subject, when, canJoin, hasChat] {
+            m_notifier.reminder(id, subject, when, kMinutesBefore, canJoin, hasChat);
         });
     }
 }

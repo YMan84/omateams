@@ -38,6 +38,8 @@ public:
     void accept();
     void reject();
     bool isIncoming() const { return m_incoming; }
+    // This call's own id (made here, a UUID), which the incoming call's card buttons carry.
+    QString callId() const { return m_agentId; }
     // The chat thread of the call (a chat, a group or a meeting); empty for the test call and
     // for an incoming call, whose chat is found from the caller.
     QString threadId() const { return m_threadId; }

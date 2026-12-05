@@ -1,5 +1,6 @@
 #include "nativecall.h"
 #include "calljson.h"
+#include "notifications.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -19,7 +20,6 @@ constexpr auto kConversationService = "https://api.flightproxy.teams.microsoft.c
 constexpr auto kTrap = "https://teams.microsoft.com/trap/tokens";
 // Teams' test-call bot (the one Teams web adds to "UserInitiatedTestCall" conversations).
 constexpr auto kTestBotMri = "28:cf28171e-fcfd-47e4-a1d6-79460b0b3ca0";
-constexpr auto kRingtone = "/usr/share/sounds/ocean/stereo/phone-incoming-call.oga";
 constexpr auto kRingback = "/usr/share/sounds/freedesktop/stereo/phone-outgoing-calling.oga";
 // Short cues: the call is connected (the ringing stops and someone can be heard), and it ended.
 constexpr auto kConnectedCue = "/usr/share/sounds/freedesktop/stereo/service-login.oga";
@@ -398,7 +398,9 @@ void NativeCall::incoming(const Identity &identity, const QJsonObject &notificat
     emit activeChanged();
     emit incomingChanged();
     setState(tr("Incoming call from %1").arg(m_calleeName));
-    m_tone.play(QString::fromLatin1(kRingtone));
+    // The ringtone is OmaTeams' own sound, not a notification's: the desktop's theme file for it.
+    if (const QString ringtone = HelperSender::soundFile(QStringLiteral("phone-incoming-call")); !ringtone.isEmpty())
+        m_tone.play(ringtone);
 
     // Teams web: GX() -> attach, with the conversation "join" as an additional action.
     QJsonObject conversationLinks;

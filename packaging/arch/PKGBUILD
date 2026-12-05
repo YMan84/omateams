@@ -8,7 +8,7 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/andreacimino/kollega"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'qt6-declarative' 'qt6-websockets' 'qt6-multimedia' 'qt6-webengine' 'qtkeychain-qt6'
-         'knotifications' 'kidletime'
+         'kidletime'
          'gstreamer' 'gst-plugins-base-libs' 'gst-plugins-bad-libs' 'zlib' 'hicolor-icon-theme')
 # The plugins calls need at run time. Optional: on a machine whose installed GStreamer and PipeWire are
 # newer than its mirrors, installing them would downgrade both.
@@ -21,7 +21,7 @@ optdepends=('gst-plugins-base: calls'
             'gst-plugin-va: hardware video decoding'
             'pipewire-pulse: microphone and speakers through PipeWire'
             'xdg-desktop-portal-hyprland: screen sharing picker'
-            'ocean-sound-theme: notification and call sounds')
+            'sound-theme-freedesktop: notification sounds and the ringtone (ocean-sound-theme instead, when installed)')
 makedepends=('cmake' 'pkgconf' 'qt6-tools')
 source=()
 sha256sums=()

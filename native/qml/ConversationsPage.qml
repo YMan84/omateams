@@ -42,6 +42,14 @@ Item {
         backend.selectConversation(id, title || "")
         app.openChat()
     }
+    // Alt+1 to Alt+9 (omawarp's NumberKeys): that row on screen of the list shown (a tab's, or the
+    // message search's), as a click on it.
+    function pickRow(n, numbers) {
+        const view = lists.children[lists.currentIndex]
+        const row = numbers.reachable(view)[n - 1]
+        const item = row !== undefined ? view.itemAtIndex(row) : null
+        if (item) item.clicked()
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -166,6 +174,7 @@ Item {
         }
 
         StackLayout {
+            id: lists
             Layout.fillWidth: true
             Layout.fillHeight: true
             currentIndex: page.messagesView ? 4 : tabs.currentIndex

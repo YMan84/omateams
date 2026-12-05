@@ -8,7 +8,6 @@
 #include <QActionGroup>
 #include <QDBusConnection>
 #include <QDBusMessage>
-#include <QDir>
 #include <QFile>
 #include <QMenu>
 #include <QPainter>
@@ -19,21 +18,11 @@ static const QString kIcon = QStringLiteral(":/OmaTeams/icon.svg");
 
 DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent), m_autostart(new Autostart(this))
 {
-    // Notification events (popup + sound per event, configurable in System Settings): the
-    // .notifyrc must be where KNotifications looks; keep the user's copy up to date.
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/knotifications6");
-    QDir().mkpath(dir);
-    QFile bundled(QStringLiteral(":/OmaTeams/omateams.notifyrc"));
-    QFile installed(dir + QStringLiteral("/omateams.notifyrc"));
-    if (bundled.open(QIODevice::ReadOnly)) {
-        const QByteArray wanted = bundled.readAll();
-        QByteArray current;
-        if (installed.open(QIODevice::ReadOnly)) { current = installed.readAll(); installed.close(); }
-        if (current != wanted && installed.open(QIODevice::WriteOnly | QIODevice::Truncate)) { installed.write(wanted); installed.close(); }
-    }
-
-    // Leftovers of the app's earlier name (ac-teams-native).
-    QFile::remove(dir + QStringLiteral("/ac-teams-native.notifyrc"));
+    // The KNotifications event files OmaTeams and its earlier name copied here, before its cards went
+    // through Omarchy's helper (Notifier): nothing reads them now.
+    const QString knotifications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/knotifications6/");
+    QFile::remove(knotifications + QStringLiteral("omateams.notifyrc"));
+    QFile::remove(knotifications + QStringLiteral("ac-teams-native.notifyrc"));
     // Autostart entries written under the app's earlier ids (Kollega, ac-teams-native): replaced by
     // one under the current id, so the setting keeps working and switching it off removes
     // the right file.

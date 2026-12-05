@@ -1,5 +1,6 @@
-// The operator's preferences (src/preferences.cpp): the scroll speed starts at four times what the
-// system sends, is kept within its bounds, and is remembered.
+// The operator's preferences (src/preferences.cpp): the thread column's width, the chat open last,
+// how availability shows and my picture are remembered, and the agent command is read from the file.
+// The scroll speed is omawarp's Scrolling, which keeps itself.
 #include "preferences.h"
 
 #include <QSettings>
@@ -11,33 +12,6 @@ class PreferencesTest : public QObject
 {
     Q_OBJECT
 private slots:
-    void scrollingStartsAtFourTimesTheSystem()
-    {
-        QTemporaryDir dir;
-        Preferences preferences(dir.filePath("settings.ini"));
-        QCOMPARE(preferences.scrollSpeed(), 1.0); // as the browsers scroll
-    }
-    void theOldRawScrollSpeedIsNotReadAsTheFineTune()
-    {
-        // `scrollSpeed` multiplied what Qt passed on (4 or 5); the fine-tune sits on top of the browsers'
-        // ×12, so an old value read as one would scroll five times too fast.
-        QTemporaryDir dir;
-        QSettings(dir.filePath("settings.ini"), QSettings::IniFormat).setValue("scrollSpeed", 5);
-        QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 1.0);
-    }
-    void theScrollSpeedIsRemembered()
-    {
-        QTemporaryDir dir;
-        {
-            Preferences preferences(dir.filePath("settings.ini"));
-            QSignalSpy changed(&preferences, &Preferences::changed);
-            preferences.setScrollSpeed(1.5);
-            QCOMPARE(changed.count(), 1);
-            preferences.setScrollSpeed(1.5);
-            QCOMPARE(changed.count(), 1); // the same speed again is no change
-        }
-        QCOMPARE(Preferences(dir.filePath("settings.ini")).scrollSpeed(), 1.5);
-    }
     void theThreadColumnsWidthIsRemembered()
     {
         QTemporaryDir dir;
@@ -111,15 +85,6 @@ private slots:
         QCOMPARE(Preferences(dir.filePath("settings.ini")).agentCommand(), QStringLiteral("~/Scripts/bash/omateams-agent.sh --space Athenium"));
     }
 
-    void theScrollSpeedStaysWithinItsBounds()
-    {
-        QTemporaryDir dir;
-        Preferences preferences(dir.filePath("settings.ini"));
-        preferences.setScrollSpeed(0);
-        QCOMPARE(preferences.scrollSpeed(), 0.25);
-        preferences.setScrollSpeed(500);
-        QCOMPARE(preferences.scrollSpeed(), 4.0);
-    }
 };
 
 QTEST_GUILESS_MAIN(PreferencesTest)

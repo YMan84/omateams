@@ -1,12 +1,12 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QNetworkAccessManager>
 #include "showcase.h"
 #include <QObject>
 #include <memory>
 #include <QPointer>
-#include <KNotification>
 #include <QProcess>
 #include <QSet>
 #include <QSortFilterProxyModel>
@@ -17,6 +17,7 @@
 #include "fileuploader.h"
 #include "mediacache.h"
 #include "nativecall.h"
+#include "notifier.h"
 #include "demo.h"
 #include "screencast.h"
 #include "historycrawler.h"
@@ -152,7 +153,12 @@ public:
     bool nativeCallActive() const { return m_nativeCall.isActive(); }
     bool nativeCallIncoming() const { return m_nativeCall.isIncoming(); }
     Q_INVOKABLE void acceptNativeCall() { m_nativeCall.accept(); }
-    Q_INVOKABLE void rejectNativeCall() { m_nativeCall.reject(); }
+    Q_INVOKABLE void rejectNativeCall() { m_declinedHere = true; m_nativeCall.reject(); }
+    // A request a later start handed to this window (StartRequest), already checked: a chat or an
+    // Activity entry opened, the ringing call answered or declined, a download opened or shown, a
+    // meeting joined or its chat opened. False when the window should stay where it is (a call
+    // declined, a download opened by another app).
+    bool actOn(const QStringList &request);
     Q_INVOKABLE void startNativeTestCall();
     // Native audio call to the other person of the open one-to-one chat.
     Q_INVOKABLE void startNativeCall();
@@ -469,8 +475,6 @@ private:
     void scheduleSync();
     void sync();
     void notifyNewMessage(const ConversationItem &conv);
-    // The person's cached profile picture on a notification, when there is one.
-    void setNotificationPicture(KNotification *n, const QString &mri);
 
     OAuth m_oauth;
     TeamsClient m_client;
@@ -568,8 +572,14 @@ private:
     // Ctrl+F's filter cleared (the chat shows its messages again), when there is one.
     void closeChatSearch();
     ScreenCastPortal m_screenCast;
-    QPointer<KNotification> m_ringNotification;
+    // The desktop notifications: omawarp's sender (Omarchy's helper) and OmaTeams' cards.
+    HelperSender m_cardSender;
+    Notifier m_notifier{&m_cardSender, QCoreApplication::applicationFilePath()};
+    bool m_declinedHere = false; // the ringing call was declined in this window or from its card
     void notifyDownloaded(const QString &path);
+    // A finished download's file, opened or shown in its folder, when it is one: a file in the
+    // Downloads folder.
+    void openDownload(const QString &path, bool folder);
     bool m_systemIdle = false; // no keyboard or mouse input on the desktop for a while (KIdleTime)
     int m_idleTimeoutId = 0;
     bool m_reportedActive = false;

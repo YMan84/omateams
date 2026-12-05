@@ -9,7 +9,7 @@ Start here. OmaTeams is a personal fork of Kollega (`fork-of-kollega`): a native
 - `native/src/backend.*`: `Backend`, the one object QML talks to; it owns the clients, models, stores and timers and holds the state machine (`context/sign-in.md`, `context/connection.md`).
 - `native/src/oauth.*`, `websignin.*`, `signinhelper.*`, `native/signin/`: sign-in and tokens (`context/sign-in.md`).
 - `native/src/teamsclient.*`, `trouter.*`, `trouterframes.*`, `connection.*`, `fileuploader.*`, `picturemessage.*`: the Teams services, the push channel, the connection status and file upload through Microsoft Graph (`context/connection.md`).
-- `native/src/instance.*`, `chatrows.*`, `agentlauncher.*`, `desktopintegration.*`, `native/data/omateams.notifyrc`: one window per user, the launcher's chat list, "Ask agent", tray and start at login, notifications (`context/desktop-integration.md`).
+- `native/src/startrequest.*`, `chatrows.*`, `agentlauncher.*`, `desktopintegration.*`, `notifier.*`: one window per user, the launcher's chat list, "Ask agent", tray and start at login, notifications (`context/desktop-integration.md`).
 - `native/src/content.*`, `chatparser.*`, `markdownhighlighter.*`: Teams HTML and chat service JSON to what the window shows, and the message box's highlighting (`context/messages.md`, `context/conversations.md`).
 - `native/src/models.*`, `statecache.*`, `chatexclusions.*`: the list models, the saved chat list's JSON format, and the chats we cannot use (`context/conversations.md`).
 - `native/src/messagestore.*`, `historycrawler.*`, `chatreader.*`, `native/read/`: the SQLite message database, search, the Keep full history crawl, and `omateams-read`, the read-only reader for agents (`context/message-store.md`).
@@ -30,7 +30,7 @@ Start here. OmaTeams is a personal fork of Kollega (`fork-of-kollega`): a native
 - `omateams` is the app: one process, one window, no browser engine. Closing the window hides it to the tray; the process keeps running so push, notifications and calls keep working.
 - `omateams-signin` is a small QtWebEngine program the app starts only to sign in, and silently every few hours to renew a browser sign-in. It prints the return address of Microsoft's sign-in page on one line and exits (`web-signin-helper`).
 - `omateams-capture` (`native/call/`) and `omateams-offer-test` (`native/tests/offer_dump.cpp`) are developer tools.
-- Installing is in `build-instructions.md` (it puts the programs, the desktop file with an absolute `Exec`, the icon and `omateams.notifyrc` under `~/.local`), or through the PKGBUILD.
+- Installing is in `build-instructions.md` (it puts the programs, the desktop file with an absolute `Exec` and the icon under `~/.local`), or through the PKGBUILD.
 
 ## How the pieces fit
 
@@ -49,7 +49,7 @@ Everything is English: source strings go through `qsTr()` and `tr()`, and the tr
 - Settings, QSettings at `~/.config/omateams/omateams.conf`: the scroll speed, thread width and last open conversation, and `agent/command` ("Ask agent", written by hand) (`Preferences`), `chatList/channels`, `trouter/endpoint` (this installation's push endpoint id), `emojiUsage`, and the chosen microphone, speaker and camera.
 - The refresh token: the system keychain, service `omateams`, key `refresh_token` (`context/sign-in.md`).
 - The sign-in helper's own web profile (the Microsoft session) under `~/.local/share/omateams-signin` and `~/.cache/omateams-signin`.
-- `~/.config/autostart/omateams.desktop` (start at login) and `~/.local/share/knotifications6/omateams.notifyrc` (`context/desktop-integration.md`).
+- `~/.config/autostart/omateams.desktop` (start at login) (`context/desktop-integration.md`), and `~/.config/omateams/settings.ini`, omawarp's settings: the scroll speed and the notification sound, with a chosen sound file copied beside it (`context/window.md`).
 
 `Backend::logout()` deletes the keychain entry, the helper's session, the whole `state/` folder and the database, and clears the in-memory state (`context/sign-in.md`).
 

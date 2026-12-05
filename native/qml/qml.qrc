@@ -21,6 +21,5 @@
   </qresource>
   <qresource prefix="/OmaTeams">
     <file alias="icon.svg">../data/omateams.svg</file>
-    <file alias="omateams.notifyrc">../data/omateams.notifyrc</file>
   </qresource>
 </RCC>

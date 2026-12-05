@@ -43,4 +43,4 @@ moc misreads two things inside a raw string literal in a test file and then sile
 
 ## Known gaps
 
-- The coverage target's `DEPENDS` list lacks `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_historycrawler`, `tst_emojicatalog`, `tst_markdownhighlighter`, `tst_window`, `tst_desktopintegration`, `tst_signinhelper`, `tst_chatrows` and `tst_startrequest`, so a coverage build folder that was not built in full cannot run them.
+- The coverage target's `DEPENDS` list lacks `tst_theme`, `tst_connection`, `tst_preferences`, `tst_messagestore`, `tst_historycrawler`, `tst_emojicatalog`, `tst_markdownhighlighter`, `tst_window`, `tst_desktopintegration`, `tst_signinhelper`, `tst_chatrows`, `tst_startrequest` and `tst_notifier`, so a coverage build folder that was not built in full cannot run them.

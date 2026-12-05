@@ -20,12 +20,12 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 | `context/architecture.md` | Start here: the files, how the pieces fit, where data lives, environment variables |
 | `context/sign-in.md` | The sign-in helper, tokens and the keychain, silent renewal, sign-out |
 | `context/connection.md` | TeamsClient and its hosts, errors, the Trouter push channel, sync, the connection status |
-| `context/desktop-integration.md` | One window per user, `--open-chat`, the launcher's chats file, tray, notifications |
+| `context/desktop-integration.md` | One window per user and the requests it takes (`--open-chat`, the cards' buttons), the launcher's chats file, tray, notifications and their sound |
 | `context/conversations.md` | The chat list, channels, chats we cannot use, the saved chat list, the list's search |
 | `context/messages.md` | Parsing and drawing messages, quotes, code, pictures and the viewer, the message box and Markdown |
 | `context/message-store.md` | The SQLite database, Keep full history, Ctrl+F, jumping to a message |
 | `context/emoji-and-reactions.md` | Reactions, organization emoji, the emoji picker and Teams' list, learned quick reactions |
-| `context/window.md` | `Main.qml`'s layout, the theme, the components, scrolling, idle drawing, dialogs |
+| `context/window.md` | `Main.qml`'s layout, the theme, the components, the keys and the key list, scrolling, idle drawing, dialogs |
 | `context/presence-and-activity.md` | Presence and rings, the status menu, the Activity feed, the calendar, notifications |
 | `context/calls.md` | Native calls, screen sharing, the call bar, `omateams-offer-test` |
 | `context/tests.md` | The test suite, FakeServer, QML tests, coverage |

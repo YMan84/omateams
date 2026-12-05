@@ -38,7 +38,7 @@ More in `docs/screenshots/`:
 - A Chat button in the call bar opens the chat of the call or meeting.
 - Calendar: week view, reminders, accept/decline, join; new meeting (through Microsoft Graph).
 - Activity feed (mentions, replies, reactions) with filters and mark-all-read.
-- Plasma notifications with sounds and pictures, tray icon with unread count, start at login, keyboard shortcuts.
+- Notifications through Omarchy's own (a click opens the chat; Answer and Decline on a call), one notification sound of your choice, tray icon with unread count, start at login, keyboard shortcuts (F1 lists them).
 - Search: chats by name, inside a chat (Ctrl+F), and across the recent messages of every chat.
 - Local cache: everything reappears at once on start-up.
 - Ask agent: with `agent/command` set in `~/.config/omateams/omateams.conf` (under `[agent]`, as `command=...`), a robot button in a chat's header runs that command with `OMATEAMS_CHAT_ID`, `OMATEAMS_CHAT_TITLE`, `OMATEAMS_DB` (the message database) and, with a thread open, `OMATEAMS_THREAD_ID`. Double quotes group words; no shell runs it. The agent reads the chat with `omateams-read`.
@@ -69,11 +69,11 @@ More in `docs/screenshots/`:
 
 Arch Linux (Omarchy, x86_64 and aarch64): `cd packaging/arch && makepkg -fsi` builds the working copy and installs it. Details in `packaging/README.md`.
 
-From source (any distribution with Qt 6.5+, KF6, GStreamer 1.22+ with webrtcbin):
+From source (any distribution with Qt 6.5+, KF6 IdleTime, GStreamer 1.22+ with webrtcbin; notifications need Omarchy's `omarchy-notification-send`):
 
     cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=~/.local
     cmake --build native/build
-    cmake --install native/build     # menu entry, icon, notification sounds
+    cmake --install native/build     # menu entry, icon
 
 Then "OmaTeams" from the menu, or `omateams`.
 

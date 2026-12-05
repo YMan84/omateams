@@ -17,7 +17,7 @@ The window draws its icons with the Nerd Font Omarchy installs (any Nerd Font se
 
 ## Other distributions
 
-Build from source (see `native/CMakeLists.txt` for the libraries: Qt 6.5+ with QtWebEngine for the sign-in helper, KF6 Notifications/StatusNotifierItem/IdleTime, QtKeychain, GStreamer 1.22+ with webrtcbin, libnice, gst-plugin-pipewire):
+Build from source (see `native/CMakeLists.txt` for the libraries: Qt 6.5+ with QtWebEngine for the sign-in helper, KF6 IdleTime, QtKeychain, GStreamer 1.22+ with webrtcbin, libnice, gst-plugin-pipewire):
 
     cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=~/.local
     cmake --build native/build

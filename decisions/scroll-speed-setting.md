@@ -10,3 +10,7 @@ Qt Quick passes a touchpad's movement on one to one, as the compositor scaled it
 ## Amended 2026-12-05
 
 The multiplier is now a fine-tune around 1 on top of the browsers' convention, which omawarp's `WheelScroll` applies (its `decisions/touchpad-scrolling.md`: a touchpad's movement times 12 on Wayland, as Chromium and so Electron apps do, momentum after the fingers lift, a wheel notch as its lines). Settings offers × 0.5 to × 3, × 1 scrolling as the browsers do; it is kept as `scrollFactor`, and the old `scrollSpeed` (4 or 5, a raw multiple of what Qt passed on) is not read.
+
+## Amended again 2026-12-05
+
+The speed is omawarp's `Scrolling` alone, which keeps it (`scrollFactor` in `~/.config/omateams/settings.ini`): omawarp's `CommandPalette` offers Scroll faster and Scroll slower in every app, and a copy in OmaTeams' preferences, pushed one way into `Scrolling`, would have undone them at the next start. `Preferences::scrollSpeed` and `followScrollSpeed` are gone; the Settings list reads and sets `Scrolling.speed`, showing a speed the palette set between its presets as itself.

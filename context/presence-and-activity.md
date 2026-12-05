@@ -9,7 +9,7 @@ Everything about availability (the rings on avatars, the status menu, the tray's
 - `native/src/teamsclient.cpp`: `fetchPresence`, `registerPresenceEndpoint`, `reportActivity`, `forceAvailability`, `publishNote`, `markActivityItemRead`.
 - `native/src/chatparser.cpp`: `parseActivity`, `parseCalendar`, `reminderDelayMsecs`; `native/src/models.cpp`: `ActivityModel`, `CalendarModel`.
 - `native/qml/PresenceAvatar.qml`: the round avatar with the ring; `native/qml/ConversationsPage.qml`: the status menu, the Activity and Calendar tabs.
-- `native/data/omateams.notifyrc`: the notification events (`context/desktop-integration.md` lists them).
+- `native/src/notifier.*`: the notification cards (`context/desktop-integration.md` lists them).
 
 ## Presence
 
@@ -41,7 +41,7 @@ Read state is per entry (`activity-read-per-entry`): Teams' feed has a consumpti
 
 ## Notifications
 
-The notification events, their sounds, pictures and actions are in `context/desktop-integration.md`; this is when one is raised. `notifyNewMessage` is called for a message that is newer than what was synced, from someone else, in a chat not in front, and for a channel post only when it mentions you (Teams does the same); muted chats and Do not disturb skip it, and the log says so. A new unread Activity entry notifies once (`m_knownActivity`), except on the first load and when it was already read or Do not disturb is on; its Open action shows the window on the chat and calls `openActivityItem`, as a click in the tab does. Incoming-call notifications are in `context/calls.md`, meeting reminders below.
+The notification cards, their sounds and what a click does are in `context/desktop-integration.md`; this is when one is raised. `notifyNewMessage` is called for a message that is newer than what was synced, from someone else, in a chat not in front, and for a channel post only when it mentions you (Teams does the same); muted chats and Do not disturb skip it, and the log says so. A new unread Activity entry notifies once (`m_knownActivity`), except on the first load and when it was already read or Do not disturb is on; its Open action shows the window on the chat and calls `openActivityItem`, as a click in the tab does. Incoming-call notifications are in `context/calls.md`, meeting reminders below.
 
 ## Calendar
 
