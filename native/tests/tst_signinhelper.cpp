@@ -1,5 +1,6 @@
 // The sign-in helper's session folder after the rename from Kollega (src/signinhelper.cpp):
 // the Microsoft session the helper kept as kollega-signin is taken over as omateams-signin.
+#include "omawarptest.h"
 #include "signinhelper.h"
 
 #include <QDir>
@@ -8,13 +9,7 @@
 #include <QtTest>
 
 namespace {
-void writeFile(const QString &path, const QByteArray &content)
-{
-    QVERIFY(QDir().mkpath(QFileInfo(path).path()));
-    QFile f(path);
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(content);
-}
+using OmawarpTest::writeFile;
 
 QByteArray readFile(const QString &path)
 {

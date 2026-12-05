@@ -7,7 +7,7 @@ Paths are relative to the repository root, `~/Git/omateams`.
 Arch packages, as `packaging/arch/PKGBUILD` lists them (a new dependency goes there in the same change):
 
 - To build: `cmake`, `pkgconf`, `qt6-tools`.
-- To run: `qt6-base`, `qt6-declarative`, `qt6-websockets`, `qt6-multimedia`, `qt6-webengine` (the sign-in helper only), `qtkeychain-qt6`, `knotifications`, `kidletime`, `kstatusnotifieritem`, `gstreamer`, `gst-plugins-base-libs`, `gst-plugins-bad-libs`, `zlib`, `hicolor-icon-theme`.
+- To run: `qt6-base`, `qt6-declarative`, `qt6-websockets`, `qt6-multimedia`, `qt6-webengine` (the sign-in helper only), `qtkeychain-qt6`, `knotifications`, `kidletime`, `gstreamer`, `gst-plugins-base-libs`, `gst-plugins-bad-libs`, `zlib`, `hicolor-icon-theme`.
 - For calls (optional): `gst-plugins-base`, `gst-plugins-good`, `gst-plugins-bad`, `gst-plugins-ugly`, `gst-plugin-pipewire`, `libnice`, `pipewire-pulse`, `xdg-desktop-portal-hyprland`. They must match the installed GStreamer and PipeWire exactly; on a machine whose mirrors lag what is installed, installing them would downgrade both. Check them with `gst-inspect-1.0 <name>` for `webrtcbin`, `x264enc`, `pipewiresrc` and `nicesrc`, one name per call.
 - For notification sounds (optional): `ocean-sound-theme`.
 

@@ -1,22 +1,23 @@
 #include "desktopintegration.h"
 #include "presenceinfo.h"
 
-#include <QCoreApplication>
+#include "autostart.h"
+#include "tray.h"
+
+#include <QAction>
+#include <QActionGroup>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
-#include <QIcon>
+#include <QMenu>
 #include <QPainter>
 #include <QPen>
 #include <QStandardPaths>
-#include <KStatusNotifierItem>
-#include <QAction>
-#include <QActionGroup>
-#include <QMenu>
 
-DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
+static const QString kIcon = QStringLiteral(":/OmaTeams/icon.svg");
+
+DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent), m_autostart(new Autostart(this))
 {
     // Notification events (popup + sound per event, configurable in System Settings): the
     // .notifyrc must be where KNotifications looks; keep the user's copy up to date.
@@ -36,22 +37,16 @@ DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
     // Autostart entries written under the app's earlier ids (Kollega, ac-teams-native): replaced by
     // one under the current id, so the setting keeps working and switching it off removes
     // the right file.
+    connect(m_autostart, &Autostart::enabledChanged, this, &DesktopIntegration::startAtLoginChanged);
     for (const char *legacyId : kLegacyDesktopIds) {
         const QString legacy = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/autostart/")
             + QString::fromLatin1(legacyId) + QStringLiteral(".desktop");
         if (QFile::exists(legacy)) { QFile::remove(legacy); setStartAtLogin(true); }
     }
 
-    m_tray = new KStatusNotifierItem(QString::fromLatin1(kDesktopId), this);
-    m_tray->setCategory(KStatusNotifierItem::Communications);
-    m_tray->setTitle(QStringLiteral("OmaTeams"));
-    m_tray->setIconByPixmap(QIcon(QStringLiteral(":/OmaTeams/icon.svg")));
-    m_tray->setToolTip(QIcon(QStringLiteral(":/OmaTeams/icon.svg")), QStringLiteral("OmaTeams"), QString());
-    m_tray->setStatus(KStatusNotifierItem::Active);
-    // The standard menu brings "Quit"; clicking the icon shows/hides the associated window.
-    m_tray->setStandardActionsEnabled(true);
-    // Status submenu, as the official client's tray has.
-    QMenu *status = new QMenu(tr("Status"), m_tray->contextMenu());
+    m_tray = new Tray(QIcon(kIcon), this);
+    // Status submenu, as the official client's tray has; omawarp's Tray puts it above Quit.
+    QMenu *status = m_tray->addMenu(tr("Status"));
     status->setIcon(QIcon::fromTheme(QStringLiteral("user-online")));
     auto *group = new QActionGroup(status);
     const QList<QPair<QString, QString>> choices{{QStringLiteral("Available"), tr("Available")}, {QStringLiteral("Busy"), tr("Busy")},
@@ -65,46 +60,76 @@ DesktopIntegration::DesktopIntegration(QObject *parent) : QObject(parent)
         connect(a, &QAction::triggered, this, [this, value] { emit availabilityRequested(value); });
         m_statusActions << a;
     }
-    m_tray->contextMenu()->insertMenu(m_tray->contextMenu()->actions().value(0), status);
-    m_tray->contextMenu()->insertSeparator(m_tray->contextMenu()->actions().value(1));
+    update();
+}
+
+DesktopIntegration::~DesktopIntegration() = default;
+
+QIcon DesktopIntegration::trayIcon(const QString &availability, int unread)
+{
+    // The app's icon (in its resources; a program without them, the tests, starts from a clear square).
+    QIcon base(kIcon);
+    if (base.isNull()) {
+        for (int size : {22, 24, 32, 48, 64, 128}) {
+            QPixmap clear(size, size);
+            clear.fill(Qt::transparent);
+            base.addPixmap(clear);
+        }
+    }
+    const QIcon withPresence = PresenceInfo::iconWithPresence(base, availability);
+    if (unread <= 0) return withPresence;
+    QIcon icon;
+    for (int size : {22, 24, 32, 48, 64, 128}) {
+        QPixmap pm = withPresence.pixmap(size, size);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing);
+        const qreal d = size * 0.30;
+        p.setPen(QPen(QColor(255, 255, 255), qMax(1.0, size / 16.0)));
+        p.setBrush(QColor(0xc4, 0x31, 0x4b)); // Teams' notification red, whatever the theme (as the presence colors)
+        p.drawEllipse(QRectF(size - d, 0, d, d));
+        p.end();
+        icon.addPixmap(pm);
+    }
+    return icon;
+}
+
+QString DesktopIntegration::toolTip() const
+{
+    return m_tray->toolTip();
+}
+
+void DesktopIntegration::update()
+{
+    m_icon = trayIcon(m_presence, m_unread);
+    m_tray->setIcon(m_icon);
+    QStringList parts{QStringLiteral("OmaTeams")};
+    if (!m_presence.isEmpty()) parts << PresenceInfo::presenceText(m_presence);
+    if (m_unread > 0) parts << (m_unread == 1 ? tr("1 unread chat") : tr("%1 unread chats").arg(m_unread));
+    m_tray->setToolTip(parts.join(QStringLiteral(" · ")));
 }
 
 void DesktopIntegration::setPresence(const QString &availability)
 {
     if (availability == m_presence) return;
     m_presence = availability;
-    const QIcon icon = PresenceInfo::iconWithPresence(QIcon(QStringLiteral(":/OmaTeams/icon.svg")), availability);
-    m_tray->setIconByPixmap(icon);
-    m_tray->setAttentionIconByPixmap(icon);
-    m_tray->setToolTipIconByPixmap(icon);
     for (QAction *a : std::as_const(m_statusActions)) a->setChecked(a->data().toString() == availability);
-    updateTooltip();
-}
-
-void DesktopIntegration::updateTooltip()
-{
-    QStringList parts;
-    if (!m_presence.isEmpty()) parts << PresenceInfo::presenceText(m_presence);
-    if (m_unread > 0) parts << (m_unread == 1 ? tr("1 unread chat") : tr("%1 unread chats").arg(m_unread));
-    m_tray->setToolTipSubTitle(parts.join(QStringLiteral(" · ")));
+    update();
 }
 
 void DesktopIntegration::setWindow(QWindow *window)
 {
     m_window = window;
-    m_tray->setAssociatedWindow(window);
+    m_tray->setWindow(window);
 }
 
 void DesktopIntegration::setUnreadCount(int count)
 {
     if (count == m_unread) return;
     m_unread = count;
-    // Unread: the "needs attention" state (highlighted icon); the overlay dot is the presence.
-    m_tray->setStatus(count > 0 ? KStatusNotifierItem::NeedsAttention : KStatusNotifierItem::Active);
-    updateTooltip();
+    update();
 
-    // Task manager badge: the Unity LauncherEntry signal, which Plasma's task manager reads.
-    // It matches the installed desktop file by id.
+    // Task bar badge: the Unity LauncherEntry signal, which Plasma's task manager reads. It matches
+    // the installed desktop file by id.
     QDBusMessage signal = QDBusMessage::createSignal(QStringLiteral("/omateams"),
                                                      QStringLiteral("com.canonical.Unity.LauncherEntry"), QStringLiteral("Update"));
     signal << QStringLiteral("application://%1.desktop").arg(QString::fromLatin1(kDesktopId))
@@ -112,32 +137,12 @@ void DesktopIntegration::setUnreadCount(int count)
     QDBusConnection::sessionBus().send(signal);
 }
 
-QString DesktopIntegration::autostartPath() const
-{
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/autostart/")
-        + QString::fromLatin1(kDesktopId) + QStringLiteral(".desktop");
-}
-
 bool DesktopIntegration::startAtLogin() const
 {
-    return QFile::exists(autostartPath());
+    return m_autostart->enabled();
 }
 
 void DesktopIntegration::setStartAtLogin(bool enabled)
 {
-    if (enabled == startAtLogin()) return;
-    if (enabled) {
-        QDir().mkpath(QFileInfo(autostartPath()).path());
-        QFile f(autostartPath());
-        if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            // Absolute path: works also when the app is run from its build folder.
-            f.write(QStringLiteral("[Desktop Entry]\nName=OmaTeams\nExec=\"%1\"\nIcon=%2\nType=Application\n"
-                                   "X-GNOME-Autostart-enabled=true\n")
-                        .arg(QCoreApplication::applicationFilePath(), QString::fromLatin1(kDesktopId))
-                        .toUtf8());
-        }
-    } else {
-        QFile::remove(autostartPath());
-    }
-    emit startAtLoginChanged();
+    m_autostart->setEnabled(enabled);
 }

@@ -10,3 +10,8 @@ OmaTeams runs once per user (`native/src/instance.*`, the pattern of omaci and O
 This is how the atom launcher's `ot` opens a chat (`launcher-chats-file`) and how a desktop notification's action reaches the window.
 
 Rejected: a D-Bus single instance (the freedesktop Application interface): standard, but not the pattern of the operator's other apps, and raising the window would still need Hyprland or an activation token.
+
+## Amended 2026-12-05
+
+The socket and the hand-over are omawarp's `Instance` now (omawarp's `decisions/one-window-per-user.md`), and OmaTeams' own `native/src/instance.*` is gone. A request is a list of lines: empty to show the window, `{"open-chat", <id>}` to open a chat; the window checks it where it acts on it (`native/src/startrequest.*`: only a Teams conversation id opens a chat, anything else is ignored). The socket is still `omateams-<USER>`, from the application name. Raising is omawarp's `Hyprland::raise`, which asks Hyprland over its socket to focus this process's window by pid, with no `hyprctl` (`desktop-pieces-from-omawarp`).
+

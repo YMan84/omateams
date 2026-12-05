@@ -12,8 +12,6 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControl
 # Native calls: WebRTC through GStreamer (video frames go to Qt Multimedia's QVideoSink).
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GST REQUIRED IMPORTED_TARGET gstreamer-1.0 gstreamer-webrtc-1.0 gstreamer-sdp-1.0 gstreamer-video-1.0 gstreamer-app-1.0)
-# Tray icon.
-find_package(KF6StatusNotifierItem REQUIRED)
 # Trouter bodies can be gzip-compressed.
 find_package(ZLIB REQUIRED)
 # Refresh token storage in KWallet / Secret Service.
@@ -43,8 +41,8 @@ add_library(omateams_core STATIC
     src/chatparser.h
     src/chatrows.cpp
     src/chatrows.h
-    src/instance.cpp
-    src/instance.h
+    src/startrequest.cpp
+    src/startrequest.h
     src/connection.cpp
     src/connection.h
     src/content.cpp
@@ -109,13 +107,12 @@ add_library(omateams_core STATIC
 )
 target_include_directories(omateams_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(omateams_core PUBLIC
-    omawarp omawarpplugin
+    omawarp omawarpplugin omawarp_tray
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::WebSockets Qt6::Multimedia Qt6::Sql
     ZLIB::ZLIB
     Qt6Keychain::Qt6Keychain
     KF6::Notifications
     KF6::IdleTime
-    KF6::StatusNotifierItem
     PkgConfig::GST
     Qt6::DBus
 )

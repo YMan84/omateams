@@ -1,5 +1,6 @@
 // Picture caches on disk (src/mediacache.cpp, src/avatarcache.cpp). Nothing here touches the
 // network: the cases are the ones answered from disk or skipped before a request is made.
+#include "omawarptest.h"
 #include "avatarcache.h"
 #include "mediacache.h"
 
@@ -19,13 +20,7 @@ QString sha1(const QString &s)
     return QString::fromLatin1(QCryptographicHash::hash(s.toUtf8(), QCryptographicHash::Sha1).toHex());
 }
 QString cacheDir(const QString &sub) { return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QLatin1Char('/') + sub; }
-void write(const QString &path, const QByteArray &data)
-{
-    QDir().mkpath(QFileInfo(path).path());
-    QFile f(path);
-    QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(data);
-}
+using OmawarpTest::writeFile;
 QString fileUrl(const QString &path) { return QUrl::fromLocalFile(path).toString(); }
 }
 
@@ -77,7 +72,7 @@ private slots:
     {
         const QString remote = QStringLiteral("https://example.com/pic.png");
         const QString path = cacheDir("media") + QLatin1Char('/') + sha1(remote);
-        write(path, "png-bytes");
+        writeFile(path, "png-bytes");
         MediaCache cache;
         QCOMPARE(cache.urlFor(remote), fileUrl(path));
         QCOMPARE(cache.urlFor(remote), fileUrl(path)); // remembered
@@ -91,7 +86,7 @@ private slots:
         // An empty file on disk is a failed download, not a picture. The URL is plain http,
         // which the cache never fetches, so the case stays offline.
         const QString plainHttp = QStringLiteral("http://example.com/x.png");
-        write(cacheDir("media") + QLatin1Char('/') + sha1(plainHttp), QByteArray());
+        writeFile(cacheDir("media") + QLatin1Char('/') + sha1(plainHttp), QByteArray());
         QCOMPARE(cache.urlFor(plainHttp), QString());
         // A media-service picture without a session token is not requested either.
         QCOMPARE(cache.urlFor(QStringLiteral("https://eu-api.asm.skype.com/v1/objects/0-x/views/imgo")), QString());
@@ -119,7 +114,7 @@ private slots:
 
         // Not a picture: no size.
         const QString junk = QStringLiteral("https://example.com/junk.png");
-        write(cacheDir("media") + QLatin1Char('/') + sha1(junk), "not a picture");
+        writeFile(cacheDir("media") + QLatin1Char('/') + sha1(junk), "not a picture");
         QVERIFY(!cache.urlFor(junk).isEmpty());
         QCOMPARE(cache.sizeOf(junk), QSize());
     }
@@ -134,7 +129,7 @@ private slots:
         // Not on disk yet and not fetchable here: use a scheme the cache skips, same code path as "pending".
         const QString skipped = QStringLiteral("http://example.com/later.png");
         QCOMPARE(cache.urlFor(skipped), QString());
-        write(cacheDir("media") + QLatin1Char('/') + sha1(skipped), "now there");
+        writeFile(cacheDir("media") + QLatin1Char('/') + sha1(skipped), "now there");
         QCOMPARE(cache.urlFor(skipped), QString()); // still "pending" in memory
         cache.clear();
         QCOMPARE(cache.urlFor(skipped), fileUrl(cacheDir("media") + QLatin1Char('/') + sha1(skipped)));
@@ -146,7 +141,7 @@ private slots:
     {
         const QString mri = QStringLiteral("8:orgid:fresh");
         const QString path = cacheDir("avatars") + QLatin1Char('/') + sha1(mri) + QStringLiteral(".img");
-        write(path, "jpeg");
+        writeFile(path, "jpeg");
         AvatarCache cache;
         QCOMPARE(cache.urlFor(mri), fileUrl(path));
         QCOMPARE(cache.urlFor(QString()), QString());
@@ -155,7 +150,7 @@ private slots:
     void freshMarkerMeansThePersonHasNoPicture()
     {
         const QString mri = QStringLiteral("8:orgid:nopic");
-        write(cacheDir("avatars") + QLatin1Char('/') + sha1(mri) + QStringLiteral(".none"), QByteArray());
+        writeFile(cacheDir("avatars") + QLatin1Char('/') + sha1(mri) + QStringLiteral(".none"), QByteArray());
         AvatarCache cache;
         QCOMPARE(cache.urlFor(mri), QString());
     }
@@ -164,7 +159,7 @@ private slots:
     {
         const QString mri = QStringLiteral("8:orgid:stale");
         const QString path = cacheDir("avatars") + QLatin1Char('/') + sha1(mri) + QStringLiteral(".img");
-        write(path, "old jpeg");
+        writeFile(path, "old jpeg");
         QFile f(path);
         QVERIFY(f.open(QIODevice::ReadWrite));
         QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-30), QFileDevice::FileModificationTime));
@@ -187,7 +182,7 @@ private slots:
         AvatarCache cache;
         QCOMPARE(cache.urlFor(mri), QString());
         const QString path = cacheDir("avatars") + QLatin1Char('/') + sha1(mri) + QStringLiteral(".img");
-        write(path, "jpeg");
+        writeFile(path, "jpeg");
         QCOMPARE(cache.urlFor(mri), QString()); // remembered as "none yet"
         cache.clear();
         QCOMPARE(cache.urlFor(mri), fileUrl(path));

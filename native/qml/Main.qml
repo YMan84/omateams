@@ -177,13 +177,8 @@ QQC2.ApplicationWindow {
     function openThread() { depth = 2 }
     function closeThread() { backend.closeThread() }
 
-    // Closing hides to the tray; Quit in the tray menu ends the app.
-    onClosing: close => {
-        if (desktop.trayAvailable) {
-            close.accepted = false
-            root.hide()
-        }
-    }
+    // Closing the window only hides it while the tray icon is there (omawarp's Tray, DesktopIntegration);
+    // Quit in the tray's menu ends the app.
 
     LoginPage {
         anchors.fill: parent

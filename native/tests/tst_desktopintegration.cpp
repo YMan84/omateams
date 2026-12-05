@@ -1,7 +1,14 @@
-// DesktopIntegration's start-at-login entry: autostart files written under the app's earlier
-// ids are moved to the current one. QStandardPaths runs in test mode (~/.qttest), so the
-// user's real autostart folder is never touched.
+// DesktopIntegration: the tray icon (omawarp's Tray) with its Status submenu and the presence and
+// unread chats drawn into the icon, and start at login (omawarp's Autostart), with autostart files
+// written under the app's earlier ids moved to the current one. QStandardPaths runs in test mode
+// (~/.qttest), so the user's real autostart folder is never touched, and the session bus is a dead
+// address, so no icon reaches the bar.
 #include "desktopintegration.h"
+#include "tray.h"
+
+#include <QAction>
+#include <QMenu>
+#include <QSignalSpy>
 
 #include <QApplication>
 #include <QDir>
@@ -63,6 +70,51 @@ private slots:
         QVERIFY(!QFile::exists(currentEntry()));
     }
 
+    void theTrayHasAStatusSubmenuAboveQuit()
+    {
+        DesktopIntegration integration;
+        const QList<QAction *> entries = integration.tray()->menu()->actions();
+        QVERIFY(entries.size() >= 3);
+        QMenu *status = entries.first()->menu();
+        QVERIFY(status);
+        QCOMPARE(status->title(), QStringLiteral("Status"));
+        QCOMPARE(status->actions().size(), 6);
+        QCOMPARE(entries.last()->text(), QStringLiteral("Quit")); // omawarp's, last
+        // Picking one asks for that availability.
+        QSignalSpy asked(&integration, &DesktopIntegration::availabilityRequested);
+        status->actions().at(1)->trigger();
+        QCOMPARE(asked.count(), 1);
+        QCOMPARE(asked.first().first().toString(), QStringLiteral("Busy"));
+        // My presence ticks its entry.
+        integration.setPresence("Away");
+        for (QAction *a : status->actions()) QCOMPARE(a->isChecked(), a->data().toString() == QLatin1String("Away"));
+    }
+
+    void thePresenceAndUnreadChatsAreDrawnIntoTheIconAndSaidInItsTooltip()
+    {
+        // The tray has no "needs attention" state: unread chats are a red dot at the icon's top right,
+        // the presence a dot at its bottom right.
+        DesktopIntegration integration;
+        QCOMPARE(integration.toolTip(), QStringLiteral("OmaTeams"));
+        const auto corner = [](const QIcon &icon, bool top) {
+            const QImage image = icon.pixmap(64, 64).toImage();
+            return image.pixelColor(64 - 10, top ? 9 : 64 - 10);
+        };
+        const QColor plainTop = corner(integration.icon(), true);
+        integration.setPresence("Available");
+        QVERIFY(integration.toolTip().startsWith(QStringLiteral("OmaTeams · ")));
+        QVERIFY(corner(integration.icon(), false) != corner(DesktopIntegration::trayIcon(QString(), 0), false)); // the presence dot
+        QCOMPARE(corner(integration.icon(), true), plainTop); // no unread mark yet
+        integration.setUnreadCount(3);
+        QVERIFY(integration.toolTip().endsWith(QStringLiteral("3 unread chats")));
+        const QColor red = corner(integration.icon(), true);
+        QVERIFY2(red.red() > 150 && red.green() < 100 && red.blue() < 120, qPrintable(red.name()));
+        integration.setUnreadCount(1);
+        QVERIFY(integration.toolTip().endsWith(QStringLiteral("1 unread chat")));
+        integration.setUnreadCount(0);
+        QCOMPARE(corner(integration.icon(), true), plainTop);
+    }
+
     void switchingOffRemovesTheEntry()
     {
         DesktopIntegration integration;
@@ -77,8 +129,12 @@ private slots:
 
 int main(int argc, char *argv[])
 {
-    // The tray's menu is a QMenu: a widgets application is needed.
+    // Qt finds the bar's tray through the session bus, even offscreen: a dead address keeps the
+    // test's icon out of the operator's bar (as omawarp's tray tests do).
+    qputenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent/omateams-test");
+    // omawarp's Tray is Qt Widgets' tray icon: a widgets application is needed.
     QApplication app(argc, argv);
+    QGuiApplication::setDesktopFileName(QStringLiteral("omateams")); // the autostart entry's name and icon
     DesktopIntegrationTest test;
     return QTest::qExec(&test, argc, argv);
 }

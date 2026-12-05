@@ -11,7 +11,6 @@
 #include <QMutex>
 #include <QLocale>
 #include <QStandardPaths>
-#include <QProcess>
 #include <QTimer>
 #include <QTranslator>
 #include <QQuickWindow>
@@ -21,7 +20,9 @@
 #include "backend.h"
 #include "showcase.h"
 #include "desktopintegration.h"
+#include "hyprland.h"
 #include "instance.h"
+#include "startrequest.h"
 #include "signinhelper.h"
 #include "preferences.h"
 #include "theme.h"
@@ -51,46 +52,28 @@ static void installFileLog()
     });
 }
 
-// Wayland does not let an app take the focus on its own; on Hyprland the compositor can be asked to
-// (as Omabraid does). Hyprland 0.56 reads `hyprctl dispatch` as Lua; older ones take the plain form,
-// which is tried when the Lua one fails.
-static void raise(QQuickWindow *window)
-{
-    if (!window) return;
-    window->show();
-    window->raise();
-    window->requestActivate();
-    const QString hyprctl = QStandardPaths::findExecutable(QStringLiteral("hyprctl"));
-    if (hyprctl.isEmpty()) return;
-    auto *lua = new QProcess(window);
-    QObject::connect(lua, &QProcess::finished, lua, [lua, hyprctl](int code) {
-        lua->deleteLater();
-        if (code != 0) QProcess::startDetached(hyprctl, {QStringLiteral("dispatch"), QStringLiteral("focuswindow"), QStringLiteral("class:^(omateams)$")});
-    });
-    lua->start(hyprctl, {QStringLiteral("dispatch"), QStringLiteral(R"(hl.dsp.focus({ window = "class:^(omateams)$" }))")});
-}
-
 int main(int argc, char *argv[])
 {
     // Showcase mode works in fresh temporary folders, set before anything reads them.
     Showcase::isolate();
-    // QApplication (not QGuiApplication): the tray's menu is a QMenu.
+    // QApplication (not QGuiApplication): omawarp's Tray is Qt Widgets' tray icon.
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("omateams"));
     QCoreApplication::setApplicationName(QStringLiteral("omateams"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("OmaTeams")); // the autostart entry's name
     // A showcase window has its own app id: shortcuts that find OmaTeams by its class (Super+T)
     // never land on it, and it never stands in for the operator's own window.
     QGuiApplication::setDesktopFileName(Showcase::active() ? QStringLiteral("omateams-showcase") : QStringLiteral("omateams"));
 
     // `omateams --open-chat <id>` (the atom launcher's `ot`) opens that chat; a plain start (Super+T,
-    // the menu) shows the window. One window per user: when one runs, it is handed the request and
-    // this start ends. Screenshots and demo mode stay a separate window on purpose.
-    const QStringList args = QCoreApplication::arguments();
-    const qsizetype openChatAt = args.indexOf(QStringLiteral("--open-chat"));
-    const QString openChat = openChatAt >= 0 ? args.value(openChatAt + 1) : QString();
+    // the menu) shows the window. One window per user (omawarp's Instance, under omateams-<USER>):
+    // when one runs, it is handed the request and this start ends. Screenshots and demo mode stay a
+    // separate window on purpose.
+    const QStringList request = StartRequest::fromArguments(QCoreApplication::arguments());
+    const QString openChat = StartRequest::chatToOpen(request);
     const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1")
         || Showcase::active();
-    if (!alone && Instance::handOver(openChat.isEmpty() ? QStringLiteral("show") : QStringLiteral("open-chat ") + openChat)) return 0;
+    if (!alone && Instance::handOver(request)) return 0;
 
     installFileLog();
     // Before anything can start the sign-in helper: its session from the app's earlier name.
@@ -116,10 +99,10 @@ int main(int argc, char *argv[])
     qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
 
     Backend backend;
+    // The tray icon keeps the app running while the window is closed (notifications and push keep
+    // working): omawarp's Tray hides the window on close while it is in a tray.
     DesktopIntegration desktop;
     EmojiCatalog emojis;
-    // Closing the window keeps the app in the tray (notifications and push keep working).
-    app.setQuitOnLastWindowClosed(false);
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("backend"), &backend);
@@ -136,19 +119,25 @@ int main(int argc, char *argv[])
     QObject::connect(&backend, &Backend::unreadCountChanged, &desktop, [&] { desktop.setUnreadCount(backend.unreadCount()); });
     // The organization's own emoji join the reaction picker.
     QObject::connect(&backend, &Backend::customEmojiFetched, &emojis, &EmojiCatalog::setCustomEmojiReply);
-    // Later starts hand their request to this window (Instance): shown and raised, or the chat opened.
+    // Later starts hand their request to this window (omawarp's Instance): shown and raised, or the
+    // chat opened. The request is checked here, where it is acted on (StartRequest).
     auto *mainWindow = engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow *>(engine.rootObjects().constFirst());
     Instance instance;
     if (!alone) {
         instance.listen();
-        QObject::connect(&instance, &Instance::showRequested, &app, [mainWindow] {
-            qInfo() << "another start: show the window";
-            raise(mainWindow);
-        });
-        QObject::connect(&instance, &Instance::chatRequested, &app, [&backend, mainWindow](const QString &id) {
-            qInfo().noquote() << "another start: open chat" << id;
-            emit backend.openConversationRequested(id);
-            raise(mainWindow);
+        QObject::connect(&instance, &Instance::requested, &app, [&backend, mainWindow](const QStringList &request) {
+            if (!StartRequest::isUnderstood(request)) {
+                qInfo() << "another start: a request not understood, ignored";
+                return;
+            }
+            const QString chat = StartRequest::chatToOpen(request);
+            if (chat.isEmpty()) {
+                qInfo() << "another start: show the window";
+            } else {
+                qInfo().noquote() << "another start: open chat" << chat;
+                emit backend.openConversationRequested(chat);
+            }
+            Hyprland::raise(mainWindow);
         });
     }
     // Started with --open-chat and no window running: that chat, once the window is up.
