@@ -11,7 +11,6 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQuickItem>
-#include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStyleHints>
 #include <QWheelEvent>
@@ -92,11 +91,10 @@ class WindowTest : public QObject
     QTemporaryDir files;
     Theme *theme = nullptr;
     Preferences *preferences = nullptr;
-    QQmlApplicationEngine *engine = nullptr;
+    QQmlApplicationEngine *engine = nullptr; // the view's
     QObject *backend = nullptr;
     QObject *desktop = nullptr;
-    QQuickWindow *window = nullptr;
-    OmawarpTest::QmlWarnings *warnings = nullptr; // the engine's warnings: every step must end with none
+    QQuickWindow *window = nullptr; // the view's
 
     ConversationModel conversations;
     QSortFilterProxyModel filtered;
@@ -107,19 +105,13 @@ class WindowTest : public QObject
     MessageModel thread;
     MessageModel chatHits;
     EmojiCatalog *emojis = nullptr;
+    // The window, loaded the way omawarp's test helpers load an app's, with the engine's warnings
+    // collected: every step must end with none. Declared after the models, so it goes before them.
+    std::unique_ptr<OmawarpTest::TestWindow> view;
 
-    // A named item of the window; a missing one is a failure, never a crash.
-    QQuickItem *item(const char *name) const
-    {
-        static QQuickItem missing;
-        QQuickItem *found = window->findChild<QQuickItem *>(QString::fromLatin1(name));
-        if (!found) {
-            qWarning() << "no item" << name;
-            return &missing;
-        }
-        return found;
-    }
-    bool shown(const char *name) const { return window->findChild<QQuickItem *>(QString::fromLatin1(name)) && item(name)->isVisible(); }
+    // A named item of the window; a missing one fails the test and gives a stand-in, never a crash.
+    QQuickItem *item(const QString &name) { return view->item(name); }
+    bool shown(const QString &name) const { return view->shown(name); }
     void call(const char *function, const QVariant &a = {}, const QVariant &b = {})
     {
         if (b.isValid()) QVERIFY(QMetaObject::invokeMethod(window, function, Q_ARG(QVariant, a), Q_ARG(QVariant, b)));
@@ -231,7 +223,6 @@ class WindowTest : public QObject
 private slots:
     void initTestCase()
     {
-        QQuickStyle::setStyle(QStringLiteral("Basic")); // as the app
         qmlRegisterUncreatableType<Backend>("OmaTeams", 1, 0, "Backend", QStringLiteral("Provided by the application"));
         qmlRegisterType<MarkdownHighlighter>("OmaTeams", 1, 0, "MarkdownHighlighter");
         writeColors(themeDir.path(), kDark);
@@ -246,8 +237,8 @@ private slots:
         QVERIFY(image.save(picture));
 
         fillModels();
-        engine = new QQmlApplicationEngine(this);
-        warnings = new OmawarpTest::QmlWarnings(engine);
+        view = std::make_unique<OmawarpTest::TestWindow>(); // sets the Basic style, as the app
+        engine = &view->engine();
         QQmlComponent fake(engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/FakeBackend.qml")));
         backend = fake.create();
         QVERIFY2(backend, qPrintable(fake.errorString()));
@@ -281,19 +272,20 @@ private slots:
         followScrollSpeed(*engine, *preferences);
         emojis = new EmojiCatalog(files.filePath("settings.ini"), {}, this);
         engine->rootContext()->setContextProperty("emojis", emojis);
-        engine->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml")));
-        QVERIFY(!engine->rootObjects().isEmpty());
-        window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
-        QVERIFY(window);
+        // Main.qml shows itself as it loads, at its starting size; the size here comes after, as the
+        // compositor's would.
+        QVERIFY(view->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml"))));
+        window = view->window();
         window->resize(1300, 820);
-        window->show();
-        QVERIFY(QTest::qWaitForWindowExposed(window));
+        // The interface shows once the scene has the new size (Main.qml's awaitSize).
+        QTRY_COMPARE(window->contentItem()->size(), QSizeF(1300, 820));
+        QTRY_VERIFY(window->property("sized").toBool());
     }
 
     void cleanup()
     {
         // Every step must leave the log clean: a warning is a failure.
-        QVERIFY2(warnings->isEmpty(), qPrintable(warnings->text()));
+        QVERIFY2(view->warnings().isEmpty(), qPrintable(view->warnings().text()));
     }
 
     void everyQmlFileIsInTheAppsResources()
@@ -1411,13 +1403,16 @@ private slots:
         QTRY_VERIFY(calls().contains("quoteJump:" + quotedId + ":false"));
         QVERIFY(calls().filter("react:").isEmpty()); // a click on the card is not the bubble's
 
-        // Not saved here: Keep full history fetches it; with it on already, it is not saved yet.
+        // Not saved here: Keep full history fetches it; with it on already, it is not saved yet. The card
+        // is found again before each click: rows laid out after it was found (a picture's size) move it.
         backend->setProperty("quoteKept", false);
+        QTRY_VERIFY((card = quoteCard("messageList", 3)));
         click(card);
         QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(),
                      QStringLiteral("That message is older than what is saved here: Keep full history in the ⋮ menu fetches it"));
         screenshot("dark-quote-not-kept");
         backend->setProperty("keepFullHistory", true);
+        QTRY_VERIFY((card = quoteCard("messageList", 3)));
         click(card);
         QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), QStringLiteral("That message is not saved here yet"));
         backend->setProperty("keepFullHistory", false);
