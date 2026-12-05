@@ -6,7 +6,7 @@ OmaTeams running on a made-up company, Quarry Labs, for screenshots, banners and
 OMATEAMS_SHOWCASE=$PWD/showcase native/build/omateams                     # the window, on the made-up company
 OMATEAMS_SHOWCASE=$PWD/showcase OMATEAMS_SHOWCASE_SCENE=live native/build/omateams   # with the live scene playing
 showcase/screenshots.sh                    # the five pictures of docs/screenshots/, on a hidden output
-showcase/screenshots.sh /tmp/shots live:live:0:8   # one picture of a scene: NAME:SCENE:TAB:DELAY
+showcase/screenshots.sh /tmp/shots live:live:chats:8   # one picture of a scene: NAME:SCENE:TAB:DELAY, TAB a name (chats, activity, teams, calendar)
 showcase/banners.sh                        # docs/branding/social-preview.png and linkedin.png
 showcase/themes.sh                         # docs/screenshots/themes.png: the chat in five Omarchy themes, in slanted bands
 ```

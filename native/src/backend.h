@@ -326,9 +326,10 @@ public:
     // A Teams meeting in the calendar (Microsoft Graph); attendees: e-mail addresses.
     Q_INVOKABLE void createMeeting(const QString &subject, const QDateTime &start, const QDateTime &end, const QStringList &attendees);
     Q_PROPERTY(QString activityFilter READ activityFilter WRITE setActivityFilter NOTIFY activityChanged)
-    // Demo mode helpers (screenshots): the tab to open at start (OMATEAMS_START_TAB, 0-3), or -1.
-    Q_PROPERTY(int startTab READ startTab CONSTANT)
-    int startTab() const { return qEnvironmentVariableIsSet("OMATEAMS_START_TAB") ? qEnvironmentVariableIntValue("OMATEAMS_START_TAB") : -1; }
+    // Demo mode helpers (screenshots): the tab to open at start (OMATEAMS_START_TAB: its name, as
+    // "activity", or its place in the bar), or "".
+    Q_PROPERTY(QString startTab READ startTab CONSTANT)
+    QString startTab() const { return qEnvironmentVariable("OMATEAMS_START_TAB").trimmed(); }
     Q_PROPERTY(QString quoteWho READ quoteWho NOTIFY quoteChanged)
     Q_PROPERTY(QString quoteText READ quoteText NOTIFY quoteChanged)
     Q_PROPERTY(QString threadQuoteWho READ threadQuoteWho NOTIFY threadQuoteChanged)

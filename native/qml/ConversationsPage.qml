@@ -22,17 +22,26 @@ Item {
     // The chat search sits behind the search button: shown, it takes the focus; hidden, it is emptied,
     // so the list is never filtered by words out of sight.
     property bool searching: false
-    function focusSearch() { tabs.currentIndex = 0; searching = true; searchField.forceActiveFocus(); searchField.selectAll() }
+    function focusSearch() { selectTab("chats"); searching = true; searchField.forceActiveFocus(); searchField.selectAll() }
     function closeSearch() { searchField.clear(); messageSearch = true; searching = false }
-    function selectTab(i) { tabs.currentIndex = i }
+    // The tabs by name, in the order the bar draws them (omawarp's NumberKeys gives Ctrl+1 to Ctrl+4
+    // in this order); everything else picks a tab by its name, so the order is said only here and in
+    // the bar's Tabs below.
+    readonly property var tabNames: ["chats", "activity", "teams", "calendar"]
+    readonly property string currentTab: tabNames[tabs.currentIndex] || "chats"
+    // A tab by its name, or by its place in the bar.
+    function selectTab(tab) {
+        const i = typeof tab === "string" ? tabNames.indexOf(tab) : tab
+        if (i >= 0 && i < tabNames.length) tabs.currentIndex = i
+    }
     // From the line over the bar at the bottom down: what floats over the column's bottom corner (the
     // connection status) sits above it.
     readonly property real footerHeight: height - barDivider.y
 
-    readonly property bool chatsView: tabs.currentIndex === 0
-    readonly property bool teamsView: tabs.currentIndex === 1
-    readonly property bool calendarView: tabs.currentIndex === 2
-    readonly property bool activityView: tabs.currentIndex === 3
+    readonly property bool chatsView: currentTab === "chats"
+    readonly property bool teamsView: currentTab === "teams"
+    readonly property bool calendarView: currentTab === "calendar"
+    readonly property bool activityView: currentTab === "activity"
     // Message results instead of chats while searching (the Messages toggle).
     // Searching finds messages first; the Chats button switches to chat names.
     property bool messageSearch: true
@@ -62,12 +71,14 @@ Item {
             Layout.leftMargin: theme.smallSpacing
             Layout.rightMargin: theme.smallSpacing
             background: Item {}
+            // In tabNames' order.
             Tab { text: qsTr("Chat"); glyph: "chats"; count: backend.unreadCount }
+            Tab { text: qsTr("Activity"); glyph: "bell"; count: backend.activityUnread }
             Tab { text: qsTr("Teams"); glyph: "teams" }
             Tab { text: qsTr("Calendar"); glyph: "calendar" }
-            Tab { text: qsTr("Activity"); glyph: "bell"; count: backend.activityUnread }
-            onCurrentIndexChanged: if (currentIndex === 2) backend.loadCalendarWeek(backend.calendarWeekOffset)
-            Component.onCompleted: if (backend.startTab >= 0) currentIndex = backend.startTab
+            onCurrentIndexChanged: if (page.tabNames[currentIndex] === "calendar") backend.loadCalendarWeek(backend.calendarWeekOffset)
+            // OMATEAMS_START_TAB: a tab's name, or its place in the bar.
+            Component.onCompleted: if (backend.startTab !== "") page.selectTab(/^\d+$/.test(backend.startTab) ? Number(backend.startTab) : backend.startTab)
         }
         Divider { Layout.fillWidth: true }
 
@@ -177,7 +188,8 @@ Item {
             id: lists
             Layout.fillWidth: true
             Layout.fillHeight: true
-            currentIndex: page.messagesView ? 4 : tabs.currentIndex
+            // The lists below, in their own order (not the bar's), then the message search's.
+            currentIndex: page.messagesView ? 4 : ["chats", "teams", "calendar", "activity"].indexOf(page.currentTab)
 
             ThemedList {
                 id: chatList

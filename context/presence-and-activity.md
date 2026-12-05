@@ -50,4 +50,4 @@ The Calendar tab shows one week at a time (`loadCalendarWeek(offset)`, Monday to
 ## Known gaps
 
 - Nothing in the QML calls `respondToEvent`, so invitations cannot be answered from the window.
-- The calendar is loaded only when the Calendar tab is first shown (or started on it with `OMATEAMS_START_TAB=2`), so meeting reminders start only after that; none are scheduled from a fresh start until then.
+- The calendar is loaded only when the Calendar tab is first shown (or started on it with `OMATEAMS_START_TAB=calendar`), so meeting reminders start only after that; none are scheduled from a fresh start until then.

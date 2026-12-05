@@ -83,7 +83,7 @@ QtObject {
     property string selfMriValue: "8:orgid:self"
     property bool unreadOnly: false
     property string activityFilter: ""
-    property int startTab: -1
+    property string startTab: ""
     property var messageResults: []
     property bool indexing: false
     property var peopleResults: []

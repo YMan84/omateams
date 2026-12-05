@@ -111,13 +111,13 @@ QQC2.ApplicationWindow {
             { group: qsTr("Pictures"), keys: [["+ -", qsTr("zoom in and out")], ["0", qsTr("fit the window")], ["Esc", qsTr("close")]] }
         ]
     }
-    // omawarp's NumberKeys (its decisions/number-keys.md): Ctrl+1 to Ctrl+4 show the tabs, Alt+1 to
-    // Alt+9 open that row on screen of the list the sidebar shows.
+    // omawarp's NumberKeys (its decisions/number-keys.md): Ctrl+1 to Ctrl+4 show the tabs in the order
+    // drawn, Alt+1 to Alt+9 open that row on screen of the list the sidebar shows.
     NumberKeys {
         id: numbers
-        tabNames: ["chats", "teams", "calendar", "activity"]
+        tabNames: conversations.tabNames
         enabled: root.signedIn
-        onTabPicked: (n) => root.selectTab(n - 1)
+        onTabPicked: (n, name) => root.selectTab(name)
         onItemPicked: (n) => { if (root.showList) conversations.pickRow(n, numbers) }
     }
     // Ctrl+G is omawarp's GoTo (its decisions/go-to-list.md), off before signing in. Backend makes the
@@ -207,7 +207,8 @@ QQC2.ApplicationWindow {
     readonly property bool showChat: (twoColumns || depth >= 1) && (!showThread || threeColumns)
 
     function focusSearch() { if (signedIn) { depth = 0; conversations.focusSearch() } }
-    function selectTab(i) { if (signedIn) { depth = 0; conversations.selectTab(i) } }
+    // A tab of the sidebar by its name ("chats", "activity", "teams", "calendar") or its place.
+    function selectTab(tab) { if (signedIn) { depth = 0; conversations.selectTab(tab) } }
 
     // Called by the chat list after a chat is chosen.
     function openChat() {

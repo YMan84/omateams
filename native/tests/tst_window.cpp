@@ -319,7 +319,7 @@ private slots:
     {
         // In the left column a person's availability is a ring around the picture in its color
         // (no dot); a chat without one (a group, a channel) keeps the same size, without a ring.
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
         QQuickItem *list = item("chatList");
         QList<QQuickItem *> avatars;
         const std::function<void(QQuickItem *)> walk = [&](QQuickItem *parent) {
@@ -389,7 +389,7 @@ private slots:
     void availabilityCanBeTeamsDotInsteadOfARing()
     {
         // Settings: "Dot in the corner". Every avatar follows at once: the sidebar's and the messages'.
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
         preferences->setPresenceStyle("dot");
         selectChat("19:falcon@thread.v2", "Project Falcon");
         const auto avatarsIn = [](QQuickItem *root, const QString &name) {
@@ -1252,7 +1252,7 @@ private slots:
 
     void theChatSearchIsBehindItsButton()
     {
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
         QTRY_VERIFY(!shown("chatSearchField"));
         // The search button, right of New chat, shows the field with the focus in it.
         QQuickItem *button = item("searchButton");
@@ -1301,13 +1301,13 @@ private slots:
             const QPointF right = button->mapToItem(page, QPointF(button->width(), 0));
             return right.x() <= page->width() + 0.5;
         };
-        for (int tab = 0; tab <= 3; ++tab) {
-            call("selectTab", tab);
+        for (const char *tab : {"chats", "activity", "teams", "calendar"}) {
+            call("selectTab", QString::fromLatin1(tab));
             QTest::qWait(30);
-            QVERIFY2(inside("moreButton"), qPrintable(QStringLiteral("tab %1: the menu button is outside the column").arg(tab)));
-            if (tab == 3) QVERIFY2(inside("markAllRead"), "the activity filters push the mark-read button out of the column");
+            QVERIFY2(inside("moreButton"), qPrintable(QStringLiteral("%1: the menu button is outside the column").arg(QString::fromLatin1(tab))));
+            if (qstrcmp(tab, "activity") == 0) QVERIFY2(inside("markAllRead"), "the activity filters push the mark-read button out of the column");
         }
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
     }
 
     void aGifInAMessagePlaysWhileTheWindowIsInFront()
@@ -1364,7 +1364,7 @@ private slots:
 
     void aChannelCanBeShownAmongTheChats()
     {
-        call("selectTab", 1);
+        call("selectTab", QStringLiteral("teams"));
         QTest::qWait(30);
         // The first channel's row (what its right-click entry "Show in Chat list" calls).
         QQuickItem *row = nullptr;
@@ -1377,14 +1377,14 @@ private slots:
         QVERIFY(QMetaObject::invokeMethod(row, "toggleInChats"));
         QCOMPARE(backend->property("calls").toStringList().last(), QStringLiteral("outOfChats:19:general@thread.tacv2"));
         QTRY_VERIFY(!row->property("inChats").toBool());
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
     }
 
     void clickingAnActivityEntryOpensItsChatAtTheMessageAndMarksItRead()
     {
         // The entry opens its chat at the message it is about (Backend::openActivityItem jumps to it),
         // and each Activity entry has its own read flag in Teams: opening one sets it.
-        call("selectTab", 3);
+        call("selectTab", QStringLiteral("activity"));
         QQuickItem *list = item("activityList");
         QTRY_VERIFY(list->isVisible());
         QQuickItem *row = nullptr;
@@ -1403,7 +1403,7 @@ private slots:
         QTRY_COMPARE(item("chat")->property("highlightedId").toString(), QStringLiteral("m1")); // at the message
         disconnect(backend, SIGNAL(activityReadRequested(QString)), this, SLOT(rebuildActivity()));
         activity.setItems(before);
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
     }
 
     void clickingAReplysQuoteJumpsToTheQuotedMessage()
@@ -1775,7 +1775,7 @@ private slots:
         // omawarp's sidebars). What is drawn on it takes its shades from it: the open chat's tint is of
         // the sidebar, an avatar's ring is its row's color (not the background's, which showed as a
         // lighter circle), and the chat keeps the background.
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
         selectChat("19:falcon@thread.v2", "Project Falcon");
         QCOMPARE(item("sidebarFill")->property("color").value<QColor>(), theme->chrome());
         QVERIFY(theme->chrome() != window->color());
@@ -1813,7 +1813,7 @@ private slots:
     {
         // Me, new chat, search, refresh and the menu are a bar at the bottom of the left column, under
         // the list; the tabs are at the top, and the status menu opens inside the window.
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
         QQuickItem *page = item("conversations");
         QQuickItem *bar = item("sidebarBar");
         QQuickItem *list = item("chatList");
@@ -1897,7 +1897,8 @@ private slots:
         QCOMPARE(shownNames().first(), QStringLiteral("New chat")); // OmaTeams' own first
         QCOMPARE(keyOf(QStringLiteral("Go to chat")), QStringLiteral("ctrl+g")); // then every window's
         QCOMPARE(keyOf(QStringLiteral("Sidebar: chats")), QStringLiteral("ctrl+1"));
-        QCOMPARE(keyOf(QStringLiteral("Sidebar: activity")), QStringLiteral("ctrl+4"));
+        QCOMPARE(keyOf(QStringLiteral("Sidebar: activity")), QStringLiteral("ctrl+2")); // beside Chat
+        QCOMPARE(keyOf(QStringLiteral("Sidebar: calendar")), QStringLiteral("ctrl+4"));
         QVERIFY(shownNames().contains(QStringLiteral("Scroll faster")));
         QCOMPARE(keyOf(QStringLiteral("Show the keys")), QStringLiteral("f1"));
         QCOMPARE(keyOf(QStringLiteral("Close the window")), QStringLiteral("ctrl+w"));
@@ -1976,10 +1977,20 @@ private slots:
     {
         // omawarp's NumberKeys: Ctrl+1 to Ctrl+4 the tabs, Alt+1 to Alt+9 the rows of the list shown,
         // counted from the top of the screen.
+        // In the order drawn: Chat, Activity, Teams, Calendar.
+        QList<QQuickItem *> buttons;
+        for (QQuickItem *t : OmawarpTest::itemsUnder(item("conversations")))
+            if (t->inherits("QQuickTabButton")) buttons << t;
+        std::sort(buttons.begin(), buttons.end(), [](QQuickItem *a, QQuickItem *b) { return a->mapToScene({}).x() < b->mapToScene({}).x(); });
+        QStringList drawn;
+        for (QQuickItem *b : buttons) drawn << b->property("text").toString();
+        QCOMPARE(drawn, QStringList({QStringLiteral("Chat"), QStringLiteral("Activity"), QStringLiteral("Teams"), QStringLiteral("Calendar")}));
         QTest::keyClick(window, Qt::Key_2, Qt::ControlModifier);
+        QTRY_VERIFY(item("conversations")->property("activityView").toBool());
+        QTest::keyClick(window, Qt::Key_3, Qt::ControlModifier);
         QTRY_VERIFY(item("conversations")->property("teamsView").toBool());
         QTest::keyClick(window, Qt::Key_4, Qt::ControlModifier);
-        QTRY_VERIFY(item("conversations")->property("activityView").toBool());
+        QTRY_VERIFY(item("conversations")->property("calendarView").toBool());
         QTest::keyClick(window, Qt::Key_1, Qt::ControlModifier);
         QTRY_VERIFY(item("conversations")->property("chatsView").toBool());
         QQuickItem *list = item("chatList");
@@ -2056,7 +2067,7 @@ private slots:
         ActivityItem missing = before.first();
         missing.id = "missing";
         activity.setItems({missing});
-        call("selectTab", 3);
+        call("selectTab", QStringLiteral("activity"));
         QQuickItem *list = item("activityList");
         QTRY_VERIFY(list->isVisible());
         QQuickItem *row = nullptr;
@@ -2068,7 +2079,7 @@ private slots:
         selectChat("19:general@thread.tacv2", "General");
         QTRY_COMPARE(item("chatHeader")->property("subtitle").toString(), backend->property("fullHistoryStatus").toString());
         activity.setItems(before);
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
     }
 
     void typingAtInTheChatListsItsMembers()
@@ -2091,12 +2102,12 @@ private slots:
 
     void theOtherTabsShowTheirLists()
     {
-        for (int tab = 1; tab <= 3; ++tab) {
-            call("selectTab", tab);
+        for (const char *tab : {"activity", "teams", "calendar"}) {
+            call("selectTab", QString::fromLatin1(tab));
             QTest::qWait(30);
-            screenshot(QStringLiteral("dark-tab%1").arg(tab));
+            screenshot(QStringLiteral("dark-tab-%1").arg(QString::fromLatin1(tab)));
         }
-        call("selectTab", 0);
+        call("selectTab", QStringLiteral("chats"));
     }
 
     void withoutASessionTheLoginPageShows()

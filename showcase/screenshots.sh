@@ -10,7 +10,7 @@
 # the offscreen platform cannot draw the round avatars (MultiEffect).
 #
 # Without a list of shots it takes the five of the README and banners; a shot names its picture, the
-# scene of showcase.json, the tab (0 chats, 1 teams, 2 calendar, 3 activity) and the seconds to wait.
+# scene of showcase.json, the tab by its name (chats, activity, teams, calendar) and the seconds to wait.
 #
 # OMATEAMS_SHOWCASE_THEME picks the Omarchy theme (default tokyo-night, to go with the icon's blues);
 # OMATEAMS_BIN the binary (default the build folder's).
@@ -20,7 +20,7 @@ repo=$(dirname "$here")
 out=${1:-$repo/docs/screenshots}
 shift || true
 shots=("$@")
-[ ${#shots[@]} -gt 0 ] || shots=(chat:default:0:7 one-to-one:mike:0:7 channel-thread:incident:1:7 calendar:default:2:7 activity:default:3:7)
+[ ${#shots[@]} -gt 0 ] || shots=(chat:default:chats:7 one-to-one:mike:chats:7 channel-thread:incident:teams:7 calendar:default:calendar:7 activity:default:activity:7)
 theme=${OMATEAMS_SHOWCASE_THEME:-tokyo-night}
 scale=${OMATEAMS_SHOWCASE_SCALE:-0.75}
 bin=${OMATEAMS_BIN:-$repo/native/build/omateams}
@@ -49,5 +49,5 @@ shot() {
 
 for spec in "${shots[@]}"; do
     IFS=: read -r name scene tab delay <<< "$spec"
-    shot "$name" "$scene" "${tab:-0}" "${delay:-7}"
+    shot "$name" "$scene" "${tab:-chats}" "${delay:-7}"
 done

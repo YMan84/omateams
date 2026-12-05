@@ -14,7 +14,7 @@ trap 'rm -r "$tmp"' EXIT
 
 # One shot per theme, all of the same scene.
 for t in "${themes[@]}"; do
-    OMATEAMS_SHOWCASE_THEME=$t "$here/screenshots.sh" "$tmp" "$t:default:0:7" > /dev/null
+    OMATEAMS_SHOWCASE_THEME=$t "$here/screenshots.sh" "$tmp" "$t:default:chats:7" > /dev/null
     [ -f "$tmp/$t.png" ] || { echo "no screenshot in the theme $t"; exit 1; }
 done
 
