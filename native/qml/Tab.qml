@@ -53,7 +53,7 @@ QQC2.TabButton {
         }
     }
     background: Rectangle {
-        color: tab.hovered && !tab.checked ? theme.hover : "transparent"
+        color: { theme.colors; return tab.hovered && !tab.checked ? theme.over(tab.palette.window, .06) : "transparent" } // of the surface it is on
         radius: theme.radius
         Rectangle {
             visible: tab.checked

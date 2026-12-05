@@ -42,6 +42,7 @@ class Theme : public QObject
     // The few colors the window is drawn in, mixed from the palette so they sit right on any
     // theme: surfaces a step away from the background, text in three strengths, and states.
     Q_PROPERTY(QColor panel READ panel NOTIFY changed)
+    Q_PROPERTY(QColor chrome READ chrome NOTIFY changed)
     Q_PROPERTY(QColor raised READ raised NOTIFY changed)
     Q_PROPERTY(QColor hover READ hover NOTIFY changed)
     Q_PROPERTY(QColor line READ line NOTIFY changed)
@@ -98,6 +99,12 @@ public:
     Q_INVOKABLE static QColor mix(const QColor &from, const QColor &to, double amount);
     QColor toward(double amount) const { return mix(color("background"), color("foreground"), amount); }
     QColor panel() const { return toward(.035); }
+    // Sidebars (the left column): darker than the background, as Herdr's and omawarp's `chrome`
+    // (WarpTheme): the background 32% of the way to black on a dark theme, 5% on a light one.
+    QColor chrome() const { return mix(color("background"), Qt::black, light() ? .05 : .32); }
+    // A shade of `base` toward the foreground, as panel (.035), hover (.06) and raised (.085) are of the
+    // background: the same shades for parts drawn on another surface (palette.window, the sidebar's chrome).
+    Q_INVOKABLE QColor over(const QColor &base, double amount) const { return mix(base, color("foreground"), amount); }
     QColor raised() const { return toward(.085); }
     QColor hover() const { return toward(.06); }
     QColor line() const { return toward(.13); }

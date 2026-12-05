@@ -12,6 +12,11 @@ Item {
     // Nothing of the column draws over the chat beside it.
     clip: true
     readonly property var app: QQC2.ApplicationWindow.window
+    // A sidebar, darker than the chat, as Herdr's and omawarp's (theme.chrome). Everything on it takes
+    // its shades from palette.window, which passes down: rows, buttons, tabs, the search field, and the
+    // rings around the avatars' presence dots, which in the background's color showed as lighter circles.
+    palette.window: theme.chrome
+    Rectangle { objectName: "sidebarFill"; anchors.fill: parent; color: theme.chrome }
 
     // The chat search sits behind the search button: shown, it takes the focus; hidden, it is emptied,
     // so the list is never filtered by words out of sight.
@@ -523,7 +528,7 @@ Item {
                 // A channel's picture is its team's initial.
                 name: row.channel ? row.title.split(" › ")[0] : row.title
                 mri: row.peer
-                ring: row.highlighted ? theme.accentSoft : theme.background
+                ring: row.fill // the row's color, hovered or open too
                 MouseArea { anchors.fill: parent; enabled: row.peer !== ""; cursorShape: Qt.PointingHandCursor; onClicked: page.app.showPerson(row.peer) }
             }
             ColumnLayout {

@@ -19,7 +19,7 @@ QQC2.TextField {
 
     background: Rectangle {
         radius: theme.radius
-        color: theme.panel
+        color: { theme.colors; return theme.over(field.palette.window, .035) } // the panel shade of the surface it is on
         border.width: 1
         // Focused, as the message box (TextBox): three quarters of the way to the accent.
         border.color: field.activeFocus ? theme.mix(theme.line, theme.accent, 0.75) : theme.line

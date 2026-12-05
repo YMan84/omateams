@@ -11,7 +11,7 @@ Item {
     id: root
     property string name
     property string mri          // empty: no picture, no presence (group chats)
-    property color ring: theme.background   // around the dot: the color behind the avatar
+    property color ring: palette.window   // around the dot: the color behind the avatar (the surface it is on)
     // The dot's size as a part of the avatar's, and how far it hangs past the avatar's edge. As
     // Teams' (measured): the color about 31% of the avatar, in a thin edge of the color behind it
     // (4.5% of the avatar each side), flush in the corner. A fixed 2 px edge took half of a 30% dot

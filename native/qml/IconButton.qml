@@ -23,7 +23,8 @@ QQC2.AbstractButton {
     }
     background: Rectangle {
         radius: theme.radius
-        color: button.down ? theme.raised : (button.hovered || button.checked ? theme.hover : "transparent")
+        // Shades of the surface it is on (palette.window), as ListRow's.
+        color: { theme.colors; return button.down ? theme.over(button.palette.window, .085) : (button.hovered || button.checked ? theme.over(button.palette.window, .06) : "transparent") }
     }
 
     QQC2.ToolTip.text: tip

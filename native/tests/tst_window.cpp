@@ -1743,6 +1743,46 @@ private slots:
         messages.setTracksReads(false);
     }
 
+    void theSidebarIsDarkerAndWhatIsOnItFollows()
+    {
+        // The left column is the theme's chrome, darker than the chat beside it (as Herdr's and
+        // omawarp's sidebars). What is drawn on it takes its shades from it: the open chat's tint is of
+        // the sidebar, an avatar's ring is its row's color (not the background's, which showed as a
+        // lighter circle), and the chat keeps the background.
+        call("selectTab", 0);
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        QCOMPARE(item("sidebarFill")->property("color").value<QColor>(), theme->chrome());
+        QVERIFY(theme->chrome() != window->color());
+        QQuickItem *list = item("chatList");
+        QTRY_VERIFY(list->property("count").toInt() > 1);
+        int open = 0, idle = 0;
+        for (int i = 0; i < list->property("count").toInt(); ++i) {
+            QQuickItem *row = nullptr;
+            QMetaObject::invokeMethod(list, "itemAtIndex", Q_RETURN_ARG(QQuickItem *, row), Q_ARG(int, i));
+            if (!row || !row->property("fill").isValid()) continue;
+            const QColor fill = row->property("fill").value<QColor>();
+            if (row->property("highlighted").toBool()) {
+                ++open;
+                QCOMPARE(fill, Theme::mix(theme->chrome(), theme->accentColor(), .16));
+            } else if (!row->property("hovered").toBool()) {
+                ++idle;
+                QCOMPARE(fill, theme->chrome());
+            }
+            QQuickItem *avatar = row->findChild<QQuickItem *>("sidebarAvatar");
+            QVERIFY(avatar);
+            QCOMPARE(avatar->property("ring").value<QColor>(), fill);
+        }
+        QCOMPARE(open, 1);
+        QVERIFY(idle > 0);
+        // The chat beside it: its avatars' rings are the background.
+        QQuickItem *bubbleRow = nullptr;
+        QTRY_VERIFY(QMetaObject::invokeMethod(item("messageList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem *, bubbleRow), Q_ARG(int, 1)) && bubbleRow);
+        QQuickItem *messageAvatar = bubbleRow->findChild<QQuickItem *>("messageAvatar");
+        QVERIFY(messageAvatar);
+        QCOMPARE(messageAvatar->property("ring").value<QColor>(), window->color());
+        screenshot("sidebar-chrome");
+    }
+
     void theMessageMenuCopiesTheMessagesId()
     {
         // ⋮ → Copy message ID puts the message's id on the clipboard, to name it while testing.

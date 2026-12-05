@@ -69,6 +69,28 @@ private slots:
 
     // --- OmaTeams' additions ------------------------------------------------------------------
 
+    void theSidebarIsDarkerThanTheBackground()
+    {
+        // `chrome`, as Herdr's and omawarp's: the background 32% of the way to black on a dark theme
+        // (Nord's #2e3440 gives Herdr's #1f232c), 5% on a light one.
+        const auto near = [](const QColor &a, const QColor &b) {
+            return qAbs(a.red() - b.red()) <= 1 && qAbs(a.green() - b.green()) <= 1 && qAbs(a.blue() - b.blue()) <= 1;
+        };
+        QTemporaryDir dark;
+        writeTheme(dark.path(), "background = \"#2e3440\"\nforeground = \"#d8dee9\"\n");
+        Theme nord(dark.path());
+        QVERIFY(!nord.light());
+        QVERIFY2(near(nord.chrome(), QColor("#1f232c")), qPrintable(nord.chrome().name()));
+        QTemporaryDir light;
+        writeTheme(light.path(), "mode = \"light\"\nbackground = \"#eff1f5\"\nforeground = \"#4c4f69\"\n");
+        Theme latte(light.path());
+        QVERIFY2(near(latte.chrome(), QColor("#e3e5e9")), qPrintable(latte.chrome().name()));
+        // The shades of another surface: over() of the background are the background's own.
+        QCOMPARE(nord.over(nord.backgroundColor(), .06), nord.hover());
+        QCOMPARE(nord.over(nord.backgroundColor(), .085), nord.raised());
+        QCOMPARE(nord.over(nord.backgroundColor(), .035), nord.panel());
+    }
+
     void aBackgroundWithoutTextGetsTextThatReadsOnIt()
     {
         QTemporaryDir dir;
