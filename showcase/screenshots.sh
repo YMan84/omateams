@@ -17,7 +17,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
-out=${1:-$here/screenshots}
+out=${1:-$repo/docs/screenshots}
 shift || true
 shots=("$@")
 [ ${#shots[@]} -gt 0 ] || shots=(chat:default:0:7 one-to-one:mike:0:7 channel-thread:incident:1:7 calendar:default:2:7 activity:default:3:7)
