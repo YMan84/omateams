@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
 import Omawarp
+import "Icons.js" as Icons
 
 // A channel post with its replies, and the box to reply in the thread.
 Item {
@@ -76,7 +77,8 @@ Item {
             Layout.bottomMargin: 0
             visible: backend.threadQuoteWho !== ""
             textFormat: Text.StyledText
-            text: "<b>" + backend.threadQuoteWho + "</b>: " + backend.threadQuoteText
+            // The name in bold; both come from Teams, so they are escaped first and show as typed.
+            text: "<b>" + Icons.escaped(backend.threadQuoteWho) + "</b>: " + Icons.escaped(backend.threadQuoteText)
             closable: true
             onClosed: backend.clearThreadQuote()
         }

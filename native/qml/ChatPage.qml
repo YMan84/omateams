@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
 import Omawarp
+import "Icons.js" as Icons
 
 // The open chat or channel: its messages, newest at the bottom, and the box to write in.
 Item {
@@ -352,7 +353,8 @@ Item {
             Layout.bottomMargin: 0
             visible: backend.quoteWho !== ""
             textFormat: Text.StyledText
-            text: "<b>" + backend.quoteWho + "</b>: " + backend.quoteText
+            // The name in bold; both come from Teams, so they are escaped first and show as typed.
+            text: "<b>" + Icons.escaped(backend.quoteWho) + "</b>: " + Icons.escaped(backend.quoteText)
             closable: true
             onClosed: backend.clearQuote()
         }

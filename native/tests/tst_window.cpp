@@ -17,8 +17,10 @@
 #include <QWheelEvent>
 #include <QSortFilterProxyModel>
 #include <QTemporaryDir>
+#include <QTextDocument>
 #include <QtTest>
 
+#include "omawarptest.h"
 #include "markdownhighlighter.h"
 #include "emojicatalog.h"
 #include "backend.h"
@@ -94,7 +96,7 @@ class WindowTest : public QObject
     QObject *backend = nullptr;
     QObject *desktop = nullptr;
     QQuickWindow *window = nullptr;
-    QStringList warnings;
+    OmawarpTest::QmlWarnings *warnings = nullptr; // the engine's warnings: every step must end with none
 
     ConversationModel conversations;
     QSortFilterProxyModel filtered;
@@ -135,11 +137,7 @@ class WindowTest : public QObject
     }
     void screenshot(const QString &name)
     {
-        const QString dir = qEnvironmentVariable("OMATEAMS_TEST_SCREENSHOTS");
-        if (dir.isEmpty()) return;
-        QDir().mkpath(dir);
-        QTest::qWait(150);
-        QVERIFY(window->grabWindow().save(dir + "/" + name + ".png"));
+        OmawarpTest::saveShot(window, "OMATEAMS_TEST_SCREENSHOTS", name);
     }
 
     // Every entry read, as a new list (a model reset).
@@ -249,9 +247,7 @@ private slots:
 
         fillModels();
         engine = new QQmlApplicationEngine(this);
-        connect(engine, &QQmlEngine::warnings, this, [this](const QList<QQmlError> &errors) {
-            for (const QQmlError &e : errors) warnings << e.toString();
-        });
+        warnings = new OmawarpTest::QmlWarnings(engine);
         QQmlComponent fake(engine, QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/FakeBackend.qml")));
         backend = fake.create();
         QVERIFY2(backend, qPrintable(fake.errorString()));
@@ -268,7 +264,7 @@ private slots:
         backend->setProperty("animatedFile", QUrl::fromLocalFile(QStringLiteral(OMATEAMS_TEST_DATA_DIR "/emoji.gif")).toString());
 
         QQmlComponent desktopComponent(engine);
-        desktopComponent.setData("import QtQuick\nQtObject { property bool startAtLogin: false; property bool trayAvailable: false }", QUrl());
+        desktopComponent.setData("import QtQuick\nQtObject { property bool startAtLogin: false }", QUrl());
         desktop = desktopComponent.create();
         QVERIFY(desktop);
         desktop->setParent(this);
@@ -297,7 +293,7 @@ private slots:
     void cleanup()
     {
         // Every step must leave the log clean: a warning is a failure.
-        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+        QVERIFY2(warnings->isEmpty(), qPrintable(warnings->text()));
     }
 
     void everyQmlFileIsInTheAppsResources()
@@ -1858,7 +1854,6 @@ private slots:
         QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
         QTRY_VERIFY(picker->property("visible").toBool());
         QTRY_VERIFY(item("paletteField")->hasActiveFocus());
-        const auto type = [this](const char *text) { for (const char *c = text; *c; ++c) QTest::keyClick(window, *c); };
         const auto shownNames = [picker] {
             QStringList names;
             for (const QVariant &v : picker->property("shown").toList()) names << v.toMap().value("name").toString();
@@ -1868,7 +1863,7 @@ private slots:
         QVERIFY(shownNames().contains(QStringLiteral("Find in this chat"))); // a chat is open
         QCOMPARE(picker->property("shown").toList().first().toMap().value("key").toString(), QStringLiteral("Ctrl+G"));
         screenshot("command-palette");
-        type("stat busy");
+        OmawarpTest::typeInto(window, "stat busy");
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Set status: Busy")}));
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY(!picker->property("visible").toBool());
@@ -1877,7 +1872,7 @@ private slots:
         // Nothing matches: it says so; Esc closes.
         QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
         QTRY_VERIFY(picker->property("visible").toBool());
-        type("zzz no such command");
+        OmawarpTest::typeInto(window, "zzz no such command");
         QTRY_VERIFY(shown("pickerEmpty"));
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!picker->property("visible").toBool());
@@ -1893,13 +1888,48 @@ private slots:
         QTRY_COMPARE(picker->property("current").toInt(), 2);
         QTest::keyClick(window, Qt::Key_Up);
         QTRY_COMPARE(picker->property("current").toInt(), 1);
-        type("eng rel"); // typing starts again from the top of what matches
+        OmawarpTest::typeInto(window, "eng rel"); // typing starts again from the top of what matches
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Engineering › Releases")}));
         QCOMPARE(picker->property("current").toInt(), 0);
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY(!picker->property("visible").toBool());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
         selectChat("19:falcon@thread.v2", "Project Falcon");
+    }
+
+    void aQuotesNameAndTextShowAsTypedInTheBanner()
+    {
+        // The banner over the message box draws the quoted name in bold: both come from Teams, and a
+        // '<' or '&' in them shows as typed, not as formatting or a link.
+        const QString who = QStringLiteral("Ada <b>Love</b> & co");
+        const QString text = QStringLiteral("x < y && <a href=\"https://example.com\">link</a> &amp;");
+        const auto shownText = [this](const char *banner) {
+            QTextDocument document;
+            document.setHtml(item(banner)->property("text").toString());
+            return document.toPlainText();
+        };
+        selectChat("19:falcon@thread.v2", "Project Falcon");
+        backend->setProperty("quoteText", text);
+        backend->setProperty("quoteWho", who);
+        QTRY_VERIFY(shown("quoteBanner"));
+        QCOMPARE(shownText("quoteBanner"), who + ": " + text);
+        QVERIFY(item("quoteBanner")->property("text").toString().startsWith(QStringLiteral("<b>"))); // the name still bold
+        backend->setProperty("quoteWho", "");
+        backend->setProperty("quoteText", "");
+
+        // The thread's banner the same.
+        selectChat("19:general@thread.tacv2", "Engineering › General");
+        QVERIFY(QMetaObject::invokeMethod(backend, "openThread", Q_ARG(QVariant, "m5")));
+        call("openThread");
+        QTRY_VERIFY(shown("thread"));
+        backend->setProperty("threadQuoteText", text);
+        backend->setProperty("threadQuoteWho", who);
+        QTRY_VERIFY(shown("threadQuoteBanner"));
+        QCOMPARE(shownText("threadQuoteBanner"), who + ": " + text);
+        backend->setProperty("threadQuoteWho", "");
+        backend->setProperty("threadQuoteText", "");
+        call("closeThread");
+        QTRY_VERIFY(!shown("thread"));
     }
 
     void theMessageMenuCopiesTheMessagesId()

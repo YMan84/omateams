@@ -56,3 +56,9 @@ function presenceStrokes(name) {
     default: return []
     }
 }
+
+// Text from Teams (a name, a message) made safe to put into rich text (Text.StyledText): its &, <, >
+// and " become entities, so it shows as typed rather than as formatting or a link.
+function escaped(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+}
