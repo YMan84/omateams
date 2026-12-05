@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtMultimedia
+import Omawarp
 
 // The video of a native call: the other side full size, our camera in a corner. The call
 // controls stay in the window's call bar.

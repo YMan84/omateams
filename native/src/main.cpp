@@ -126,6 +126,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("desktop"), &desktop);
     engine.rootContext()->setContextProperty(QStringLiteral("theme"), &theme);
     engine.rootContext()->setContextProperty(QStringLiteral("preferences"), &preferences);
+    followScrollSpeed(engine, preferences); // the speed omawarp's WheelScroll scrolls at
     engine.rootContext()->setContextProperty(QStringLiteral("emojis"), &emojis);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.load(QUrl(QStringLiteral("qrc:/OmaTeams/qml/Main.qml")));

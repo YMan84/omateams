@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
+import Omawarp
 
 // A channel post with its replies, and the box to reply in the thread.
 Item {
@@ -58,7 +59,7 @@ Item {
             bottomMargin: theme.largeSpacing
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
-            WheelScroll { view: replies }
+            WheelScroll { view: replies; lineHeight: theme.textSize * 1.6 }
             delegate: MessageBubble {
                 id: row
                 highlighted: page.highlightedId !== "" && row.id === page.highlightedId

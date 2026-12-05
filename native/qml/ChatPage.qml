@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
+import Omawarp
 
 // The open chat or channel: its messages, newest at the bottom, and the box to write in.
 Item {
@@ -265,7 +266,7 @@ Item {
             bottomMargin: theme.largeSpacing
             boundsBehavior: Flickable.StopAtBounds
             QQC2.ScrollBar.vertical: ThemedScrollBar {}
-            WheelScroll { view: messages; onScrolled: page.stopSettling() }
+            WheelScroll { view: messages; lineHeight: theme.textSize * 1.6; onScrolled: page.stopSettling() }
             onContentHeightChanged: if (page.settlingId !== "") Qt.callLater(page.keepSettling)
 
             // Reaching the oldest row (top of the view) loads the previous page.

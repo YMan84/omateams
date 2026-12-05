@@ -2,7 +2,7 @@
 
 ## Arch Linux (Omarchy), x86_64 and aarch64
 
-`arch/PKGBUILD` builds the working copy it sits in, the way Omabraid's does, and installs the package:
+`arch/PKGBUILD` builds the working copy it sits in, the way Omabraid's does, and installs the package (the omawarp submodule must be checked out: `git submodule update --init`):
 
     cd packaging/arch
     makepkg -fsi

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Window
+import Omawarp
 
 // A picture from a chat shown inside the app, over the window: wheel or buttons to zoom,
 // drag to move, double click to switch between fit and full size, Esc or a click outside to close.

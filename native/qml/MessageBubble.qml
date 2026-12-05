@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Effects
 import QtQuick.Layouts
 import "Icons.js" as Icons
+import Omawarp
 
 // One message, as a bubble: mine on the right in a tint of the accent, others' on the left with
 // their picture. In a channel, posts show a "N replies / Reply" link that opens the thread.

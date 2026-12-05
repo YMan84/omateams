@@ -15,14 +15,15 @@ Start here. OmaTeams is a personal fork of Kollega (`fork-of-kollega`): a native
 - `native/src/messagestore.*`, `historycrawler.*`, `chatreader.*`, `native/read/`: the SQLite message database, search, the Keep full history crawl, and `omateams-read`, the read-only reader for agents (`context/message-store.md`).
 - `native/src/emojicatalog.*`, `native/data/emoticons.json`, `native/tools/update-emoticons.py`: the emoji picker's list, learned quick reactions, and the script that refreshes the list (`context/emoji-and-reactions.md`).
 - `native/src/presenceinfo.*`: presence icon, color, words and the tray icon with the dot (`context/presence-and-activity.md`).
-- `native/src/theme.*`, `preferences.*`, `demo.h`, `native/qml/`: the Omarchy theme, the operator's settings, demo mode and the interface (`context/window.md`).
+- `native/omawarp/` (a submodule): omawarp, the operator's apps' shared base: `WarpTheme` (the Omarchy theme followed live, sizes and mixed colors), the components the interface is built from (`Glyph`, `IconButton`, `ListRow`, `Tab`, `InputField`, `TextBox`, `TextButton`, `PopupMenu`, `MenuEntry`, `MenuLine`, `ModalDialog`, `Banner`, `Divider`, `Spinner`, `ThemedList`, `ThemedScrollBar`, `SectionHeader`, `Placeholder`, `PageHeader`, `ThemedCombo`), `WheelScroll` and its `Scrolling` speed, and `Picker` (the palette). QML files `import Omawarp`; the module is a static plugin, imported in `theme.cpp`.
+- `native/src/theme.*`, `preferences.*`, `demo.h`, `native/qml/`: OmaTeams' theme (omawarp's `WarpTheme` and the chat's own colors), the operator's settings, demo mode and the interface (`context/window.md`).
 - `native/src/nativecall.*`, `callengine.*`, `calljson.*`, `sdpdialect.*`, `screencast.*`, `mediadevices.*`, `native/docs/calling-protocol.md`: native calls (`context/calls.md`).
 - `native/src/avatarcache.*`, `mediacache.*`: profile pictures and message pictures downloaded on demand into the cache folder (see Where data lives).
 - `native/call/`: `omateams-capture`, Teams web in a QtWebEngine window that records the calling protocol; a developer tool, built only with `-DBUILD_CALL_HELPER=ON`, never started by the app.
 - `native/tests/`: the Qt Test suite, `fakeserver.h`, and `offer_dump.cpp` (`omateams-offer-test`, not built by default) (`context/tests.md`).
 - `native/translations/`: upstream's eleven `.ts` files, compiled in by `qt_add_translations` and picked by the system locale; not maintained (`english-only`).
 - `packaging/arch/PKGBUILD`: one Arch package that builds the working copy, for x86_64 and aarch64; the call plugins are optional dependencies (`arch-pkgbuild-from-checkout`, `calls-need-gstreamer-plugins`).
-- `LICENSES/`: the licenses of what was copied in (omaci's `Theme` is MIT).
+- `LICENSES/`: the licenses of what was copied in (omaci's theme, MIT, which now lives in omawarp).
 
 ## Programs
 

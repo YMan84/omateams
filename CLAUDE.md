@@ -33,9 +33,9 @@ Paths in these docs are relative to the repository root, `~/Git/omateams`; `cd` 
 
 ## Folders
 
-- `native/`: the CMake project: `src/` (C++; all but `main.cpp` is the library `omateams_core`), `qml/` (the interface, listed in `qml/qml.qrc`), `tests/`, `signin/` (the `omateams-signin` helper), `call/` (developer-only protocol recorder), `data/`, `tools/`, `translations/` (upstream's, not maintained), `docs/`.
+- `native/`: the CMake project: `omawarp/` (a git submodule: omawarp, the operator's apps' shared base, whose theme and components the window is drawn with; read its `AGENTS.md`, never edit this copy: change `~/Git/omawarp-framework`, commit there, then `git submodule update --remote native/omawarp`), `src/` (C++; all but `main.cpp` is the library `omateams_core`), `qml/` (the interface, listed in `qml/qml.qrc`), `tests/`, `signin/` (the `omateams-signin` helper), `call/` (developer-only protocol recorder), `data/`, `tools/`, `translations/` (upstream's, not maintained), `docs/`.
 - `showcase/`: the made-up company of showcase mode, and the scripts that make `docs/screenshots/` and the banners (`showcase/README.md`).
-- `packaging/arch/`: the PKGBUILD. `LICENSES/`: notices for code copied in (omaci's `Theme`, MIT). `docs/`: screenshots and branding for the README.
+- `packaging/arch/`: the PKGBUILD. `LICENSES/`: notices for code copied in (omaci's theme, MIT, now in omawarp). `docs/`: screenshots and branding for the README.
 
 ## Checking a change
 

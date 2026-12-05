@@ -64,3 +64,9 @@ private:
     bool m_showOwnAvatar = false;
     QString m_agentCommand;
 };
+
+class QQmlEngine;
+// Makes omawarp's Scrolling (the speed its WheelScroll scrolls at, a singleton of the engine) follow
+// scrollSpeed: set now and on every change. The Settings page keeps editing scrollSpeed here.
+void followScrollSpeed(QQmlEngine &engine, const Preferences &preferences);
+

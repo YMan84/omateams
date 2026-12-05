@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
+import Omawarp
 
 // The window: the chat list, the open chat and an open thread side by side when there is room,
 // one at a time (with back buttons) when the window is narrow. Drawn in the Omarchy theme, which
@@ -87,11 +88,11 @@ QQC2.ApplicationWindow {
     Shortcut { sequence: "Ctrl+P"; enabled: root.signedIn; onActivated: root.commandPalette() }
     Shortcut { sequence: "Ctrl+G"; enabled: root.signedIn; onActivated: root.goToChat() }
 
-    // The command palette and "Go to chat", as OmaBraids' and omaci's (omawarp's Picker), in this
-    // window's look. One card for both.
-    Picker { id: picker }
+    // The command palette and "Go to chat": omawarp's Picker, as OmaBraids' and omaci's. One card for
+    // both, over the window (it is an item filling it).
+    Picker { id: picker; objectName: "picker"; z: 1000 }
     function goToChat() {
-        picker.show(qsTr("Go to chat"), backend.goToTargets(), item => {
+        picker.open(qsTr("Go to chat"), backend.goToTargets(), item => {
             backend.selectConversation(item.id, item.name)
             root.openChat()
         })
@@ -133,7 +134,7 @@ QQC2.ApplicationWindow {
         return list
     }
     function commandPalette() {
-        picker.show(qsTr("Run a command"), paletteCommands().map(c => ({ name: c.name, glyph: c.glyph, key: c.key, run: c.run })),
+        picker.open(qsTr("Run a command"), paletteCommands().map(c => ({ name: c.name, glyph: c.glyph, key: c.key, run: c.run })),
                     item => item.run())
     }
 

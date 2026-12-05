@@ -18,3 +18,7 @@ Presence colors are the one exception: available, busy and away are Teams' fixed
 ## Amended 2026-12-04
 
 The shared library turned down above now exists: omawarp (`~/Git/omawarp-framework`), the framework OmaBraids and omaci are built on. It is moving to OmaTeams' look (omawarp's `decisions/desktop-look.md`): OmaTeams' theme sizes and general components were copied into it, and its `Picker` is drawn in this look. OmaTeams is to take it as a submodule and drop its own copies, its window unchanged; until then OmaTeams keeps its own `Theme` and components, and the copies in omawarp are the ones that change.
+
+## Amended 2026-12-04, later
+
+OmaTeams is built on omawarp now (`native/omawarp`, a git submodule): its `Theme` is a subclass of omawarp's `WarpTheme` holding only the chat's colors, and its components, `WheelScroll` and the palette's `Picker` are omawarp's; its own copies are gone. The window was checked against its window tests' screenshots before and after: the same, but for the palette (omawarp's card, a little wider).

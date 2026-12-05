@@ -23,6 +23,12 @@ find_package(KF6Notifications REQUIRED)
 # Idle detection for the "Away" presence: keyboard and mouse input on the whole desktop.
 find_package(KF6IdleTime REQUIRED)
 
+# omawarp (native/omawarp, a git submodule): the operator's apps' shared base, whose theme and
+# components the window is drawn with (omawarp's decisions/desktop-look.md). Its QML module sits beside
+# the app's in the build folder.
+set(QT_QML_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml)
+add_subdirectory(omawarp)
+
 # Everything but main() is a static library, so the tests link the same code as the app.
 add_library(omateams_core STATIC
     src/backend.cpp
@@ -103,6 +109,7 @@ add_library(omateams_core STATIC
 )
 target_include_directories(omateams_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(omateams_core PUBLIC
+    omawarp omawarpplugin
     Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Network Qt6::WebSockets Qt6::Multimedia Qt6::Sql
     ZLIB::ZLIB
     Qt6Keychain::Qt6Keychain

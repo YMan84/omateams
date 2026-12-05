@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // The emoji picker, one for the window (Main.qml: app.pickEmoji): for a reaction (the React
 // button, the add-reaction chip) and for the message box's emoji button. It opens at the button
@@ -184,7 +185,7 @@ QQC2.Popup {
                 model: emojis
                 boundsBehavior: Flickable.StopAtBounds
                 QQC2.ScrollBar.vertical: ThemedScrollBar {}
-                WheelScroll { view: grid }
+                WheelScroll { view: grid; lineHeight: theme.textSize * 1.6 }
                 delegate: Item {
                     id: row
                     required property string header

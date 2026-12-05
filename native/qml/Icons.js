@@ -1,28 +1,7 @@
 .pragma library
 
-// The window's icons: glyphs of the Nerd Font Omarchy's font setting installs (Font Awesome's code
-// points, which every Nerd Font carries), so they are drawn in the theme's own colors and follow a
-// theme switch like the text does. One name per meaning; Glyph.qml draws them.
-const codes = {
-    "add": 0xf067, "add-person": 0xf234, "agent": 0xf06a9, "at": 0xf1fa, "attach": 0xf0c6, "back": 0xf060, "bell": 0xf0f3, "bell-off": 0xf1f6,
-    "calendar": 0xf073, "call": 0xf095, "camera": 0xf03d, "camera-off": 0xf05df, "chat": 0xf27a, "chats": 0xf086,
-    "check": 0xf00c, "eye": 0xf06e, "chevron-down": 0xf078, "chevron-left": 0xf053, "chevron-right": 0xf054, "chevron-up": 0xf077,
-    "clock": 0xf017, "code": 0xf121, "close": 0xf00d, "copy": 0xf0c5, "delete": 0xf1f8, "download": 0xf019, "edit": 0xf040,
-    "email": 0xf0e0, "emoji": 0xf118, "error": 0xf057, "file": 0xf016, "file-archive": 0xf1c6, "file-image": 0xf1c5,
-    "file-pdf": 0xf1c1, "file-presentation": 0xf1c4, "file-spreadsheet": 0xf1c3, "file-text": 0xf0f6,
-    "file-video": 0xf1c8, "file-word": 0xf1c2, "filter": 0xf0b0, "fit": 0xf0b2, "hang-up": 0xf0402, "hide": 0xf070, "history": 0xf1da,
-    "image": 0xf03e, "info": 0xf05a, "leave": 0xf235, "menu": 0xf142, "mic": 0xf130, "mic-off": 0xf131,
-    "new-chat": 0xf044, "open": 0xf08e, "person": 0xf007, "pin": 0xf08d, "power": 0xf011, "refresh": 0xf021,
-    "reply": 0xf112, "save": 0xf0c7, "screen": 0xf108, "search": 0xf002, "send": 0xf1d8, "settings": 0xf013,
-    "sign-in": 0xf090, "sign-out": 0xf08b, "stop": 0xf04d, "teams": 0xf0c0, "unread": 0xf0e0, "video": 0xf03d,
-    "warning": 0xf071, "web": 0xf0ac, "zoom-in": 0xf00e, "zoom-out": 0xf010
-}
-
-function glyph(name) {
-    const code = codes[name]
-    return code === undefined ? "" : String.fromCodePoint(code)
-}
-
+// The icon names and glyph() are omawarp's (native/omawarp/qml/Icons.js; its Glyph draws them). These
+// are the chat's own helpers: a shared file's icon name, initials, times, presence strokes.
 // The icon for a shared file, by its extension.
 function fileIcon(type) {
     switch ((type || "").toLowerCase()) {

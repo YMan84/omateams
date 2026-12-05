@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // Who a person is: picture, role, department, email, with chat and email shortcuts.
 ModalDialog {

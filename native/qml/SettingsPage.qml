@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // The microphone, speakers and camera of the calls (the first entry of each list is the system
 // default; the choice is used when a call starts), the scroll speed, how availability shows on

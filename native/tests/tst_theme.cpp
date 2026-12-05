@@ -36,7 +36,7 @@ private slots:
         QTemporaryDir dir;
         Theme theme(dir.path());
         QCOMPARE(theme.accent(), QString("#FFD60A"));
-        QCOMPARE(theme.accentForeground(), QColor(Qt::black));
+        QCOMPARE(QColor(theme.accentForeground()), QColor(Qt::black)); // omawarp gives it as a color name
         QVERIFY(!theme.light());
     }
 
@@ -46,7 +46,7 @@ private slots:
         writeTheme(dir.path(), "accent = \"#112233\"\n");
         Theme theme(dir.path());
         QCOMPARE(theme.accent(), QString("#112233"));
-        QCOMPARE(theme.accentForeground(), QColor(Qt::white));
+        QCOMPARE(QColor(theme.accentForeground()), QColor(Qt::white));
     }
 
     void themeFollowsTheWholePaletteLightOnesToo()
@@ -211,5 +211,5 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(ThemeTest)
+QTEST_MAIN(ThemeTest) // omawarp's theme measures the font's cell: a GUI application
 #include "tst_theme.moc"

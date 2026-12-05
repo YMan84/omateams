@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import OmaTeams
+import Omawarp
 
 // Message input, a card floating over the bottom of the chat as in Teams: the text, then the
 // emoji, attach and code-block buttons and Send. Enter sends, Shift+Enter adds a new line (inside a
@@ -255,7 +256,7 @@ ColumnLayout {
                 contentItem: ListView {
                     id: candidates
                     implicitHeight: Math.min(contentHeight, theme.textSize * 16)
-                    WheelScroll { view: candidates }
+                    WheelScroll { view: candidates; lineHeight: theme.textSize * 1.6 }
                     clip: true
                     model: mentionPopup.candidates
                     delegate: ListRow {

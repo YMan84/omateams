@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // Files dragged over a chat: the place lights up, and the files dropped are handed on.
 DropArea {

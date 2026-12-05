@@ -1,0 +1,3 @@
+[submodule "native/omawarp"]
+	path = native/omawarp
+	url = /home/yzinchuk/Git/omawarp-framework

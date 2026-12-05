@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import OmaTeams
+import Omawarp
 
 // Signing in: Teams on the web's sign-in in the helper's own window, or (OMATEAMS_SIGNIN=device)
 // Microsoft's device code, typed on the Microsoft page in the user's browser.

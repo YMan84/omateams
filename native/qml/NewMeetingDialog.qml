@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // A Teams meeting in the calendar: title, day and time from lists, length, and the people
 // picked by searching them (as in the new-chat dialog).

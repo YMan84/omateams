@@ -3,6 +3,7 @@ import QtQuick.Controls as QQC2
 import QtQuick.Effects
 import QtQuick.Shapes
 import "Icons.js" as Icons
+import Omawarp
 
 // A profile picture, cut round, with the availability as a ring around it in the availability's
 // color (or, with presenceStyle "dot", as Teams' dot in the corner). Without a

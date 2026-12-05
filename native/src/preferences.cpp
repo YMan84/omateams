@@ -1,5 +1,7 @@
 #include "preferences.h"
+#include "scrolling.h"
 
+#include <QQmlEngine>
 #include <QSettings>
 #include <cmath>
 #include <memory>
@@ -82,4 +84,12 @@ void Preferences::setScrollSpeed(double speed)
     m_scrollSpeed = speed;
     open(m_file)->setValue(QStringLiteral("scrollSpeed"), speed);
     emit changed();
+}
+
+void followScrollSpeed(QQmlEngine &engine, const Preferences &preferences)
+{
+    auto *scrolling = engine.singletonInstance<Scrolling *>("Omawarp", "Scrolling");
+    if (!scrolling) return;
+    scrolling->setSpeed(preferences.scrollSpeed());
+    QObject::connect(&preferences, &Preferences::changed, scrolling, [scrolling, &preferences] { scrolling->setSpeed(preferences.scrollSpeed()); });
 }

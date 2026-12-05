@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
+import Omawarp
 
 // Search people in the organization and open (or create) a chat with them.
 ModalDialog {

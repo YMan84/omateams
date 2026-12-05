@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC2
+import Omawarp
 
 // One emoji of the picker (EmojiPicker.qml): its name on hover, a frame when the keyboard is on it.
 // An organization's own emoji is its picture, a still one (the picker draws nothing while open and

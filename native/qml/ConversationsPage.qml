@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import "Icons.js" as Icons
+import Omawarp
 
 // The left column: me and my status, the four tabs (chats, teams and channels, calendar,
 // activity), and the list of the chosen tab. Each tab has a list of its own, so a list's model and

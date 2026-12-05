@@ -282,6 +282,7 @@ private slots:
         preferences->setPresenceStyle("ring");
         preferences->setShowOwnAvatar(true);
         engine->rootContext()->setContextProperty("preferences", preferences);
+        followScrollSpeed(*engine, *preferences);
         emojis = new EmojiCatalog(files.filePath("settings.ini"), {}, this);
         engine->rootContext()->setContextProperty("emojis", emojis);
         engine->load(QUrl::fromLocalFile(QStringLiteral(OMATEAMS_QML_DIR "/Main.qml")));
@@ -450,7 +451,7 @@ private slots:
         preferences->setPresenceStyle("dot");
         for (const char *mri : {"8:orgid:ada", "8:orgid:linus"}) { // the check and the bar (a clock's hands start at its middle)
             QQmlComponent component(engine);
-            component.setData(QByteArray("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+            component.setData(QByteArray("import QtQuick\nimport Omawarp\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
                                          "Rectangle { width: 240; height: 240; z: 100; color: \"black\"\n"
                                          "  PresenceAvatar { x: 20; y: 20; width: 200; height: 200; name: \"Test\"; mri: \"") + mri + "\" } }",
                               QUrl());
@@ -533,7 +534,7 @@ private slots:
     {
         // A long list with the window's WheelScroll, over the window.
         QQmlComponent component(engine);
-        component.setData("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+        component.setData("import QtQuick\nimport Omawarp\n"
                           "ListView { id: v; width: 300; height: 200; z: 100; model: 200; delegate: Item { width: 300; height: 20 }\n"
                           "  WheelScroll { view: v; lineHeight: 10 } }", QUrl());
         auto *list = qobject_cast<QQuickItem *>(component.create(engine->rootContext()));
@@ -776,7 +777,7 @@ private slots:
         // A tick follows what it stands for (my status, a setting), never the click: Qt's checkable
         // entries tick themselves on a click and stop following, so several statuses stayed ticked.
         QQmlComponent component(engine);
-        component.setData("import QtQuick\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
+        component.setData("import QtQuick\nimport Omawarp\nimport \"file://" OMATEAMS_QML_DIR "\"\n"
                           "MenuEntry { property string presence: \"Busy\"; marked: presence === \"Away\"; onTriggered: {} }", QUrl());
         QObject *entry = component.create(engine->rootContext());
         QVERIFY2(entry, qPrintable(component.errorString()));
@@ -1855,8 +1856,8 @@ private slots:
         QVERIFY(picker);
         backend->setProperty("calls", QVariantList());
         QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
-        QTRY_VERIFY(picker->property("opened").toBool());
-        QTRY_VERIFY(item("pickerField")->hasActiveFocus());
+        QTRY_VERIFY(picker->property("visible").toBool());
+        QTRY_VERIFY(item("paletteField")->hasActiveFocus());
         const auto type = [this](const char *text) { for (const char *c = text; *c; ++c) QTest::keyClick(window, *c); };
         const auto shownNames = [picker] {
             QStringList names;
@@ -1870,21 +1871,21 @@ private slots:
         type("stat busy");
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Set status: Busy")}));
         QTest::keyClick(window, Qt::Key_Return);
-        QTRY_VERIFY(!picker->property("opened").toBool());
+        QTRY_VERIFY(!picker->property("visible").toBool());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("availability:Busy"));
 
         // Nothing matches: it says so; Esc closes.
         QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
-        QTRY_VERIFY(picker->property("opened").toBool());
+        QTRY_VERIFY(picker->property("visible").toBool());
         type("zzz no such command");
         QTRY_VERIFY(shown("pickerEmpty"));
         QTest::keyClick(window, Qt::Key_Escape);
-        QTRY_VERIFY(!picker->property("opened").toBool());
+        QTRY_VERIFY(!picker->property("visible").toBool());
 
         // Ctrl+G: the chats and channels; the arrows move, Enter opens the one marked.
         QTest::keyClick(window, Qt::Key_G, Qt::ControlModifier);
-        QTRY_VERIFY(picker->property("opened").toBool());
-        QCOMPARE(picker->property("heading").toString(), QStringLiteral("Go to chat"));
+        QTRY_VERIFY(picker->property("visible").toBool());
+        QCOMPARE(picker->property("title").toString(), QStringLiteral("Go to chat"));
         QCOMPARE(shownNames().size(), 3);
         screenshot("go-to-chat");
         QTest::keyClick(window, Qt::Key_Down);
@@ -1896,7 +1897,7 @@ private slots:
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Engineering › Releases")}));
         QCOMPARE(picker->property("current").toInt(), 0);
         QTest::keyClick(window, Qt::Key_Return);
-        QTRY_VERIFY(!picker->property("opened").toBool());
+        QTRY_VERIFY(!picker->property("visible").toBool());
         QTRY_VERIFY(backend->property("calls").toStringList().contains("select:19:releases@thread.tacv2"));
         selectChat("19:falcon@thread.v2", "Project Falcon");
     }

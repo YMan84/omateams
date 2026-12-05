@@ -15,6 +15,8 @@ Never run `pacman -Sy` followed by an install on the operator's machines; `pacma
 
 ## Build
 
+omawarp, the shared base the window is drawn with, is a git submodule in `native/omawarp`: a fresh clone needs `git submodule update --init` (the package build compiles the working tree, submodule included).
+
 ```bash
 # Configure once (writes native/build)
 cmake -S native -B native/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/.local -DBUILD_TESTING=ON
