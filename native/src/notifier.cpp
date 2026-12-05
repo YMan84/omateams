@@ -30,22 +30,24 @@ QString Notifier::ringingHeadline()
     return tr("Incoming call");
 }
 
-void Notifier::message(const QString &title, const QString &preview, const QString &chatId, bool mention)
+void Notifier::message(const QString &title, const QString &preview, const QString &chatId, bool mention, const QString &picture)
 {
     Card card;
     card.headline = title;
-    card.body = preview.toHtmlEscaped();
+    card.body = preview;
+    card.image = picture;
     card.glyph = mention ? kMention : kChat;
     card.sound = QStringLiteral("message-new-instant");
     card.exec = {m_program, QStringLiteral("--open-chat"), chatId};
     m_sender->send(card);
 }
 
-void Notifier::activity(const ActivityItem &item)
+void Notifier::activity(const ActivityItem &item, const QString &picture)
 {
     Card card;
     card.headline = item.who + QLatin1Char(' ') + item.text + (item.where.isEmpty() ? QString() : QStringLiteral(" · ") + item.where);
-    card.body = item.preview.toHtmlEscaped();
+    card.body = item.preview;
+    card.image = picture;
     card.glyph = kBell;
     card.sound = QStringLiteral("message-new-instant");
     card.exec = {m_program, QStringLiteral("--open-activity"), item.id};
@@ -56,7 +58,7 @@ void Notifier::download(const QString &path)
 {
     Card card;
     card.headline = tr("Download finished");
-    card.body = QFileInfo(path).fileName().toHtmlEscaped();
+    card.body = QFileInfo(path).fileName();
     card.glyph = kDownload;
     card.sound = QStringLiteral("complete");
     card.actions = {{tr("Open"), {m_program, QStringLiteral("--open-download")}},
@@ -69,7 +71,7 @@ void Notifier::reminder(const QString &eventId, const QString &subject, const QS
 {
     Card card;
     card.headline = tr("In %1 minutes: %2").arg(minutes).arg(subject.isEmpty() ? tr("meeting") : subject);
-    card.body = tr("Starts at %1").arg(startsAt).toHtmlEscaped();
+    card.body = tr("Starts at %1").arg(startsAt);
     card.glyph = kCalendar;
     card.sound = QStringLiteral("alarm-clock-elapsed");
     card.sticky = true;
@@ -79,15 +81,17 @@ void Notifier::reminder(const QString &eventId, const QString &subject, const QS
     m_sender->send(card);
 }
 
-void Notifier::ringing(const QString &who, const QString &callId)
+void Notifier::ringing(const QString &who, const QString &callId, const QString &picture)
 {
     m_ringId = 0;
     m_ringing = true;
     m_ended = false;
+    m_callerPicture = picture;
     const int ring = ++m_ring;
     Card card;
     card.headline = ringingHeadline();
-    card.body = tr("%1 is calling you").arg(who.isEmpty() ? tr("Someone") : who).toHtmlEscaped();
+    card.body = tr("%1 is calling you").arg(who.isEmpty() ? tr("Someone") : who);
+    card.image = picture;
     card.glyph = kCall;
     card.urgency = QStringLiteral("critical");
     card.sticky = true;
@@ -123,7 +127,8 @@ void Notifier::endRinging()
     }
     Card card;
     card.headline = tr("Missed call");
-    card.body = tr("%1 called you").arg(m_caller.isEmpty() ? tr("Someone") : m_caller).toHtmlEscaped();
+    card.body = tr("%1 called you").arg(m_caller.isEmpty() ? tr("Someone") : m_caller);
+    card.image = m_callerPicture;
     card.glyph = kCall;
     card.replaces = id;
     if (!m_callerChat.isEmpty()) card.exec = {m_program, QStringLiteral("--open-chat"), m_callerChat};

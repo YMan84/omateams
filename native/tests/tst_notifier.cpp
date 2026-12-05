@@ -1,8 +1,9 @@
 // OmaTeams' desktop notifications (src/notifier.*), sent to omawarp's RecordingSender instead of
 // Omarchy's helper: what each card says, the command a click or a button starts (OmaTeams again,
-// with a request the open window understands, StartRequest), text from Teams only escaped in the body
-// and only after OmaTeams' own words in a command, and the incoming call's card going away when the
-// call is answered or declined, or turning into "Missed call".
+// with a request the open window understands, StartRequest), text from Teams as it is in the headline
+// and body (escaped once, by omawarp's sender) and only after OmaTeams' own words in a command, the
+// person's photo, and the incoming call's card going away when the call is answered or declined, or
+// turning into "Missed call".
 #include "models.h"
 #include "notifier.h"
 #include "omawarptest.h"
@@ -43,13 +44,16 @@ private slots:
     {
         OmawarpTest::RecordingSender sender;
         Notifier notifier(&sender, kProgram);
-        notifier.message(QStringLiteral("Ada <b>Lovelace</b>"), QStringLiteral("x < y && <a href=\"https://example.com\">link</a>"),
-                         QStringLiteral("19:ada@unq.gbl.spaces"), false);
+        const QString preview = QStringLiteral("x < y && <a href=\"https://example.com\">link</a>");
+        notifier.message(QStringLiteral("Ada <b>Lovelace</b>"), preview, QStringLiteral("19:ada@unq.gbl.spaces"), false,
+                         QStringLiteral("/home/sam/.cache/omateams/avatars/ada.jpg"));
         QCOMPARE(sender.cards.size(), 1);
         const Card card = sender.cards.first();
         QCOMPARE(card.headline, QStringLiteral("Ada <b>Lovelace</b>"));
-        // The shell reads the body as markup: what came from Teams shows as typed.
-        QCOMPARE(card.body, QStringLiteral("x &lt; y &amp;&amp; &lt;a href=&quot;https://example.com&quot;&gt;link&lt;/a&gt;"));
+        QCOMPARE(card.body, preview); // as it came: omawarp's sender escapes it for the shell, once
+        const QStringList helper = HelperSender::arguments(QStringLiteral("OmaTeams"), card);
+        QVERIFY(helper.contains(QStringLiteral("x &lt; y &amp;&amp; &lt;a href=&quot;https://example.com&quot;&gt;link&lt;/a&gt;")));
+        QCOMPARE(card.image, QStringLiteral("/home/sam/.cache/omateams/avatars/ada.jpg"));
         QCOMPARE(card.sound, QStringLiteral("message-new-instant"));
         QVERIFY(card.actions.isEmpty());
         QCOMPARE(card.exec, QStringList({kProgram, QStringLiteral("--open-chat"), QStringLiteral("19:ada@unq.gbl.spaces")}));
@@ -72,7 +76,8 @@ private slots:
         notifier.activity(entry);
         const Card card = sender.cards.first();
         QCOMPARE(card.headline, QStringLiteral("Grace Hopper mentioned you · Engineering › Releases"));
-        QCOMPARE(card.body, QStringLiteral("@Sam &lt;i&gt;now&lt;/i&gt;"));
+        QCOMPARE(card.body, QStringLiteral("@Sam <i>now</i>"));
+        QVERIFY(card.image.isEmpty()); // no photo downloaded yet: none
         QCOMPARE(card.exec, QStringList({kProgram, QStringLiteral("--open-activity"), entry.id}));
         QCOMPARE(StartRequest::valueOf(StartRequest::fromArguments(card.exec), QStringLiteral("open-activity")), entry.id);
     }
@@ -127,10 +132,11 @@ private slots:
         Notifier notifier(&sender, kProgram);
         QStringList dismissed;
         notifier.dismiss = [&](const QString &headline) { dismissed << headline; };
-        notifier.ringing(QStringLiteral("Ada <Lovelace>"), kCall);
+        notifier.ringing(QStringLiteral("Ada <Lovelace>"), kCall, QStringLiteral("/tmp/ada.jpg"));
         const Card card = sender.cards.first();
         QCOMPARE(card.headline, QStringLiteral("Incoming call"));
-        QCOMPARE(card.body, QStringLiteral("Ada &lt;Lovelace&gt; is calling you"));
+        QCOMPARE(card.body, QStringLiteral("Ada <Lovelace> is calling you"));
+        QCOMPARE(card.image, QStringLiteral("/tmp/ada.jpg"));
         QCOMPARE(card.urgency, QStringLiteral("critical"));
         QVERIFY(card.sticky);
         QVERIFY(card.sound.isEmpty()); // OmaTeams' own ringtone rings
@@ -153,12 +159,13 @@ private slots:
         Notifier notifier(&sender, kProgram);
         QStringList dismissed;
         notifier.dismiss = [&](const QString &headline) { dismissed << headline; };
-        notifier.ringing(QStringLiteral("Ada"), kCall);
+        notifier.ringing(QStringLiteral("Ada"), kCall, QStringLiteral("/tmp/ada.jpg"));
         notifier.stoppedRinging(false, QStringLiteral("Ada"), QStringLiteral("19:ada@unq.gbl.spaces"));
         QVERIFY(dismissed.isEmpty());
         QCOMPARE(sender.cards.size(), 2);
         const Card missed = sender.cards.last();
         QCOMPARE(missed.headline, QStringLiteral("Missed call"));
+        QCOMPARE(missed.image, QStringLiteral("/tmp/ada.jpg")); // the caller's photo, as the ringing card had
         QCOMPARE(missed.replaces, 1u); // the ringing card's id
         QVERIFY(!missed.sticky);
         QCOMPARE(StartRequest::chatToOpen(StartRequest::fromArguments(missed.exec)), QStringLiteral("19:ada@unq.gbl.spaces"));

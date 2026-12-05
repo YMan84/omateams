@@ -74,6 +74,9 @@ int main(int argc, char *argv[])
     const bool alone = qEnvironmentVariableIsSet("OMATEAMS_SCREENSHOT") || qEnvironmentVariable("OMATEAMS_DEMO") == QLatin1String("1")
         || Showcase::active();
     if (!alone && Instance::handOver(request)) return 0;
+    // A screenshot, the demo or a showcase keeps nothing of the operator's (omawarp's WindowState): the
+    // default notification sound, and its cards only recorded (Backend).
+    WindowState::setKeeping(!alone);
 
     installFileLog();
     // Before anything can start the sign-in helper: its session from the app's earlier name.

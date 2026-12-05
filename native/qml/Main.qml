@@ -115,7 +115,7 @@ QQC2.ApplicationWindow {
     // Alt+9 open that row on screen of the list the sidebar shows.
     NumberKeys {
         id: numbers
-        tabs: ["chats", "teams", "calendar", "activity"]
+        tabNames: ["chats", "teams", "calendar", "activity"]
         enabled: root.signedIn
         onTabPicked: (n) => root.selectTab(n - 1)
         onItemPicked: (n) => { if (root.showList) conversations.pickRow(n, numbers) }

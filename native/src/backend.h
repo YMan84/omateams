@@ -18,6 +18,7 @@
 #include "mediacache.h"
 #include "nativecall.h"
 #include "notifier.h"
+#include "windowstate.h"
 #include "demo.h"
 #include "screencast.h"
 #include "historycrawler.h"
@@ -572,9 +573,14 @@ private:
     // Ctrl+F's filter cleared (the chat shows its messages again), when there is one.
     void closeChatSearch();
     ScreenCastPortal m_screenCast;
-    // The desktop notifications: omawarp's sender (Omarchy's helper) and OmaTeams' cards.
-    HelperSender m_cardSender;
-    Notifier m_notifier{&m_cardSender, QCoreApplication::applicationFilePath()};
+    // The desktop notifications: omawarp's sender (Omarchy's helper) and OmaTeams' cards. A run that
+    // keeps nothing (a screenshot, the demo, a showcase: WindowState::setKeeping(false)) only records
+    // its cards, so made-up chats never reach the desktop.
+    std::unique_ptr<CardSender> m_cardSender{WindowState::keeping() ? std::unique_ptr<CardSender>(new HelperSender)
+                                                                    : std::unique_ptr<CardSender>(new RecordingSender)};
+    Notifier m_notifier{m_cardSender.get(), QCoreApplication::applicationFilePath()};
+    // A person's cached photo as a local file, for a card; "" when it is not downloaded yet.
+    QString notificationPicture(const QString &mri);
     bool m_declinedHere = false; // the ringing call was declined in this window or from its card
     void notifyDownloaded(const QString &path);
     // A finished download's file, opened or shown in its folder, when it is one: a file in the

@@ -12,3 +12,7 @@ status: active
 **Alternatives rejected.** *A missed-call card for every call that stops ringing, answered or not:* noise after every answered call. *Dismissing the card in every case:* a call nobody answered would leave no trace. *The download's buttons running `xdg-open` on the path directly:* "Show in folder" needs the folder, a second word made from outside text, which the helper's buttons don't allow. *The reminder's buttons carrying the join link and the chat id:* the buttons share one `with`, and the link is outside text a hand-over would have to parse.
 
 **Trade-offs accepted.** Cards carry no picture of the person until omawarp's `Card` has one (the helper takes `--image`). `omarchy-notification-dismiss` matches by headline, so it also takes away another app's card headed "Incoming call". A click starts a short process that hands the request over. Every card of OmaTeams sounds the same once a file or None is chosen. A request a card makes after OmaTeams quit starts it and is acted on once the window is up; a call's buttons then find nothing ringing.
+
+## Amended 2026-12-05
+
+Cards carry the person's photo again, the cached one from `AvatarCache`, now that omawarp's `Card` has an `image` (`--image`). omawarp's sender escapes the body and guards a headline or body starting with "-" itself, so OmaTeams passes both as they came. A screenshot, the demo and a showcase keep nothing of the operator's (`WindowState::setKeeping(false)`): their cards go to omawarp's `RecordingSender`, never to the desktop, and they play the default sound.

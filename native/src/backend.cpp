@@ -237,7 +237,7 @@ Backend::Backend(QObject *parent) : QObject(parent)
         m_nativeCall.incoming({m_client.tokens().skypeToken, selfMri(), m_selfDisplayName, m_trouter.endpointId(), m_trouter.surl()}, notification);
         if (!m_nativeCall.isIncoming()) return;
         m_declinedHere = false;
-        m_notifier.ringing(who, m_nativeCall.callId());
+        m_notifier.ringing(who, m_nativeCall.callId(), notificationPicture(mri));
     });
     connect(&m_nativeCall, &NativeCall::incomingChanged, this, [this] {
         if (!m_nativeCall.isIncoming()) {
@@ -1039,7 +1039,7 @@ void Backend::notifyNewMessage(const ConversationItem &conv)
     const bool mention = conv.title.contains(QStringLiteral(" › ")); // channel mention (see handleConversations)
     if (conv.muted || doNotDisturb()) { qInfo() << "notify: skipped (muted or do not disturb)" << conv.title; return; }
     qInfo() << "notify:" << (mention ? "mention" : "message") << "from" << conv.title;
-    m_notifier.message(conv.title, conv.preview, conv.id, mention);
+    m_notifier.message(conv.title, conv.preview, conv.id, mention, notificationPicture(!conv.peerMri.isEmpty() ? conv.peerMri : conv.lastFromMri));
 }
 
 void Backend::loadPeople()
@@ -1522,6 +1522,12 @@ QString freeDownloadPath(const QString &fileName)
 }
 }
 
+QString Backend::notificationPicture(const QString &mri)
+{
+    const QString local = m_avatars.urlFor(mri);
+    return local.isEmpty() ? QString() : QUrl(local).toLocalFile();
+}
+
 void Backend::notifyDownloaded(const QString &path)
 {
     m_notifier.download(path);
@@ -1823,7 +1829,7 @@ void Backend::handleActivity(const QJsonArray &arr)
         if (m_knownActivity.contains(it.id)) continue;
         m_knownActivity.insert(it.id);
         if (!m_activityLoaded || it.read || doNotDisturb()) continue;
-        m_notifier.activity(it);
+        m_notifier.activity(it, notificationPicture(it.whoMri));
     }
     m_activityLoaded = true;
     m_allActivity = items;
