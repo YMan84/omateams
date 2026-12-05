@@ -1856,7 +1856,7 @@ private slots:
         };
         QVERIFY(shownNames().contains(QStringLiteral("Go to chat")));
         QVERIFY(shownNames().contains(QStringLiteral("Find in this chat"))); // a chat is open
-        QCOMPARE(picker->property("shown").toList().first().toMap().value("key").toString(), QStringLiteral("Ctrl+G"));
+        QCOMPARE(picker->property("shown").toList().first().toMap().value("key").toString(), QStringLiteral("ctrl+g")); // GoTo's entry
         screenshot("command-palette");
         OmawarpTest::typeInto(window, "stat busy");
         QTRY_COMPARE(shownNames(), QStringList({QStringLiteral("Set status: Busy")}));
@@ -1878,6 +1878,17 @@ private slots:
         QCOMPARE(picker->property("title").toString(), QStringLiteral("Go to chat"));
         QCOMPARE(shownNames().size(), 3);
         screenshot("go-to-chat");
+        // The open list follows the chats and channels (Backend makes it on request): a chat that came
+        // shows once the chats change, and goes once the channels change after it went.
+        const QVariantMap launch{{"id", "19:launch@thread.v2"}, {"name", "Launch party"}, {"detail", "Group chat"}, {"glyph", "chats"}};
+        backend->setProperty("goToNew", QVariantList{launch});
+        conversations.setUnread("19:grace@unq.gbl.spaces", true);
+        QTRY_COMPARE(shownNames().size(), 4);
+        QCOMPARE(shownNames().first(), QStringLiteral("Launch party"));
+        backend->setProperty("goToNew", QVariantList());
+        channels.setItems(QVector<ChannelItem>(channels.items()));
+        QTRY_COMPARE(shownNames().size(), 3);
+        conversations.setUnread("19:grace@unq.gbl.spaces", false);
         QTest::keyClick(window, Qt::Key_Down);
         QTest::keyClick(window, Qt::Key_Down);
         QTRY_COMPARE(picker->property("current").toInt(), 2);
@@ -1999,9 +2010,21 @@ private slots:
         QTRY_VERIFY(shown("login"));
         QVERIFY(!shown("conversations"));
         screenshot("dark-login");
+        // Nothing to go to or run before signing in: Ctrl+G and Ctrl+P do nothing.
+        QObject *picker = window->findChild<QObject *>("picker");
+        QVERIFY(picker);
+        QTest::keyClick(window, Qt::Key_G, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_P, Qt::ControlModifier);
+        QTest::qWait(50);
+        QVERIFY(!picker->property("visible").toBool());
         backend->setProperty("loginPageShown", false);
         backend->setProperty("state", 4);
         QTRY_VERIFY(shown("conversations"));
+        // Signed in, Ctrl+G is back.
+        QTest::keyClick(window, Qt::Key_G, Qt::ControlModifier);
+        QTRY_VERIFY(picker->property("visible").toBool());
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!picker->property("visible").toBool());
     }
 
     // --- start-up from the cache ---------------------------------------------------------------

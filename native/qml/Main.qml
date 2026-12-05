@@ -86,38 +86,59 @@ QQC2.ApplicationWindow {
     Shortcut { sequence: "Ctrl+4"; onActivated: root.selectTab(3) }
     Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
     Shortcut { sequence: "Ctrl+P"; enabled: root.signedIn; onActivated: root.commandPalette() }
-    Shortcut { sequence: "Ctrl+G"; enabled: root.signedIn; onActivated: root.goToChat() }
 
-    // The command palette and "Go to chat": omawarp's Picker, as OmaBraids' and omaci's. One card for
-    // both, over the window (it is an item filling it).
+    // The command palette and Ctrl+G "Go to chat": omawarp's Picker, as OmaBraids' and omaci's. One card
+    // for both, over the window (it is an item filling it).
     Picker { id: picker; objectName: "picker"; z: 1000 }
-    function goToChat() {
-        picker.open(qsTr("Go to chat"), backend.goToTargets(), item => {
+    // Ctrl+G is omawarp's GoTo (its decisions/go-to-list.md), off before signing in. Backend makes the
+    // list on request (goToTargets in models.cpp): as it opens, and again whenever the chats or channels
+    // change while it is open.
+    GoTo {
+        id: goTo
+        picker: picker
+        title: qsTr("Go to chat")
+        command: qsTr("Go to chat")
+        glyph: "chats"
+        enabled: root.signedIn
+        function refresh() { goTo.items = backend.goToTargets() }
+        onOpening: refresh()
+        onPicked: (item) => {
             backend.selectConversation(item.id, item.name)
             root.openChat()
-        })
+        }
     }
-    // Every command the window has, with its key: what is offered depends on the moment (connected, a
-    // chat open, a call on), and what does not apply is left out.
+    component FollowTargets: Connections {
+        function onModelReset() { goTo.refresh() }
+        function onRowsInserted() { goTo.refresh() }
+        function onRowsRemoved() { goTo.refresh() }
+        function onRowsMoved() { goTo.refresh() }
+        function onDataChanged() { goTo.refresh() }
+        function onLayoutChanged() { goTo.refresh() }
+    }
+    FollowTargets { target: goTo.isOpen ? backend.conversations : null }
+    FollowTargets { target: goTo.isOpen ? backend.channels : null }
+    // Every command the window has, with its key (written as GoTo's entry and the other apps' palettes
+    // write them, "ctrl+n"): what is offered depends on the moment (connected, a chat open, a call on),
+    // and what does not apply is left out.
     function paletteCommands() {
         const connected = backend.state === Backend.Connected
         const chatOpen = backend.currentConversationId !== ""
         const list = []
         const add = (name, glyph, key, run, when) => { if (when === undefined || when) list.push({ name: name, glyph: glyph, key: key, run: run }) }
-        add(qsTr("Go to chat"), "chats", "Ctrl+G", () => root.goToChat())
-        add(qsTr("New chat"), "new-chat", "Ctrl+N", () => root.newChat(), connected)
-        add(qsTr("Search chats and messages"), "search", "Ctrl+K", () => root.focusSearch())
-        add(qsTr("Find in this chat"), "search", "Ctrl+F", () => chatPage.startSearch(), chatOpen)
+        list.push(goTo.paletteEntry)
+        add(qsTr("New chat"), "new-chat", "ctrl+n", () => root.newChat(), connected)
+        add(qsTr("Search chats and messages"), "search", "ctrl+k", () => root.focusSearch())
+        add(qsTr("Find in this chat"), "search", "ctrl+f", () => chatPage.startSearch(), chatOpen)
         add(qsTr("Call"), "call", "", () => backend.startNativeCall(), chatOpen && backend.canNativeCall && !backend.nativeCallActive)
         add(qsTr("Video call"), "video", "", () => backend.startNativeVideoCall(), chatOpen && backend.canNativeCall && !backend.nativeCallActive)
         add(backend.keepFullHistory ? qsTr("Stop keeping full history of this chat") : qsTr("Keep full history of this chat"), "refresh", "",
             () => backend.setKeepFullHistory(!backend.keepFullHistory), chatOpen)
         add(qsTr("Rename chat…"), "edit", "", () => root.renameChat(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
         add(qsTr("Leave chat"), "leave", "", () => root.confirmLeave(backend.currentConversationId, backend.currentConversationTitle), chatOpen && chatPage.groupChat)
-        add(qsTr("Show chats"), "chats", "Ctrl+1", () => root.selectTab(0))
-        add(qsTr("Show teams"), "teams", "Ctrl+2", () => root.selectTab(1))
-        add(qsTr("Show calendar"), "calendar", "Ctrl+3", () => root.selectTab(2))
-        add(qsTr("Show activity"), "bell", "Ctrl+4", () => root.selectTab(3))
+        add(qsTr("Show chats"), "chats", "ctrl+1", () => root.selectTab(0))
+        add(qsTr("Show teams"), "teams", "ctrl+2", () => root.selectTab(1))
+        add(qsTr("Show calendar"), "calendar", "ctrl+3", () => root.selectTab(2))
+        add(qsTr("Show activity"), "bell", "ctrl+4", () => root.selectTab(3))
         add(qsTr("Mark all activity read"), "check", "", () => backend.markActivityRead(), backend.activityUnread > 0)
         add(backend.unreadOnly ? qsTr("Show all chats") : qsTr("Show unread chats only"), "filter", "", () => { backend.unreadOnly = !backend.unreadOnly })
         add(qsTr("New meeting…"), "calendar", "", () => root.newMeeting(), connected)
@@ -130,7 +151,7 @@ QQC2.ApplicationWindow {
         add(desktop.startAtLogin ? qsTr("Don't start at login") : qsTr("Start at login"), "power", "", () => { desktop.startAtLogin = !desktop.startAtLogin })
         add(qsTr("Test call"), "call", "", () => backend.startNativeTestCall(), !backend.nativeCallActive)
         add(qsTr("Sign out"), "sign-out", "", () => backend.logout())
-        add(qsTr("Quit"), "power", "Ctrl+Q", () => Qt.quit())
+        add(qsTr("Quit"), "power", "ctrl+q", () => Qt.quit())
         return list
     }
     function commandPalette() {

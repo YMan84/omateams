@@ -43,11 +43,13 @@ QtObject {
         return true
     }
     function loadNewer() { record("loadNewer") }
-    // As Backend: every chat and channel, newest first (goToTargets in models.h).
+    // As Backend: every chat and channel, newest first (goToTargets in models.h); `goToNew` are chats
+    // that came after, put first.
+    property var goToNew: []
     function goToTargets() {
-        return [{ id: "19:falcon@thread.v2", name: "Project Falcon", detail: "Group chat", glyph: "chats" },
+        return goToNew.concat([{ id: "19:falcon@thread.v2", name: "Project Falcon", detail: "Group chat", glyph: "chats" },
                 { id: "19:ada@unq.gbl.spaces", name: "Ada Lovelace", detail: "Chat", glyph: "person" },
-                { id: "19:releases@thread.tacv2", name: "Engineering › Releases", detail: "Channel", glyph: "teams" }]
+                { id: "19:releases@thread.tacv2", name: "Engineering › Releases", detail: "Channel", glyph: "teams" }])
     }
     function jumpToNewest() { record("jumpToNewest"); awayFromNewest = false }
     property var thread: null
